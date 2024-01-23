@@ -9,9 +9,35 @@ using System.Windows.Forms;
 using System.Resources;
 using System.Xml.Linq;
 using System.Linq;
+using Grasshopper.GUI.Canvas;
+using System.Reflection;
 
 namespace ComaTool
 {
+    public class SetupComa : GH_AssemblyPriority
+    {
+        public override GH_LoadingInstruction PriorityLoad()
+        {
+            Instances.CanvasCreated += AppendBrickBox;
+            return GH_LoadingInstruction.Proceed;
+        }
+
+        private void AppendBrickBox(GH_Canvas canvas)
+        {
+            Instances.CanvasCreated -= AppendBrickBox;
+            Type editorType = typeof(Grasshopper.GUI.GH_DocumentEditor);
+            BindingFlags binding = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.GetField;
+            FieldInfo field = editorType.GetField("_CanvasToolbar", binding);
+            object fieldInstance = field.GetValue(Instances.DocumentEditor);
+            ToolStrip toolstrip = fieldInstance as ToolStrip;
+
+            if (toolstrip == null)
+                return;
+
+            toolstrip.Items.Add(new ToolStripSeparator());
+            toolstrip.Items.Add(new ComaButton());
+        }
+    }
     public class ComaButton : ToolStripSplitButton
     {
         private FormSelectDefinition mSelectDefForm;
