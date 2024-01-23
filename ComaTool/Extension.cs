@@ -8,6 +8,7 @@ using System.IO;
 using System.Windows.Forms;
 using System.Resources;
 using System.Xml.Linq;
+using System.Linq;
 
 namespace ComaTool
 {
@@ -40,11 +41,11 @@ namespace ComaTool
         private void Load()
         {
             base.DropDownItems.Clear();
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames)
+            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
             {
                 string[] split = st.Split('.');
                 if (split.Length != 3) continue;
-                if (split[0] != "BrickBox") continue;
+                if (split[0] != "Coma") continue;
                 string TabName = split[1];
                 string ItemName = split[2];
                 string ItemData = Grasshopper.Instances.Settings.GetValue(st, string.Empty);
@@ -116,17 +117,17 @@ namespace ComaTool
 
         private string SetKeySettings(string TabName, string ItemName)
         {
-            return string.Format("BrickBox.{0}.{1}", TabName, ItemName);
+            return string.Format("Coma.{0}.{1}", TabName, ItemName);
         }
 
         public void RemoveTab(string TabName)
         {
             base.DropDownItems.RemoveByKey(TabName);
             List<string> tabs = new List<string>();
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames)
+            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
             {
-                string[] split = st.Split(".");
-                if (split[0] != "BrickBox") continue;
+                string[] split = st.Split('.');
+                if (split[0] != "Coma") continue;
                 if (split[1] != TabName) continue;
                 Grasshopper.Instances.Settings.DeleteValue(st);
             }
@@ -136,10 +137,10 @@ namespace ComaTool
         {
             ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
             tab.DropDownItems.RemoveByKey(ItemName);
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames)
+            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
             {
-                string[] split = st.Split(".");
-                if (split[0] != "BrickBox") continue;
+                string[] split = st.Split('.');
+                if (split[0] != "Coma") continue;
                 if (split[1] != TabName) continue;
                 if (split[2] == ItemName)
                 {
@@ -155,15 +156,15 @@ namespace ComaTool
             ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(PreviousName, false)[0];
             tab.Name = NewName;
             tab.Text = NewName;
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames)
+            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
             {
-                string[] split = st.Split(".");
-                if (split[0] != "BrickBox") continue;
+                string[] split = st.Split('.');
+                if (split[0] != "Coma") continue;
                 if (split[1] != PreviousName) continue;
                 string val = Grasshopper.Instances.Settings.GetValue(st, string.Empty);
                 Grasshopper.Instances.Settings.DeleteValue(st);
-                st = st.Replace(PreviousName, NewName);
-                Grasshopper.Instances.Settings.SetValue(st, val);
+                var bn = st.Replace(PreviousName, NewName);
+                Grasshopper.Instances.Settings.SetValue(bn, val);
             }
         }
 
@@ -173,19 +174,19 @@ namespace ComaTool
             ToolStripMenuItem item = (ToolStripMenuItem)tab.DropDownItems.Find(PreviousName, false)[0];
             item.Name = NewName;
             item.Text = NewName;
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames)
+            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
             {
-                string[] split = st.Split(".");
-                if (split[0] != "BrickBox") continue;
+                string[] split = st.Split('.');
+                if (split[0] != "Coma") continue;
                 if (split[1] != TabName) continue;
                 if (split[2] != PreviousName) continue;
                 string val = Grasshopper.Instances.Settings.GetValue(st, string.Empty);
                 string valImg = Grasshopper.Instances.Settings.GetValue(st + ".Image", string.Empty);
                 Grasshopper.Instances.Settings.DeleteValue(st);
                 Grasshopper.Instances.Settings.DeleteValue(st + ".Image");
-                st = st.Replace(PreviousName, NewName);
+                var bn = st.Replace(PreviousName, NewName);
                 Grasshopper.Instances.Settings.SetValue(st, val);
-                Grasshopper.Instances.Settings.SetValue(st + ".Image", valImg);
+                Grasshopper.Instances.Settings.SetValue(bn + ".Image", valImg);
                 break;
             }
         }
@@ -264,12 +265,12 @@ namespace ComaTool
 
         private void DropOpen(object sender, EventArgs e)
         {
-            Image = My.Resources.icon24x24open;
+            Image = Resources.IconOpen;
         }
 
         private void DropClosed(object sender, EventArgs e)
         {
-            Image = My.Resources.icon24x24closed;
+            Image = Resources.IconClosed;
         }
 
         private void ClickElsewhere(object sender, EventArgs e)
@@ -330,7 +331,7 @@ namespace ComaTool
             int mayorX = int.MaxValue;
             int mayorY = int.MaxValue;
 
-            foreach (IGH_DocumentObject obj in DocIO.Document.Objects())
+            foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
             {
                 // If Not (obj.Name.Equals("Group")) Then
                 PointF pivot = obj.Attributes.Pivot;
