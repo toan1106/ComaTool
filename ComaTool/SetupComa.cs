@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace ComaTool
 {
@@ -24,13 +25,18 @@ namespace ComaTool
             BindingFlags binding = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.GetField;
             FieldInfo field = editorType.GetField("_CanvasToolbar", binding);
             object fieldInstance = field.GetValue(Instances.DocumentEditor);
-            ToolStrip toolstrip = fieldInstance as ToolStrip;
+            //ToolStrip toolstrip = fieldInstance as ToolStrip;
+            //if (toolstrip == null)
+            //    return;
 
-            if (toolstrip == null)
+            //toolstrip.Items.Add(new ToolStripSeparator());
+            //toolstrip.Items.Add(new ComaButton());
+
+            TabControl tabControl = fieldInstance as TabControl;
+            if (tabControl == null)
                 return;
-
-            toolstrip.Items.Add(new ToolStripSeparator());
-            toolstrip.Items.Add(new ComaButton());
+            //toolstrip.Items.Add(new ToolStripSeparator());
+            //toolstrip.Items.Add(new ComaButton());
         }
     }
 }
