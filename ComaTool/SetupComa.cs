@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using Grasshopper.GUI.Ribbon;
 
 namespace ComaTool
 {
@@ -25,18 +26,18 @@ namespace ComaTool
             BindingFlags binding = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.GetField;
             FieldInfo field = editorType.GetField("_CanvasToolbar", binding);
             object fieldInstance = field.GetValue(Instances.DocumentEditor);
-            //ToolStrip toolstrip = fieldInstance as ToolStrip;
-            //if (toolstrip == null)
-            //    return;
-
-            //toolstrip.Items.Add(new ToolStripSeparator());
-            //toolstrip.Items.Add(new ComaButton());
-
-            TabControl tabControl = fieldInstance as TabControl;
-            if (tabControl == null)
+            ToolStrip toolstrip = fieldInstance as ToolStrip;
+            if (toolstrip == null)
                 return;
+            var g = toolstrip.Items;
             //toolstrip.Items.Add(new ToolStripSeparator());
             //toolstrip.Items.Add(new ComaButton());
+
+            //toolstrip.Items.Add(new ToolStripSeparator());
+            //toolstrip.Items.Add(new ComaButton());
+            //FieldInfo field = editorType.GetField("_Canvas", binding);
+            //object fieldInstance = field.GetValue(Instances.DocumentEditor);
+            //var items = Instances.DocumentEditor.Controls[0].Controls;
         }
     }
 }
