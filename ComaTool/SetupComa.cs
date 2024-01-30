@@ -26,10 +26,10 @@ namespace ComaTool
             BindingFlags binding = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.GetField;
             FieldInfo field = editorType.GetField("_CanvasToolbar", binding);
             object fieldInstance = field.GetValue(Instances.DocumentEditor);
-            ToolStrip toolstrip = fieldInstance as ToolStrip;
-            if (toolstrip == null)
-                return;
-            var g = toolstrip.Items;
+            //ToolStrip toolstrip = fieldInstance as ToolStrip;
+            //if (toolstrip == null)
+            //    return;
+            //var g = toolstrip.Items;
             //toolstrip.Items.Add(new ToolStripSeparator());
             //toolstrip.Items.Add(new ComaButton());
 
@@ -37,7 +37,8 @@ namespace ComaTool
             //toolstrip.Items.Add(new ComaButton());
             //FieldInfo field = editorType.GetField("_Canvas", binding);
             //object fieldInstance = field.GetValue(Instances.DocumentEditor);
-            //var items = Instances.DocumentEditor.Controls[0].Controls;
+            GH_Canvas _canvas = Instances.DocumentEditor.Controls[0].Controls[0] as GH_Canvas;
+            var h = _canvas.Controls;
         }
     }
 }
