@@ -189,6 +189,10 @@ namespace ComaTool
                 break;
             }
         }
+        public void CustomSetting()
+        {
+            
+        }
         #endregion
         #region Click
         private void ClickedButton(object sender, EventArgs e)
