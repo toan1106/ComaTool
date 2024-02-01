@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using Grasshopper.GUI.Ribbon;
+using Grasshopper.GUI;
 
 namespace ComaTool
 {
@@ -32,13 +33,16 @@ namespace ComaTool
             //var g = toolstrip.Items;
             //toolstrip.Items.Add(new ToolStripSeparator());
             //toolstrip.Items.Add(new ComaButton());
-
-            //toolstrip.Items.Add(new ToolStripSeparator());
-            //toolstrip.Items.Add(new ComaButton());
-            //FieldInfo field = editorType.GetField("_Canvas", binding);
-            //object fieldInstance = field.GetValue(Instances.DocumentEditor);
-            GH_Canvas _canvas = Instances.DocumentEditor.Controls[0].Controls[0] as GH_Canvas;
-            var h = _canvas.Controls;
+            GH_DocumentEditor editor = Instances.DocumentEditor;
+            if (editor == null)
+            {
+                return;
+            }
+            else
+            {
+                MenuStrip toolbar = editor.MainMenuStrip;
+                toolbar.Items.Add(new ComaButton());
+            }
         }
     }
 }
