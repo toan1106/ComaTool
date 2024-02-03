@@ -7,6 +7,7 @@ using System.IO;
 using System.Windows.Forms;
 using System.Xml.Linq;
 using System.Linq;
+using GH_IO.Serialization;
 
 namespace ComaTool
 {
@@ -40,6 +41,7 @@ namespace ComaTool
         private void Load()
         {
             base.DropDownItems.Clear();
+            var f = Grasshopper.Instances.Settings.Read("adads");
             foreach (string st in Grasshopper.Instances.Settings.EntryNames())
             {
                 string[] split = st.Split('.');

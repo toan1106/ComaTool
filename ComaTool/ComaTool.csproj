@@ -68,6 +68,7 @@
     <Compile Include="ComaButton.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Custompath.cs" />
     <Compile Include="FormItemImage.cs">
       <SubType>Form</SubType>
     </Compile>
