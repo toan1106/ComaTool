@@ -41,7 +41,6 @@ namespace ComaTool
         private void Load()
         {
             base.DropDownItems.Clear();
-            var f = Grasshopper.Instances.Settings.Read("adads");
             foreach (string st in Grasshopper.Instances.Settings.EntryNames())
             {
                 string[] split = st.Split('.');
