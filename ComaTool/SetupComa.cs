@@ -20,6 +20,7 @@ namespace ComaTool
             GH_SettingsServer settings = new GH_SettingsServer("Coma", true);
             settings.SetValue("Value A", "A");
             settings.SetValue("Value B", 56.2);
+            settings.SetValue("Value c", 56.2);
             settings.WritePersistentSettings();
             return GH_LoadingInstruction.Proceed;
         }
