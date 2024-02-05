@@ -16,11 +16,13 @@ namespace ComaTool
         private FormSelectDefinition mSelectDefForm;
         public FormTabItemOptions OptionForm;
         public FormItemImage ImageForm;
+        public GH_SettingsServer settings;
         #region New
         public ComaButton()
         {
             base.ButtonClick += this.ClickedButton;
             this.Instantiate();
+            settings = new GH_SettingsServer("Coma", true);
             this.Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
@@ -41,17 +43,17 @@ namespace ComaTool
         private void Load()
         {
             base.DropDownItems.Clear();
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
+            foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
                 if (split.Length != 3) continue;
                 if (split[0] != "Coma") continue;
                 string TabName = split[1];
                 string ItemName = split[2];
-                string ItemData = Grasshopper.Instances.Settings.GetValue(st, string.Empty);
+                string ItemData = settings.GetValue(st, string.Empty);
                 if (ItemData != string.Empty)
                 {
-                    string ImgStr = Grasshopper.Instances.Settings.GetValue(st + ".Image", string.Empty);
+                    string ImgStr = settings.GetValue(st + ".Image", string.Empty);
                     Image ItemImage = null;
                     if (ImgStr != string.Empty) ItemImage = ConvertStringToImage(ImgStr);
                     AddItem(TabName, ItemName, ItemImage, ItemData, false);
@@ -98,10 +100,15 @@ namespace ComaTool
 
             if (Save)
             {
+                //string KeyName = SetKeySettings(TabName, ItemName);
+                //Grasshopper.Instances.Settings.SetValue(KeyName, ItemData);
+                //Grasshopper.Instances.Settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+                //Grasshopper.Instances.Settings.WritePersistentSettings();
+
                 string KeyName = SetKeySettings(TabName, ItemName);
-                Grasshopper.Instances.Settings.SetValue(KeyName, ItemData);
-                Grasshopper.Instances.Settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
-                Grasshopper.Instances.Settings.WritePersistentSettings();
+                settings.SetValue(KeyName, ItemData);
+                settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+                settings.WritePersistentSettings();
             }
 
             return true;
@@ -124,12 +131,12 @@ namespace ComaTool
         {
             base.DropDownItems.RemoveByKey(TabName);
             List<string> tabs = new List<string>();
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
+            foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
                 if (split[0] != "Coma") continue;
                 if (split[1] != TabName) continue;
-                Grasshopper.Instances.Settings.DeleteValue(st);
+                settings.DeleteValue(st);
             }
         }
 
@@ -137,15 +144,15 @@ namespace ComaTool
         {
             ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
             tab.DropDownItems.RemoveByKey(ItemName);
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
+            foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
                 if (split[0] != "Coma") continue;
                 if (split[1] != TabName) continue;
                 if (split[2] == ItemName)
                 {
-                    Grasshopper.Instances.Settings.DeleteValue(st);
-                    Grasshopper.Instances.Settings.DeleteValue(st + ".Image");
+                   settings.DeleteValue(st);
+                    settings.DeleteValue(st + ".Image");
                     break;
                 }
             }
@@ -156,15 +163,15 @@ namespace ComaTool
             ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(PreviousName, false)[0];
             tab.Name = NewName;
             tab.Text = NewName;
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
+            foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
                 if (split[0] != "Coma") continue;
                 if (split[1] != PreviousName) continue;
-                string val = Grasshopper.Instances.Settings.GetValue(st, string.Empty);
-                Grasshopper.Instances.Settings.DeleteValue(st);
+                string val = settings.GetValue(st, string.Empty);
+                settings.DeleteValue(st);
                 var bn = st.Replace(PreviousName, NewName);
-                Grasshopper.Instances.Settings.SetValue(bn, val);
+                settings.SetValue(bn, val);
             }
         }
 
@@ -174,19 +181,19 @@ namespace ComaTool
             ToolStripMenuItem item = (ToolStripMenuItem)tab.DropDownItems.Find(PreviousName, false)[0];
             item.Name = NewName;
             item.Text = NewName;
-            foreach (string st in Grasshopper.Instances.Settings.EntryNames())
+            foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
                 if (split[0] != "Coma") continue;
                 if (split[1] != TabName) continue;
                 if (split[2] != PreviousName) continue;
-                string val = Grasshopper.Instances.Settings.GetValue(st, string.Empty);
-                string valImg = Grasshopper.Instances.Settings.GetValue(st + ".Image", string.Empty);
-                Grasshopper.Instances.Settings.DeleteValue(st);
-                Grasshopper.Instances.Settings.DeleteValue(st + ".Image");
+                string val = settings.GetValue(st, string.Empty);
+                string valImg = settings.GetValue(st + ".Image", string.Empty);
+                settings.DeleteValue(st);
+                settings.DeleteValue(st + ".Image");
                 var bn = st.Replace(PreviousName, NewName);
-                Grasshopper.Instances.Settings.SetValue(st, val);
-                Grasshopper.Instances.Settings.SetValue(bn + ".Image", valImg);
+                settings.SetValue(st, val);
+                settings.SetValue(bn + ".Image", valImg);
                 break;
             }
         }
