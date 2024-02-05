@@ -33,7 +33,7 @@ namespace ComaTool
             base.Size = new Size(24, 24);
             base.DropDownButtonWidth = 14;
             base.ImageScaling = ToolStripItemImageScaling.None;
-            base.Image = Properties.Resources.icon24x24closed;
+            base.Image = Properties.Resources.ComaBox;
             base.ToolTipText = "Manages Grasshopper snippets";
             base.DropDownOpened += DropOpen;
             base.DropDownClosed += DropClosed;

@@ -68,7 +68,6 @@
     <Compile Include="ComaButton.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Custompath.cs" />
     <Compile Include="FormItemImage.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -91,15 +90,14 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Resources\ComaBox.png" />
-    <Content Include="Resources\icon24x24closed.png" />
-    <Content Include="Resources\icon24x24open.png" />
-  </ItemGroup>
-  <ItemGroup>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\ComaBox.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\RhinoCommon.7.35.23346.11001\build\net48\RhinoCommon.targets" Condition="Exists('..\packages\RhinoCommon.7.35.23346.11001\build\net48\RhinoCommon.targets')" />

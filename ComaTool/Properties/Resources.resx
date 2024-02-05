@@ -121,10 +121,4 @@
   <data name="ComaBox" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\ComaBox.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="icon24x24closed" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\icon24x24closed.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="icon24x24open" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\icon24x24open.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
 </root>
