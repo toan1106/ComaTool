@@ -63,6 +63,16 @@ namespace ComaTool.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap ComaBox {
+            get {
+                object obj = ResourceManager.GetObject("ComaBox", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap icon24x24closed {
             get {
                 object obj = ResourceManager.GetObject("icon24x24closed", resourceCulture);

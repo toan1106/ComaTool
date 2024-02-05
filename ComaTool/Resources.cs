@@ -42,7 +42,7 @@ namespace ComaTool
         {
             get
             {
-                object @object = Resources.ResourceManager.GetObject("icon24x24closed", Resources.resourceCulture);
+                object @object = Resources.ResourceManager.GetObject("ComaBox", Resources.resourceCulture);
                 return (Bitmap)@object;
             }
         }
@@ -50,7 +50,7 @@ namespace ComaTool
         {
             get
             {
-                object @object = Resources.ResourceManager.GetObject("icon24x24open", Resources.resourceCulture);
+                object @object = Resources.ResourceManager.GetObject("ComaBox", Resources.resourceCulture);
                 return (Bitmap)@object;
             }
         }
