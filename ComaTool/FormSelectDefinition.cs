@@ -173,7 +173,7 @@ namespace ComaTool
             this.Name = "FormSelectDefinition";
             this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
             this.Location = Grasshopper.Instances.ActiveCanvas.PointToScreen(new System.Drawing.Point(0, 0));
-            this.Text = "Add new brick";
+            this.Text = "Add new group";
             this.TopMost = true;
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Form_Closed);
             this.ResumeLayout(false);
