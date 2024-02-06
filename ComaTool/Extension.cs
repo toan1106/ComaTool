@@ -7,13 +7,16 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Rhino.ApplicationSettings;
 
 namespace ComaTool
 {
-    public static class FileExtension
+    public class FileExtension:ConstructorSingleton<FileExtension>
     {
-        public static void FolderWaycher(string path)
+        private ComaButton ComaOwner;
+        public void FolderWaycher(string path,ComaButton comaButton)
         {
+            ComaOwner=comaButton;
             FileSystemWatcher watcher = new FileSystemWatcher(path);
             watcher.NotifyFilter = NotifyFilters.Attributes
                                  | NotifyFilters.CreationTime
@@ -33,7 +36,7 @@ namespace ComaTool
             watcher.IncludeSubdirectories = true;
             watcher.EnableRaisingEvents = true;
         }
-        private static void OnChanged(object sender, FileSystemEventArgs e)
+        private void OnChanged(object sender, FileSystemEventArgs e)
         {
             if (e.ChangeType != WatcherChangeTypes.Changed)
             {
@@ -42,26 +45,29 @@ namespace ComaTool
             Console.WriteLine($"Changed: {e.FullPath}");
         }
 
-        private static void OnCreated(object sender, FileSystemEventArgs e)
+        private void OnCreated(object sender, FileSystemEventArgs e)
         {
-            string value = $"Created: {e.FullPath}";
-            Console.WriteLine(value);
+            ComaOwner.settings.Clear();
+            ComaOwner.settings = Extension.Instance.ReadfileXml();
         }
 
-        private static void OnDeleted(object sender, FileSystemEventArgs e) =>
-            Console.WriteLine($"Deleted: {e.FullPath}");
+        private void OnDeleted(object sender, FileSystemEventArgs e)
+        {
+            ComaOwner.settings.Clear();
+            ComaOwner.settings = Extension.Instance.ReadfileXml();
+        }
 
-        private static void OnRenamed(object sender, RenamedEventArgs e)
+        private void OnRenamed(object sender, RenamedEventArgs e)
         {
             Console.WriteLine($"Renamed:");
             Console.WriteLine($"    Old: {e.OldFullPath}");
             Console.WriteLine($"    New: {e.FullPath}");
         }
 
-        private static void OnError(object sender, ErrorEventArgs e) =>
+        private void OnError(object sender, ErrorEventArgs e) =>
             PrintException(e.GetException());
 
-        private static void PrintException(Exception ex)
+        private void PrintException(Exception ex)
         {
             if (ex != null)
             {
@@ -73,15 +79,19 @@ namespace ComaTool
             }
         }
     }
-    public static class Extension
+    public class Extension :ConstructorSingleton<Extension>
     {
-        public static readonly string ComaFolderSetting = Folders.SettingsFolder + "Coma";
-        public static GH_SettingsServer ReadfileXml()
+        public readonly string ComaFolderSetting = Folders.SettingsFolder + "Coma";
+        public Extension()
+        {
+            if(!Directory.Exists(ComaFolderSetting))
+                Directory.CreateDirectory(ComaFolderSetting);
+        }
+        public GH_SettingsServer ReadfileXml()
         {
             GH_SettingsServer newsettings = new GH_SettingsServer("newsetting", true);
             string settingsFolder = Folders.SettingsFolder;
-            string newpath = settingsFolder + "Coma";
-            string[] fileArray = Directory.GetFiles(newpath);
+            string[] fileArray = Directory.GetFiles(ComaFolderSetting);
             foreach (var item in fileArray)
             {
                 FileInfo fileInfo = new FileInfo(item);
@@ -93,6 +103,18 @@ namespace ComaTool
                 newsettings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
             }
             return newsettings;
+        }
+        public void Deletexml(string name)
+        {
+            string[] fileArray = Directory.GetFiles(ComaFolderSetting);
+            foreach (var item in fileArray)
+            {
+                FileInfo fileInfo = new FileInfo(item);
+                string KeyName = fileInfo.Name.Replace(".xml", "");
+                string target = KeyName.Split('.').Last();
+                if(target.Equals(name,StringComparison.OrdinalIgnoreCase))
+                    File.Delete(item);
+            }
         }
     }
 }

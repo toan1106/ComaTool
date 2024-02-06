@@ -28,7 +28,7 @@ namespace ComaTool
         {
             base.ButtonClick += this.ClickedButton;
             this.Instantiate();
-            settings = Extension.ReadfileXml();
+            settings = Extension.Instance.ReadfileXml();
             this.Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }

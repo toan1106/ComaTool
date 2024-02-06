@@ -79,33 +79,7 @@ namespace ComaTool
             //}
             Image ItemImage = CaptureImage(CheckBox_View.CheckState);
             AddItem(TabName, ItemName, ItemImage, ItemData);
-            ComaOwner.settings.Clear();
-            ComaOwner.settings = Extension.ReadfileXml();
             Close();
-        }
-        public void ReadfileXml()
-        {
-            GH_SettingsServer newsettings = new GH_SettingsServer("newsetting", true);
-            string settingsFolder = Folders.SettingsFolder;
-            string newpath = settingsFolder + "Coma";
-            string[] fileArray = Directory.GetFiles(newpath);
-            foreach (var item in fileArray)
-            {
-                FileInfo fileInfo = new FileInfo(item);
-                string KeyName = fileInfo.Name.Replace(".xml", "");
-                string text = File.ReadAllText(item);
-                if (string.IsNullOrEmpty(text))
-                {
-                    return;
-                }
-
-                GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
-                gH_LooseChunk.Deserialize_Xml(text);
-                newsettings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
-                newsettings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
-                //newsettings.WritePersistentSettings();
-            }
-            ComaOwner.settings = newsettings;
         }
         private void AddItem(string TabName,string ItemName, Image ItemImage, string ItemData)
         {

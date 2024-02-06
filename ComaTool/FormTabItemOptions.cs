@@ -77,12 +77,13 @@ namespace ComaTool
                             {
                                 if (tab.DropDownItems[i].Name == ItemOwner.Name)
                                 {
-                                    ComaOwner.RemoveItem(tab.Name, ItemOwner.Name);
+                                    //ComaOwner.RemoveItem(tab.Name, ItemOwner.Name);
+                                    Extension.Instance.Deletexml(ItemOwner.Name);
                                     break;
                                 }
                             }
+                            break;
                         }
-
                         Close();
                     }
                 }

@@ -32,8 +32,9 @@ namespace ComaTool
                 return;
             var g = toolstrip.Items;
             toolstrip.Items.Add(new ToolStripSeparator());
-            toolstrip.Items.Add(new ComaButton());
-            
+            ComaButton comaButton = new ComaButton();
+            toolstrip.Items.Add(comaButton);
+            FileExtension.Instance.FolderWaycher(Extension.Instance.ComaFolderSetting,comaButton);
             //GH_DocumentEditor editor = Instances.DocumentEditor;
             //if (editor == null)
             //{
