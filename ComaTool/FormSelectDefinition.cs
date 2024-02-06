@@ -80,7 +80,7 @@ namespace ComaTool
             Image ItemImage = CaptureImage(CheckBox_View.CheckState);
             AddItem(TabName, ItemName, ItemImage, ItemData);
             ComaOwner.settings.Clear();
-            ReadfileXml();
+            ComaOwner.settings = Extension.ReadfileXml();
             Close();
         }
         public void ReadfileXml()
@@ -106,7 +106,6 @@ namespace ComaTool
                 //newsettings.WritePersistentSettings();
             }
             ComaOwner.settings = newsettings;
-
         }
         private void AddItem(string TabName,string ItemName, Image ItemImage, string ItemData)
         {

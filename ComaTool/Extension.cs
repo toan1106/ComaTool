@@ -1,4 +1,7 @@
-﻿using System;
+﻿using GH_IO.Serialization;
+using Grasshopper.Kernel;
+using Grasshopper;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace ComaTool
 {
-    public static class Extension
+    public static class FileExtension
     {
         public static void FolderWaycher(string path)
         {
@@ -68,6 +71,27 @@ namespace ComaTool
                 Console.WriteLine();
                 PrintException(ex.InnerException);
             }
+        }
+    }
+    public static class Extension
+    {
+        public static GH_SettingsServer ReadfileXml()
+        {
+            GH_SettingsServer newsettings = new GH_SettingsServer("newsetting", true);
+            string settingsFolder = Folders.SettingsFolder;
+            string newpath = settingsFolder + "Coma";
+            string[] fileArray = Directory.GetFiles(newpath);
+            foreach (var item in fileArray)
+            {
+                FileInfo fileInfo = new FileInfo(item);
+                string KeyName = fileInfo.Name.Replace(".xml", "");
+                string text = File.ReadAllText(item);
+                GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
+                gH_LooseChunk.Deserialize_Xml(text);
+                newsettings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
+                newsettings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
+            }
+             return newsettings;
         }
     }
 }
