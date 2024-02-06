@@ -1,8 +1,14 @@
-﻿using System;
+﻿using Eto.Forms;
+using Grasshopper;
+using Grasshopper.Kernel;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
+using System.Runtime;
 using System.Windows.Forms;
+using System.Xml.Linq;
 
 namespace ComaTool
 {
@@ -15,7 +21,13 @@ namespace ComaTool
         private System.Windows.Forms.TextBox TextBox_DefName;
         private System.Windows.Forms.CheckBox CheckBox_View;
         private ToolTip ToolTip1;
-
+        public GH_Document Document
+        {
+            get
+            {
+                return Grasshopper.Instances.ActiveCanvas.Document;
+            }
+        }
         public FormSelectDefinition(ComaButton BBB)
         {
             ComaOwner = BBB;
@@ -58,13 +70,61 @@ namespace ComaTool
             string ItemData = ComaOwner.CaptureObjects();
             if (string.IsNullOrEmpty(ItemData)) return;
 
-            Image ItemImage = ComaOwner.CaptureImage(CheckBox_View.CheckState);
-            if (ComaOwner.AddItem(TabName, ItemName, ItemImage, ItemData, true))
+            //Image ItemImage = ComaOwner.CaptureImage(CheckBox_View.CheckState);
+            //if (ComaOwner.AddItem(TabName, ItemName, ItemImage, ItemData, true))
+            //{
+            //    Close();
+            //}
+            Image ItemImage = CaptureImage(CheckBox_View.CheckState);
+            AddItem(TabName, ItemName, ItemImage, ItemData);
+        }
+        private void AddItem(string TabName,string ItemName, Image ItemImage, string ItemData)
+        {
+            string KeyName = SetKeySettings(TabName, ItemName);
+            GH_SettingsServer settings = new GH_SettingsServer(KeyName);
+            settings.SetValue(KeyName, ItemData);
+            settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+            settings.WritePersistentSettings();
+        }
+        public Bitmap CaptureImage(System.Windows.Forms.CheckState RhinoView)
+        {
+            Document.DeselectAll();
+
+            Bitmap image = null;
+            if (RhinoView == CheckState.Checked)
             {
-                Close();
+                image = Rhino.RhinoDoc.ActiveDoc.Views.ActiveView.CaptureToBitmap(false, false, false);
+            }
+            else
+            {
+                Grasshopper.GUI.Canvas.GH_Canvas acanvas = Grasshopper.Instances.ActiveCanvas;
+                image = acanvas.GetCanvasScreenBuffer(Grasshopper.GUI.Canvas.GH_CanvasMode.Export);
+            }
+
+            Instances.ActiveCanvas.Refresh();
+            return image;
+        }
+        private string ConvertImageToString(Image ItemImage)
+        {
+            using (MemoryStream memStream = new System.IO.MemoryStream())
+            {
+                ItemImage.Save(memStream, System.Drawing.Imaging.ImageFormat.Png);
+                string result = Convert.ToBase64String(memStream.ToArray());
+                memStream.Close();
+                return result;
             }
         }
+        public string CaptureObjects()
+        {
+            GH_DocumentIO DocIO = new GH_DocumentIO(Document);
+            DocIO.Copy(GH_ClipboardType.System, true);
+            return System.Text.Encoding.Default.GetString(System.Text.ASCIIEncoding.ASCII.GetBytes(System.Windows.Forms.Clipboard.GetText()));
+        }
 
+        private string SetKeySettings(string TabName, string ItemName)
+        {
+            return string.Format("Coma.{0}.{1}", TabName, ItemName);
+        }
         private void Button_Cancel_Click(object sender, EventArgs e)
         {
             Close();
