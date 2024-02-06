@@ -8,6 +8,8 @@ using System.Windows.Forms;
 using System.Xml.Linq;
 using System.Linq;
 using GH_IO.Serialization;
+using GH_IO.Types;
+
 
 namespace ComaTool
 {
@@ -16,14 +18,17 @@ namespace ComaTool
         private FormSelectDefinition mSelectDefForm;
         public FormTabItemOptions OptionForm;
         public FormItemImage ImageForm;
-        public GH_SettingsServer settings;
+        private GH_SettingsServer _settings= new GH_SettingsServer("Coma", true);
+        public GH_SettingsServer settings
+        { get { return _settings; }
+           set { _settings = value; Load(); }
+        }
         #region New
         public ComaButton()
         {
             base.ButtonClick += this.ClickedButton;
             this.Instantiate();
-            settings = new GH_SettingsServer("Coma", true);
-            var g = settings.Count;
+            ReadfileXml();
             this.Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
@@ -40,7 +45,30 @@ namespace ComaTool
             base.DropDownClosed += DropClosed;
             Instances.DocumentEditor.Click += ClickElsewhere;
         }
+        public void ReadfileXml()
+        {
+            GH_SettingsServer newsettings = new GH_SettingsServer("newsetting", true);
+            string settingsFolder = Folders.SettingsFolder;
+            string newpath = settingsFolder + "Coma";
+            string[] fileArray = Directory.GetFiles(newpath);
+            foreach (var item in fileArray)
+            {
+                FileInfo fileInfo = new FileInfo(item);
+                string KeyName = fileInfo.Name.Replace(".xml", "");
+                string text = File.ReadAllText(item);
+                if (string.IsNullOrEmpty(text))
+                {
+                    return;
+                }
 
+                GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
+                gH_LooseChunk.Deserialize_Xml(text);
+                newsettings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
+                newsettings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
+                //newsettings.WritePersistentSettings();
+            }
+            settings = newsettings;
+        }
         private void Load()
         {
             base.DropDownItems.Clear();
@@ -114,7 +142,7 @@ namespace ComaTool
 
             return true;
         }
-
+        
         private ToolStripMenuItem CreateTab(string Name)
         {
             ToolStripMenuItem Tab = new ToolStripMenuItem(Name);

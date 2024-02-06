@@ -1,4 +1,6 @@
 ﻿using Eto.Forms;
+using GH_IO.Serialization;
+using GH_IO.Types;
 using Grasshopper;
 using Grasshopper.Kernel;
 using System;
@@ -77,6 +79,34 @@ namespace ComaTool
             //}
             Image ItemImage = CaptureImage(CheckBox_View.CheckState);
             AddItem(TabName, ItemName, ItemImage, ItemData);
+            ComaOwner.settings.Clear();
+            ReadfileXml();
+            Close();
+        }
+        public void ReadfileXml()
+        {
+            GH_SettingsServer newsettings = new GH_SettingsServer("newsetting", true);
+            string settingsFolder = Folders.SettingsFolder;
+            string newpath = settingsFolder + "Coma";
+            string[] fileArray = Directory.GetFiles(newpath);
+            foreach (var item in fileArray)
+            {
+                FileInfo fileInfo = new FileInfo(item);
+                string KeyName = fileInfo.Name.Replace(".xml", "");
+                string text = File.ReadAllText(item);
+                if (string.IsNullOrEmpty(text))
+                {
+                    return;
+                }
+
+                GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
+                gH_LooseChunk.Deserialize_Xml(text);
+                newsettings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
+                newsettings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
+                //newsettings.WritePersistentSettings();
+            }
+            ComaOwner.settings = newsettings;
+
         }
         private void AddItem(string TabName,string ItemName, Image ItemImage, string ItemData)
         {
@@ -85,6 +115,15 @@ namespace ComaTool
             settings.SetValue(KeyName, ItemData);
             settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
             settings.WritePersistentSettings();
+            MoveFile(KeyName);
+        }
+        private void MoveFile(string name)
+        {
+            string settingFolder = Folders.SettingsFolder;
+            string filename = name + ".xml";
+            string path = Path.Combine(settingFolder, filename);
+            string newpath = Path.Combine(settingFolder + "Coma",filename);
+            File.Move(path,newpath);
         }
         public Bitmap CaptureImage(System.Windows.Forms.CheckState RhinoView)
         {
