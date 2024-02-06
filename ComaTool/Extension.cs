@@ -75,6 +75,7 @@ namespace ComaTool
     }
     public static class Extension
     {
+        public static readonly string ComaFolderSetting = Folders.SettingsFolder + "Coma";
         public static GH_SettingsServer ReadfileXml()
         {
             GH_SettingsServer newsettings = new GH_SettingsServer("newsetting", true);
@@ -91,7 +92,7 @@ namespace ComaTool
                 newsettings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
                 newsettings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
             }
-             return newsettings;
+            return newsettings;
         }
     }
 }
