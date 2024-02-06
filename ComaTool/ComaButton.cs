@@ -23,6 +23,7 @@ namespace ComaTool
             base.ButtonClick += this.ClickedButton;
             this.Instantiate();
             settings = new GH_SettingsServer("Coma", true);
+            var g = settings.Count;
             this.Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
