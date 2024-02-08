@@ -86,7 +86,7 @@ namespace ComaTool
             Item.MouseLeave += LeaveItem;
             Item.Name = ItemName;
             Item.Tag = ItemData;
-            //Item.ToolTipText = description;
+            Item.ToolTipText = description;
             if (base.DropDownItems.ContainsKey(TabName))
             {
                 ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
@@ -265,10 +265,10 @@ namespace ComaTool
             var item = sender as System.Windows.Forms.ToolStripMenuItem;
             var tab = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
             tab.DropDown.AutoClose = false;
-            if (ImageForm == null)
-            {
-                ImageForm = new FormItemImage(this, item);
-            }
+            //if (ImageForm == null)
+            //{
+            //    ImageForm = new FormItemImage(this, item);
+            //}
             //if(TooltipForm==null)
             //{
             //    TooltipForm = new FormTooltip()

@@ -91,7 +91,7 @@ namespace ComaTool
             GH_SettingsServer settings = new GH_SettingsServer(KeyName);
             settings.SetValue(KeyName, ItemData);
             settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
-            settings.SetValue(KeyName+ "description", description);
+            settings.SetValue(KeyName+ ".description", description);
             settings.WritePersistentSettings();
             MoveFile(KeyName);
         }
