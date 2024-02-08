@@ -22,7 +22,7 @@ namespace ComaTool
         private System.Windows.Forms.ComboBox ComboBox_TabNames;
         private System.Windows.Forms.TextBox TextBox_DefName;
         private System.Windows.Forms.CheckBox CheckBox_View;
-        private System.Windows.Forms.TextBox textBox1;
+        private System.Windows.Forms.TextBox txt_description;
         private ToolTip ToolTip1;
         public GH_Document Document
         {
@@ -73,21 +73,25 @@ namespace ComaTool
             string ItemData = ComaOwner.CaptureObjects();
             if (string.IsNullOrEmpty(ItemData)) return;
 
+            string description = txt_description.Text;
+            if (string.IsNullOrEmpty(TabName)) return;
+
             //Image ItemImage = ComaOwner.CaptureImage(CheckBox_View.CheckState);
             //if (ComaOwner.AddItem(TabName, ItemName, ItemImage, ItemData, true))
             //{
             //    Close();
             //}
             Image ItemImage = CaptureImage(CheckBox_View.CheckState);
-            AddItem(TabName, ItemName, ItemImage, ItemData);
+            AddItem(TabName, ItemName, ItemImage, ItemData, description);
             Close();
         }
-        private void AddItem(string TabName,string ItemName, Image ItemImage, string ItemData)
+        private void AddItem(string TabName,string ItemName, Image ItemImage, string ItemData, string description)
         {
             string KeyName = SetKeySettings(TabName, ItemName);
             GH_SettingsServer settings = new GH_SettingsServer(KeyName);
             settings.SetValue(KeyName, ItemData);
             settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+            settings.SetValue(KeyName+ "description", description);
             settings.WritePersistentSettings();
             MoveFile(KeyName);
         }
@@ -179,7 +183,7 @@ namespace ComaTool
             this.TextBox_DefName = new System.Windows.Forms.TextBox();
             this.ToolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.CheckBox_View = new System.Windows.Forms.CheckBox();
-            this.textBox1 = new System.Windows.Forms.TextBox();
+            this.txt_description = new System.Windows.Forms.TextBox();
             this.SuspendLayout();
             // 
             // Button_OK
@@ -232,13 +236,13 @@ namespace ComaTool
             this.ToolTip1.SetToolTip(this.CheckBox_View, "Check for capture Rhino view, otherwise GH canvas will be captured");
             this.CheckBox_View.UseVisualStyleBackColor = true;
             // 
-            // textBox1
+            // txt_description
             // 
-            this.textBox1.Location = new System.Drawing.Point(12, 65);
-            this.textBox1.Multiline = true;
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(226, 98);
-            this.textBox1.TabIndex = 10;
+            this.txt_description.Location = new System.Drawing.Point(12, 65);
+            this.txt_description.Multiline = true;
+            this.txt_description.Name = "txt_description";
+            this.txt_description.Size = new System.Drawing.Size(226, 98);
+            this.txt_description.TabIndex = 10;
             // 
             // FormSelectDefinition
             // 
@@ -246,7 +250,7 @@ namespace ComaTool
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(270, 204);
             this.ControlBox = false;
-            this.Controls.Add(this.textBox1);
+            this.Controls.Add(this.txt_description);
             this.Controls.Add(this.CheckBox_View);
             this.Controls.Add(this.TextBox_DefName);
             this.Controls.Add(this.ComboBox_TabNames);

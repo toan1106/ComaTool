@@ -63,7 +63,8 @@ namespace ComaTool
                     string ImgStr = settings.GetValue(st + ".Image", string.Empty);
                     Image ItemImage = null;
                     if (ImgStr != string.Empty) ItemImage = ConvertStringToImage(ImgStr);
-                    AddItem(TabName, ItemName, ItemImage, ItemData, false);
+                    string description = settings.GetValue(st + ".description", string.Empty);
+                    AddItem(TabName, ItemName, ItemImage, ItemData,description, false);
                 }
             }
         }
@@ -76,7 +77,7 @@ namespace ComaTool
             return true;
         }
 
-        public bool AddItem(string TabName, string ItemName, System.Drawing.Image ItemImage, string ItemData, bool Save)
+        public bool AddItem(string TabName, string ItemName, System.Drawing.Image ItemImage, string ItemData,string description, bool Save)
         {
             ToolStripMenuItem Item = new ToolStripMenuItem(ItemName, ItemImage);
             Item.MouseDown += ClickedItem;
@@ -84,7 +85,7 @@ namespace ComaTool
             Item.MouseLeave += LeaveItem;
             Item.Name = ItemName;
             Item.Tag = ItemData;
-
+            Item.ToolTipText = description;
             if (base.DropDownItems.ContainsKey(TabName))
             {
                 ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
@@ -114,6 +115,7 @@ namespace ComaTool
 
                 string KeyName = SetKeySettings(TabName, ItemName);
                 settings.SetValue(KeyName, ItemData);
+                settings.SetValue(KeyName +".description", ItemData);
                 settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
                 settings.WritePersistentSettings();
             }

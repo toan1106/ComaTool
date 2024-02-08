@@ -101,6 +101,7 @@ namespace ComaTool
                 gH_LooseChunk.Deserialize_Xml(text);
                 newsettings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
                 newsettings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
+                newsettings.SetValue(KeyName + ".description", gH_LooseChunk.Items[2].ToString());
             }
             return newsettings;
         }
