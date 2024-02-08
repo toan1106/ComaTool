@@ -9,6 +9,7 @@ using System.Xml.Linq;
 using System.Linq;
 using GH_IO.Serialization;
 using GH_IO.Types;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 
 namespace ComaTool
@@ -261,10 +262,10 @@ namespace ComaTool
             var item = sender as System.Windows.Forms.ToolStripMenuItem;
             var tab = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
             tab.DropDown.AutoClose = false;
-            if (ImageForm == null)
-            {
-                ImageForm = new FormItemImage(this, item);
-            }
+            //if (ImageForm == null)
+            //{
+            //    ImageForm = new FormItemImage(this, item);
+            //}
         }
 
         private void LeaveItem(object sender, EventArgs e)

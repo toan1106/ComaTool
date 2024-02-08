@@ -22,6 +22,7 @@ namespace ComaTool
         private System.Windows.Forms.ComboBox ComboBox_TabNames;
         private System.Windows.Forms.TextBox TextBox_DefName;
         private System.Windows.Forms.CheckBox CheckBox_View;
+        private System.Windows.Forms.TextBox textBox1;
         private ToolTip ToolTip1;
         public GH_Document Document
         {
@@ -178,11 +179,12 @@ namespace ComaTool
             this.TextBox_DefName = new System.Windows.Forms.TextBox();
             this.ToolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.CheckBox_View = new System.Windows.Forms.CheckBox();
+            this.textBox1 = new System.Windows.Forms.TextBox();
             this.SuspendLayout();
             // 
             // Button_OK
             // 
-            this.Button_OK.Location = new System.Drawing.Point(115, 65);
+            this.Button_OK.Location = new System.Drawing.Point(115, 169);
             this.Button_OK.Name = "Button_OK";
             this.Button_OK.Size = new System.Drawing.Size(123, 23);
             this.Button_OK.TabIndex = 1;
@@ -192,7 +194,7 @@ namespace ComaTool
             // 
             // Button_Cancel
             // 
-            this.Button_Cancel.Location = new System.Drawing.Point(34, 65);
+            this.Button_Cancel.Location = new System.Drawing.Point(34, 169);
             this.Button_Cancel.Name = "Button_Cancel";
             this.Button_Cancel.Size = new System.Drawing.Size(75, 23);
             this.Button_Cancel.TabIndex = 2;
@@ -223,19 +225,28 @@ namespace ComaTool
             // CheckBox_View
             // 
             this.CheckBox_View.AutoSize = true;
-            this.CheckBox_View.Location = new System.Drawing.Point(13, 68);
+            this.CheckBox_View.Location = new System.Drawing.Point(12, 169);
             this.CheckBox_View.Name = "CheckBox_View";
             this.CheckBox_View.Size = new System.Drawing.Size(15, 14);
             this.CheckBox_View.TabIndex = 7;
             this.ToolTip1.SetToolTip(this.CheckBox_View, "Check for capture Rhino view, otherwise GH canvas will be captured");
             this.CheckBox_View.UseVisualStyleBackColor = true;
             // 
+            // textBox1
+            // 
+            this.textBox1.Location = new System.Drawing.Point(12, 65);
+            this.textBox1.Multiline = true;
+            this.textBox1.Name = "textBox1";
+            this.textBox1.Size = new System.Drawing.Size(226, 98);
+            this.textBox1.TabIndex = 10;
+            // 
             // FormSelectDefinition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(250, 97);
+            this.ClientSize = new System.Drawing.Size(270, 204);
             this.ControlBox = false;
+            this.Controls.Add(this.textBox1);
             this.Controls.Add(this.CheckBox_View);
             this.Controls.Add(this.TextBox_DefName);
             this.Controls.Add(this.ComboBox_TabNames);
@@ -243,13 +254,13 @@ namespace ComaTool
             this.Controls.Add(this.Button_OK);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Name = "FormSelectDefinition";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
-            this.Location = Grasshopper.Instances.ActiveCanvas.PointToScreen(new System.Drawing.Point(0, 0));
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Add new group";
             this.TopMost = true;
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Form_Closed);
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
 
         #endregion
