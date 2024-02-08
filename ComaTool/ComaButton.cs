@@ -19,6 +19,7 @@ namespace ComaTool
         private FormSelectDefinition mSelectDefForm;
         public FormTabItemOptions OptionForm;
         public FormItemImage ImageForm;
+        public FormTooltip TooltipForm;
         private GH_SettingsServer _settings= new GH_SettingsServer("Coma", true);
         public GH_SettingsServer settings
         { get { return _settings; }
@@ -85,7 +86,7 @@ namespace ComaTool
             Item.MouseLeave += LeaveItem;
             Item.Name = ItemName;
             Item.Tag = ItemData;
-            Item.ToolTipText = description;
+            //Item.ToolTipText = description;
             if (base.DropDownItems.ContainsKey(TabName))
             {
                 ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
@@ -264,10 +265,14 @@ namespace ComaTool
             var item = sender as System.Windows.Forms.ToolStripMenuItem;
             var tab = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
             tab.DropDown.AutoClose = false;
-            //if (ImageForm == null)
+            if (ImageForm == null)
+            {
+                ImageForm = new FormItemImage(this, item);
+            }
+            //if(TooltipForm==null)
             //{
-            //    ImageForm = new FormItemImage(this, item);
-            //}
+            //    TooltipForm = new FormTooltip()
+            //}    
         }
 
         private void LeaveItem(object sender, EventArgs e)

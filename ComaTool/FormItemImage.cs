@@ -10,7 +10,6 @@ namespace ComaTool
 {
     public class FormItemImage : System.Windows.Forms.Form
     {
-        private PictureBox PictureBox_Item;
 
         public FormItemImage(ComaButton BBB, ToolStripMenuItem Item)
         {
@@ -43,11 +42,12 @@ namespace ComaTool
             }
         }
 
+        private PictureBox PictureBox_Item;
         private System.ComponentModel.IContainer components;
 
         private void InitializeComponent()
         {
-            this.PictureBox_Item = new PictureBox();
+            this.PictureBox_Item = new System.Windows.Forms.PictureBox();
             ((System.ComponentModel.ISupportInitialize)(this.PictureBox_Item)).BeginInit();
             this.SuspendLayout();
             // 
@@ -57,11 +57,11 @@ namespace ComaTool
             this.PictureBox_Item.Location = new System.Drawing.Point(0, 0);
             this.PictureBox_Item.Name = "PictureBox_Item";
             this.PictureBox_Item.Size = new System.Drawing.Size(284, 261);
+            this.PictureBox_Item.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.PictureBox_Item.TabIndex = 0;
             this.PictureBox_Item.TabStop = false;
-            this.PictureBox_Item.SizeMode = PictureBoxSizeMode.StretchImage;
             // 
-            // Form_ItemImage
+            // FormItemImage
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -69,8 +69,8 @@ namespace ComaTool
             this.ControlBox = false;
             this.Controls.Add(this.PictureBox_Item);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Fixed3D;
-            this.StartPosition = FormStartPosition.Manual;
-            this.Name = "Form_ItemImage";
+            this.Name = "FormItemImage";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
             ((System.ComponentModel.ISupportInitialize)(this.PictureBox_Item)).EndInit();
             this.ResumeLayout(false);
 
