@@ -82,11 +82,12 @@ namespace ComaTool
         {
             ToolStripMenuItem Item = new ToolStripMenuItem(ItemName, ItemImage);
             Item.MouseDown += ClickedItem;
-            Item.MouseHover += HoverItem;
-            Item.MouseLeave += LeaveItem;
+            //Item.MouseHover += HoverItem;
+            //Item.MouseLeave += LeaveItem;
             Item.Name = ItemName;
             Item.Tag = ItemData;
             Item.ToolTipText = description;
+            Item.RightToLeft = RightToLeft.Yes;
             if (base.DropDownItems.ContainsKey(TabName))
             {
                 ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
@@ -269,10 +270,10 @@ namespace ComaTool
             //{
             //    ImageForm = new FormItemImage(this, item);
             //}
-            //if(TooltipForm==null)
-            //{
-            //    TooltipForm = new FormTooltip()
-            //}    
+            if (TooltipForm == null)
+            {
+                TooltipForm = new FormTooltip();
+            }
         }
 
         private void LeaveItem(object sender, EventArgs e)
@@ -280,11 +281,17 @@ namespace ComaTool
             var item = sender as System.Windows.Forms.ToolStripMenuItem;
             var tab = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
             tab.DropDown.AutoClose = true;
-            if (ImageForm != null)
+            //if (ImageForm != null)
+            //{
+            //    ImageForm.Dispose();
+            //    ImageForm.Close();
+            //    ImageForm = null;
+            //}
+            if (TooltipForm != null)
             {
-                ImageForm.Dispose();
-                ImageForm.Close();
-                ImageForm = null;
+                TooltipForm.Dispose();
+                TooltipForm.Close();
+                TooltipForm = null;
             }
         }
 
