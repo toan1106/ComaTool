@@ -20,7 +20,7 @@ namespace ComaTool
         public FormTabItemOptions OptionForm;
         public FormItemImage ImageForm;
         public FormTooltip TooltipForm;
-        private GH_SettingsServer _settings= new GH_SettingsServer("Coma", true);
+        private GH_SettingsServer _settings= new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
         { get { return _settings; }
            set { _settings = value; Load(); }
@@ -37,7 +37,7 @@ namespace ComaTool
 
         private void Instantiate()
         {
-            base.Name = "Coma";
+            base.Name = "Comma";
             base.Size = new Size(24, 24);
             base.DropDownButtonWidth = 14;
             base.ImageScaling = ToolStripItemImageScaling.None;
@@ -55,7 +55,7 @@ namespace ComaTool
             {
                 string[] split = st.Split('.');
                 if (split.Length != 3) continue;
-                if (split[0] != "Coma") continue;
+                if (split[0] != "Comma") continue;
                 string TabName = split[1];
                 string ItemName = split[2];
                 string ItemData = settings.GetValue(st, string.Empty);
@@ -135,7 +135,7 @@ namespace ComaTool
 
         private string SetKeySettings(string TabName, string ItemName)
         {
-            return string.Format("Coma.{0}.{1}", TabName, ItemName);
+            return string.Format("Comma.{0}.{1}", TabName, ItemName);
         }
 
         public void RemoveTab(string TabName)
@@ -145,7 +145,7 @@ namespace ComaTool
             foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
-                if (split[0] != "Coma") continue;
+                if (split[0] != "Comma") continue;
                 if (split[1] != TabName) continue;
                 settings.DeleteValue(st);
             }
@@ -158,7 +158,7 @@ namespace ComaTool
             foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
-                if (split[0] != "Coma") continue;
+                if (split[0] != "Comma") continue;
                 if (split[1] != TabName) continue;
                 if (split[2] == ItemName)
                 {
@@ -177,7 +177,7 @@ namespace ComaTool
             foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
-                if (split[0] != "Coma") continue;
+                if (split[0] != "Comma") continue;
                 if (split[1] != PreviousName) continue;
                 string val = settings.GetValue(st, string.Empty);
                 settings.DeleteValue(st);
@@ -195,7 +195,7 @@ namespace ComaTool
             foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
-                if (split[0] != "Coma") continue;
+                if (split[0] != "Comma") continue;
                 if (split[1] != TabName) continue;
                 if (split[2] != PreviousName) continue;
                 string val = settings.GetValue(st, string.Empty);
@@ -240,7 +240,7 @@ namespace ComaTool
                 DropDown.Close();
                 var parent = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
                 parent.DropDown.Close();
-                Instances.ActiveCanvas.ActiveInteraction = new Grasshopper.GUI.Canvas.Interaction.GH_DumpInteraction(Instances.ActiveCanvas);
+                Instances.ActiveCanvas.ActiveInteraction = new Grasshopper.GUI.Canvas.Interaction.GH_DumpInteraction(Instances.ActiveCanvas,Guid.NewGuid());
                 DroppingItem = item;
             }
             else if (e.Button == MouseButtons.Right)

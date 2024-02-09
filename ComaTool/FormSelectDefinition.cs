@@ -100,7 +100,7 @@ namespace ComaTool
             string settingFolder = Folders.SettingsFolder;
             string filename = name + ".xml";
             string path = Path.Combine(settingFolder, filename);
-            string newpath = Path.Combine(settingFolder + "Coma",filename);
+            string newpath = Path.Combine(settingFolder + "Comma",filename);
             File.Move(path,newpath);
         }
         public Bitmap CaptureImage(System.Windows.Forms.CheckState RhinoView)
@@ -140,7 +140,7 @@ namespace ComaTool
 
         private string SetKeySettings(string TabName, string ItemName)
         {
-            return string.Format("Coma.{0}.{1}", TabName, ItemName);
+            return string.Format("Comma.{0}.{1}", TabName, ItemName);
         }
         private void Button_Cancel_Click(object sender, EventArgs e)
         {

@@ -38,11 +38,8 @@ namespace ComaTool
         }
         private void OnChanged(object sender, FileSystemEventArgs e)
         {
-            if (e.ChangeType != WatcherChangeTypes.Changed)
-            {
-                return;
-            }
-            Console.WriteLine($"Changed: {e.FullPath}");
+            ComaOwner.settings.Clear();
+            ComaOwner.settings = Extension.Instance.ReadfileXml();
         }
 
         private void OnCreated(object sender, FileSystemEventArgs e)
@@ -81,7 +78,7 @@ namespace ComaTool
     }
     public class Extension :ConstructorSingleton<Extension>
     {
-        public readonly string ComaFolderSetting = Folders.SettingsFolder + "Coma";
+        public readonly string ComaFolderSetting = Folders.SettingsFolder + "Comma";
         public Extension()
         {
             if(!Directory.Exists(ComaFolderSetting))
@@ -89,7 +86,7 @@ namespace ComaTool
         }
         public GH_SettingsServer ReadfileXml()
         {
-            GH_SettingsServer newsettings = new GH_SettingsServer("newsetting", true);
+            GH_SettingsServer newsettings = new GH_SettingsServer("Comma", true);
             string settingsFolder = Folders.SettingsFolder;
             string[] fileArray = Directory.GetFiles(ComaFolderSetting);
             foreach (var item in fileArray)
