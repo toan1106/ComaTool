@@ -222,7 +222,7 @@ namespace CommaTool
             this.TextBox_DefName.Name = "TextBox_DefName";
             this.TextBox_DefName.Size = new System.Drawing.Size(226, 20);
             this.TextBox_DefName.TabIndex = 6;
-            this.TextBox_DefName.Text = "Brick name";
+            this.TextBox_DefName.Text = "Group name";
             this.ToolTip1.SetToolTip(this.TextBox_DefName, "Identifier name for the definition.");
             this.TextBox_DefName.Click += new System.EventHandler(this.TextBox_DefName_Click);
             // 
