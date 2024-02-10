@@ -87,7 +87,7 @@ namespace CommaTool
             Item.Name = ItemName;
             Item.Tag = ItemData;
             Item.ToolTipText = description;
-            Item.RightToLeft = RightToLeft.Yes;
+            Item.AutoToolTip = true;
             if (base.DropDownItems.ContainsKey(TabName))
             {
                 ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];

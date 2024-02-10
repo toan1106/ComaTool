@@ -8,7 +8,7 @@ namespace CommaTool
     {
         public override string Name
         {
-            get { return "ComaAddOn"; }
+            get { return "CommaAddOn"; }
         }
 
         public override Bitmap Icon
@@ -23,12 +23,12 @@ namespace CommaTool
 
         public override Guid Id
         {
-            get { return new Guid("1e85428e-52f3-4e5d-be83-9c00a5e8f6e9"); }
+            get { return new Guid("be495087-a6e7-40b6-9c34-7d217e3cd969"); }
         }
 
         public override string AuthorName
         {
-            get { return "Coma"; }
+            get { return "Comma"; }
         }
 
         public override string AuthorContact
