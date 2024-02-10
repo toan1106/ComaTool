@@ -42,7 +42,7 @@ namespace CommaTool
         {
             get
             {
-                object @object = Resources.ResourceManager.GetObject("ComaBox", Resources.resourceCulture);
+                object @object = Resources.ResourceManager.GetObject("CommaBox", Resources.resourceCulture);
                 return (Bitmap)@object;
             }
         }
@@ -50,7 +50,7 @@ namespace CommaTool
         {
             get
             {
-                object @object = Resources.ResourceManager.GetObject("ComaBox", Resources.resourceCulture);
+                object @object = Resources.ResourceManager.GetObject("CommaBox", Resources.resourceCulture);
                 return (Bitmap)@object;
             }
         }
