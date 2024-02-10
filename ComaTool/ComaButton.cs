@@ -82,8 +82,8 @@ namespace CommaTool
         {
             ToolStripMenuItem Item = new ToolStripMenuItem(ItemName, ItemImage);
             Item.MouseDown += ClickedItem;
-            Item.MouseHover += HoverItem;
-            Item.MouseLeave += LeaveItem;
+            //Item.MouseHover += HoverItem;
+            //Item.MouseLeave += LeaveItem;
             Item.Name = ItemName;
             Item.Tag = ItemData;
             Item.ToolTipText = description;
