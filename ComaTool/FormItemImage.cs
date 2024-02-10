@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace ComaTool
+namespace CommaTool
 {
     public class FormItemImage : System.Windows.Forms.Form
     {

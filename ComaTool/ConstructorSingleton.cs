@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ComaTool
+namespace CommaTool
 {
     public abstract class ConstructorSingleton<T> where T : class, new()
     {

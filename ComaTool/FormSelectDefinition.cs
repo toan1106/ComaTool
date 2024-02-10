@@ -12,7 +12,7 @@ using System.Runtime;
 using System.Windows.Forms;
 using System.Xml.Linq;
 
-namespace ComaTool
+namespace CommaTool
 {
     public class FormSelectDefinition : System.Windows.Forms.Form
     {

@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Rhino.ApplicationSettings;
 
-namespace ComaTool
+namespace CommaTool
 {
     public class FileExtension:ConstructorSingleton<FileExtension>
     {

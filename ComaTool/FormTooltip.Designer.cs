@@ -1,4 +1,4 @@
-﻿namespace ComaTool
+﻿namespace CommaTool
 {
     partial class FormTooltip
     {

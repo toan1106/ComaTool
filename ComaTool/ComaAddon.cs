@@ -2,7 +2,7 @@
 using System;
 using System.Drawing;
 
-namespace ComaTool
+namespace CommaTool
 {
     public class ComaAddOn : GH_AssemblyInfo
     {

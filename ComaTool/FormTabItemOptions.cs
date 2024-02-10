@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace ComaTool
+namespace CommaTool
 {
     public class FormTabItemOptions : System.Windows.Forms.Form
     {

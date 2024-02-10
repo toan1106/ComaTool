@@ -12,7 +12,7 @@ using GH_IO.Types;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 
-namespace ComaTool
+namespace CommaTool
 {
     public class ComaButton : ToolStripSplitButton
     {
@@ -41,7 +41,7 @@ namespace ComaTool
             base.Size = new Size(24, 24);
             base.DropDownButtonWidth = 14;
             base.ImageScaling = ToolStripItemImageScaling.None;
-            base.Image = Properties.Resources.ComaBox;
+            base.Image = Properties.Resources.CommaBox;
             base.ToolTipText = "Manages Grasshopper snippets";
             base.DropDownOpened += DropOpen;
             base.DropDownClosed += DropClosed;
@@ -425,11 +425,11 @@ namespace ComaTool
                 mSelectDefForm = value;
                 if (value == null)
                 {
-                    base.Image = ComaTool.Resources.IconClosed;
+                    base.Image = CommaTool.Resources.IconClosed;
                 }
                 else
                 {
-                    base.Image = ComaTool.Resources.IconOpen;
+                    base.Image = CommaTool.Resources.IconOpen;
                 }
             }
         }
