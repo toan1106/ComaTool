@@ -19,7 +19,6 @@ namespace CommaTool
         private FormSelectDefinition mSelectDefForm;
         public FormTabItemOptions OptionForm;
         public FormItemImage ImageForm;
-        public FormTooltip TooltipForm;
         private GH_SettingsServer _settings= new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
         { get { return _settings; }
@@ -261,39 +260,6 @@ namespace CommaTool
             }
         }
 
-        private void HoverItem(object sender, EventArgs e)
-        {
-            var item = sender as System.Windows.Forms.ToolStripMenuItem;
-            var tab = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
-            tab.DropDown.AutoClose = false;
-            //if (ImageForm == null)
-            //{
-            //    ImageForm = new FormItemImage(this, item);
-            //}
-            if (TooltipForm == null)
-            {
-                TooltipForm = new FormTooltip();
-            }
-        }
-
-        private void LeaveItem(object sender, EventArgs e)
-        {
-            var item = sender as System.Windows.Forms.ToolStripMenuItem;
-            var tab = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
-            tab.DropDown.AutoClose = true;
-            //if (ImageForm != null)
-            //{
-            //    ImageForm.Dispose();
-            //    ImageForm.Close();
-            //    ImageForm = null;
-            //}
-            if (TooltipForm != null)
-            {
-                TooltipForm.Dispose();
-                TooltipForm.Close();
-                TooltipForm = null;
-            }
-        }
 
         private void DropOpen(object sender, EventArgs e)
         {

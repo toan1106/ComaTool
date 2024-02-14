@@ -249,7 +249,6 @@ namespace CommaTool
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(270, 204);
-            this.ControlBox = false;
             this.Controls.Add(this.txt_description);
             this.Controls.Add(this.CheckBox_View);
             this.Controls.Add(this.TextBox_DefName);
@@ -258,9 +257,10 @@ namespace CommaTool
             this.Controls.Add(this.Button_OK);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Name = "FormSelectDefinition";
+            this.RightToLeft = System.Windows.Forms.RightToLeft.No;
+            this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Add new group";
-            this.TopMost = true;
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Form_Closed);
             this.ResumeLayout(false);
             this.PerformLayout();

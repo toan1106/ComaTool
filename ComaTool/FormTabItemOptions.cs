@@ -167,7 +167,7 @@ namespace CommaTool
             // 
             // FormTabItemOptions
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6.0F, 13.0F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(160, 71);
             this.Controls.Add(this.Button_Done);
@@ -175,12 +175,12 @@ namespace CommaTool
             this.Controls.Add(this.TextBox_Rename);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Name = "FormTabItemOptions";
+            this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
-            this.Location = Grasshopper.Instances.ActiveCanvas.PointToScreen(new System.Drawing.Point(0, 0));
-            this.TopMost = true;
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Form_Closed);
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
     }
 }

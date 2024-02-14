@@ -70,6 +70,7 @@ namespace CommaTool
             this.Controls.Add(this.PictureBox_Item);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Fixed3D;
             this.Name = "FormItemImage";
+            this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
             ((System.ComponentModel.ISupportInitialize)(this.PictureBox_Item)).EndInit();
             this.ResumeLayout(false);
