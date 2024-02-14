@@ -21,7 +21,6 @@ namespace CommaTool
         private System.Windows.Forms.Button Button_Cancel;
         private System.Windows.Forms.ComboBox ComboBox_TabNames;
         private System.Windows.Forms.TextBox TextBox_DefName;
-        private System.Windows.Forms.CheckBox CheckBox_View;
         private System.Windows.Forms.TextBox txt_description;
         private ToolTip ToolTip1;
         public GH_Document Document
@@ -81,7 +80,8 @@ namespace CommaTool
             //{
             //    Close();
             //}
-            Image ItemImage = CaptureImage(CheckBox_View.CheckState);
+            //Image ItemImage = CaptureImage(CheckBox_View.CheckState);
+            Image ItemImage = CaptureImage(CheckState.Unchecked);
             AddItem(TabName, ItemName, ItemImage, ItemData, description);
             Close();
         }
@@ -182,15 +182,14 @@ namespace CommaTool
             this.ComboBox_TabNames = new System.Windows.Forms.ComboBox();
             this.TextBox_DefName = new System.Windows.Forms.TextBox();
             this.ToolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.CheckBox_View = new System.Windows.Forms.CheckBox();
             this.txt_description = new System.Windows.Forms.TextBox();
             this.SuspendLayout();
             // 
             // Button_OK
             // 
-            this.Button_OK.Location = new System.Drawing.Point(115, 169);
+            this.Button_OK.Location = new System.Drawing.Point(138, 169);
             this.Button_OK.Name = "Button_OK";
-            this.Button_OK.Size = new System.Drawing.Size(123, 23);
+            this.Button_OK.Size = new System.Drawing.Size(100, 23);
             this.Button_OK.TabIndex = 1;
             this.Button_OK.Text = "Done";
             this.Button_OK.UseVisualStyleBackColor = true;
@@ -198,9 +197,9 @@ namespace CommaTool
             // 
             // Button_Cancel
             // 
-            this.Button_Cancel.Location = new System.Drawing.Point(34, 169);
+            this.Button_Cancel.Location = new System.Drawing.Point(32, 169);
             this.Button_Cancel.Name = "Button_Cancel";
-            this.Button_Cancel.Size = new System.Drawing.Size(75, 23);
+            this.Button_Cancel.Size = new System.Drawing.Size(100, 23);
             this.Button_Cancel.TabIndex = 2;
             this.Button_Cancel.Text = "Cancel";
             this.Button_Cancel.UseVisualStyleBackColor = true;
@@ -226,16 +225,6 @@ namespace CommaTool
             this.ToolTip1.SetToolTip(this.TextBox_DefName, "Identifier name for the definition.");
             this.TextBox_DefName.Click += new System.EventHandler(this.TextBox_DefName_Click);
             // 
-            // CheckBox_View
-            // 
-            this.CheckBox_View.AutoSize = true;
-            this.CheckBox_View.Location = new System.Drawing.Point(12, 169);
-            this.CheckBox_View.Name = "CheckBox_View";
-            this.CheckBox_View.Size = new System.Drawing.Size(15, 14);
-            this.CheckBox_View.TabIndex = 7;
-            this.ToolTip1.SetToolTip(this.CheckBox_View, "Check for capture Rhino view, otherwise GH canvas will be captured");
-            this.CheckBox_View.UseVisualStyleBackColor = true;
-            // 
             // txt_description
             // 
             this.txt_description.Location = new System.Drawing.Point(12, 65);
@@ -250,7 +239,6 @@ namespace CommaTool
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(270, 204);
             this.Controls.Add(this.txt_description);
-            this.Controls.Add(this.CheckBox_View);
             this.Controls.Add(this.TextBox_DefName);
             this.Controls.Add(this.ComboBox_TabNames);
             this.Controls.Add(this.Button_Cancel);
