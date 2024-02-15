@@ -10,6 +10,7 @@ using System.Linq;
 using GH_IO.Serialization;
 using GH_IO.Types;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static System.Net.Mime.MediaTypeNames;
 
 
 namespace CommaTool
@@ -33,7 +34,7 @@ namespace CommaTool
             //this.Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
-
+       
         private void Instantiate()
         {
             base.Name = "Comma";
@@ -49,7 +50,7 @@ namespace CommaTool
         
         private void Load()
         {
-            base.DropDownItems.Clear();
+            //base.DropDownItems.Clear();
             foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
@@ -61,13 +62,14 @@ namespace CommaTool
                 if (ItemData != string.Empty)
                 {
                     string ImgStr = settings.GetValue(st + ".Image", string.Empty);
-                    Image ItemImage = null;
+                    System.Drawing.Image ItemImage = null;
                     if (ImgStr != string.Empty) ItemImage = ConvertStringToImage(ImgStr);
                     string description = settings.GetValue(st + ".description", string.Empty);
                     AddItem(TabName, ItemName, ItemImage, ItemData,description, false);
                 }
             }
         }
+
         #endregion
         #region Add/Remove/Change
         public bool AddTab(string TabName)
@@ -351,7 +353,7 @@ namespace CommaTool
             Doc.ScheduleSolution(10);
         }
         #endregion
-        private string ConvertImageToString(Image ItemImage)
+        private string ConvertImageToString(System.Drawing.Image ItemImage)
         {
             using (MemoryStream memStream = new System.IO.MemoryStream())
             {
@@ -362,11 +364,11 @@ namespace CommaTool
             }
         }
 
-        private Image ConvertStringToImage(string ImgStr)
+        private System.Drawing.Image ConvertStringToImage(string ImgStr)
         {
             using (MemoryStream memStream = new System.IO.MemoryStream(Convert.FromBase64String(ImgStr)))
             {
-                Image result = Image.FromStream(memStream);
+                System.Drawing.Image result = System.Drawing.Image.FromStream(memStream);
                 memStream.Close();
                 return result;
             }
