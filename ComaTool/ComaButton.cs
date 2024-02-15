@@ -23,7 +23,7 @@ namespace CommaTool
         private GH_SettingsServer _settings= new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
         { get { return _settings; }
-           set { _settings = value; Load(); }
+           set { _settings = value;}
         }
         #region New
         public ComaButton()
@@ -31,6 +31,7 @@ namespace CommaTool
             base.ButtonClick += this.ClickedButton;
             this.Instantiate();
             settings = Extension.Instance.ReadfileXml();
+            Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
        
@@ -362,7 +363,7 @@ namespace CommaTool
             }
         }
 
-        private System.Drawing.Image ConvertStringToImage(string ImgStr)
+        public System.Drawing.Image ConvertStringToImage(string ImgStr)
         {
             using (MemoryStream memStream = new System.IO.MemoryStream(Convert.FromBase64String(ImgStr)))
             {
