@@ -30,7 +30,7 @@ namespace CommaTool
             base.ButtonClick += this.ClickedButton;
             this.Instantiate();
             settings = Extension.Instance.ReadfileXml();
-            this.Load();
+            //this.Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
 
