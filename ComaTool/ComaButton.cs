@@ -49,7 +49,7 @@ namespace CommaTool
         
         private void Load()
         {
-            //base.DropDownItems.Clear();
+            base.DropDownItems.Clear();
             foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');
@@ -65,27 +65,6 @@ namespace CommaTool
                     if (ImgStr != string.Empty) ItemImage = ConvertStringToImage(ImgStr);
                     string description = settings.GetValue(st + ".description", string.Empty);
                     AddItem(TabName, ItemName, ItemImage, ItemData,description, false);
-                }
-            }
-        }
-        private void Refresh()
-        {
-           // base.DropDownItems.Clear();
-            foreach (string st in settings.EntryNames())
-            {
-                string[] split = st.Split('.');
-                if (split.Length != 3) continue;
-                if (split[0] != "Comma") continue;
-                string TabName = split[1];
-                string ItemName = split[2];
-                string ItemData = settings.GetValue(st, string.Empty);
-                if (ItemData != string.Empty)
-                {
-                    string ImgStr = settings.GetValue(st + ".Image", string.Empty);
-                    System.Drawing.Image ItemImage = null;
-                    if (ImgStr != string.Empty) ItemImage = ConvertStringToImage(ImgStr);
-                    string description = settings.GetValue(st + ".description", string.Empty);
-                    AddItem(TabName, ItemName, ItemImage, ItemData, description, false);
                 }
             }
         }
