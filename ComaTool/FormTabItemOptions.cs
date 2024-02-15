@@ -69,7 +69,7 @@ namespace CommaTool
             {
                 if (IsItem)
                 {
-                    if (System.Windows.Forms.MessageBox.Show("Are you sure?", "Remove brick", System.Windows.Forms.MessageBoxButtons.YesNo, MessageBoxIcon.Warning, System.Windows.Forms.MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                    if (System.Windows.Forms.MessageBox.Show("Are you sure?", "Remove item", System.Windows.Forms.MessageBoxButtons.YesNo, MessageBoxIcon.Warning, System.Windows.Forms.MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                     {
                         foreach (ToolStripMenuItem tab in ComaOwner.DropDownItems)
                         {
