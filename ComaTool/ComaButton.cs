@@ -23,7 +23,7 @@ namespace CommaTool
         private GH_SettingsServer _settings= new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
         { get { return _settings; }
-           set { _settings = value; Refresh(); }
+           set { _settings = value; Load(); }
         }
         #region New
         public ComaButton()
@@ -31,7 +31,6 @@ namespace CommaTool
             base.ButtonClick += this.ClickedButton;
             this.Instantiate();
             settings = Extension.Instance.ReadfileXml();
-            this.Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
        
