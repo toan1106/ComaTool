@@ -50,7 +50,7 @@ namespace CommaTool
         
         private void Load()
         {
-            //base.DropDownItems.Clear();
+           // base.DropDownItems.Clear();
             foreach (string st in settings.EntryNames())
             {
                 string[] split = st.Split('.');

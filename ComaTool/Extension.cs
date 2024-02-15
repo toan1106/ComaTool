@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Rhino.ApplicationSettings;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace CommaTool
 {
@@ -113,6 +114,8 @@ namespace CommaTool
                 if(target.Equals(name,StringComparison.OrdinalIgnoreCase))
                     File.Delete(item);
             }
+
         }
+
     }
 }

@@ -77,7 +77,7 @@ namespace CommaTool
                             {
                                 if (tab.DropDownItems[i].Name == ItemOwner.Name)
                                 {
-                                    //ComaOwner.RemoveItem(tab.Name, ItemOwner.Name);
+                                    ComaOwner.RemoveItem(tab.Name, ItemOwner.Name);
                                     Extension.Instance.Deletexml(ItemOwner.Name);
                                     break;
                                 }
