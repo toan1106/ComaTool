@@ -187,7 +187,7 @@ namespace CommaTool
             // 
             // Button_OK
             // 
-            this.Button_OK.Location = new System.Drawing.Point(138, 169);
+            this.Button_OK.Location = new System.Drawing.Point(126, 169);
             this.Button_OK.Name = "Button_OK";
             this.Button_OK.Size = new System.Drawing.Size(100, 23);
             this.Button_OK.TabIndex = 1;
@@ -197,7 +197,7 @@ namespace CommaTool
             // 
             // Button_Cancel
             // 
-            this.Button_Cancel.Location = new System.Drawing.Point(32, 169);
+            this.Button_Cancel.Location = new System.Drawing.Point(20, 169);
             this.Button_Cancel.Name = "Button_Cancel";
             this.Button_Cancel.Size = new System.Drawing.Size(100, 23);
             this.Button_Cancel.TabIndex = 2;
@@ -237,7 +237,7 @@ namespace CommaTool
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(270, 204);
+            this.ClientSize = new System.Drawing.Size(250, 203);
             this.Controls.Add(this.txt_description);
             this.Controls.Add(this.TextBox_DefName);
             this.Controls.Add(this.ComboBox_TabNames);
