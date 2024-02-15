@@ -71,19 +71,7 @@ namespace CommaTool
                 {
                     if (System.Windows.Forms.MessageBox.Show("Are you sure?", "Remove item", System.Windows.Forms.MessageBoxButtons.YesNo, MessageBoxIcon.Warning, System.Windows.Forms.MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                     {
-                        foreach (ToolStripMenuItem tab in ComaOwner.DropDownItems)
-                        {
-                            for (int i = 0; i < tab.DropDownItems.Count; i++)
-                            {
-                                if (tab.DropDownItems[i].Name == ItemOwner.Name)
-                                {
-                                    //ComaOwner.RemoveItem(tab.Name, ItemOwner.Name);
-                                    Extension.Instance.Deletexml(ItemOwner.Name);
-                                    break;
-                                }
-                            }
-                            break;
-                        }
+                        Extension.Instance.Deletexml(ItemOwner.Name);
                         Close();
                     }
                 }
