@@ -58,7 +58,7 @@ namespace CommaTool
             ComaOwner.settings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
             ComaOwner.settings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
             ComaOwner.settings.SetValue(KeyName + ".description", gH_LooseChunk.Items[2].ToString());
-            string ItemData = ComaOwner.settings.GetValue(KeyName, string.Empty);
+            string ItemData = gH_LooseChunk.Items[0].ToString();
             System.Drawing.Image ItemImage = null;
             ItemImage = ComaOwner.ConvertStringToImage(gH_LooseChunk.Items[1].ToString());
             string description = gH_LooseChunk.Items[2].ToString();
