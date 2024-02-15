@@ -51,8 +51,8 @@ namespace CommaTool
 
         private void OnDeleted(object sender, FileSystemEventArgs e)
         {
-            ComaOwner.settings.Clear();
-            ComaOwner.settings = Extension.Instance.ReadfileXml();
+            //ComaOwner.settings.Clear();
+            //ComaOwner.settings = Extension.Instance.ReadfileXml();
         }
 
         private void OnRenamed(object sender, RenamedEventArgs e)
