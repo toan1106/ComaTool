@@ -41,8 +41,8 @@ namespace CommaTool
         }
         private void OnChanged(object sender, FileSystemEventArgs e)
         {
-            ComaOwner.settings.Clear();
-            ComaOwner.settings = Extension.Instance.ReadfileXml();
+            //ComaOwner.settings.Clear();
+            //ComaOwner.settings = Extension.Instance.ReadfileXml();
         }
 
         private void OnCreated(object sender, FileSystemEventArgs e)
