@@ -41,8 +41,22 @@ namespace CommaTool
         }
         private void OnChanged(object sender, FileSystemEventArgs e)
         {
-            //ComaOwner.settings.Clear();
-            //ComaOwner.settings = Extension.Instance.ReadfileXml();
+            string[] split = e.Name.Split('.');
+            string tabname = split[1];
+            string itemname = split[2];
+            FileInfo fileInfo = new FileInfo(e.FullPath);
+            string KeyName = fileInfo.Name.Replace(".xml", "");
+            string text = File.ReadAllText(e.FullPath);
+            GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
+            gH_LooseChunk.Deserialize_Xml(text);
+            ComaOwner.settings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
+            ComaOwner.settings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
+            ComaOwner.settings.SetValue(KeyName + ".description", gH_LooseChunk.Items[2].ToString());
+            string ItemData = gH_LooseChunk.Items[0].ToString();
+            System.Drawing.Image ItemImage = null;
+            ItemImage = ComaOwner.ConvertStringToImage(gH_LooseChunk.Items[1].ToString());
+            string description = gH_LooseChunk.Items[2].ToString();
+            ComaOwner.AddItem(tabname, itemname, ItemImage, ItemData, description, false);
         }
 
         private void OnCreated(object sender, FileSystemEventArgs e)
