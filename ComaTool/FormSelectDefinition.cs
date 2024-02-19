@@ -85,13 +85,13 @@ namespace CommaTool
             AddItem(TabName, ItemName, ItemImage, ItemData, description);
             Close();
         }
-        private void AddItem(string TabName,string ItemName, Image ItemImage, string ItemData, string description)
+        private void AddItem(string TabName, string ItemName, Image ItemImage, string ItemData, string description)
         {
             string KeyName = SetKeySettings(TabName, ItemName);
             GH_SettingsServer settings = new GH_SettingsServer(KeyName);
             settings.SetValue(KeyName, ItemData);
             settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
-            settings.SetValue(KeyName+ ".description", description);
+            settings.SetValue(KeyName + ".description", description);
             settings.WritePersistentSettings();
             MoveFile(KeyName);
         }
@@ -100,9 +100,13 @@ namespace CommaTool
             string settingFolder = Folders.SettingsFolder;
             string filename = name + ".xml";
             string path = Path.Combine(settingFolder, filename);
-            string newpath = Path.Combine(settingFolder + "Comma",filename);
-            if (File.Exists(newpath)) File.Copy(path, newpath, true); File.Delete(path);
-            File.Move(path,newpath);
+            string newpath = Path.Combine(settingFolder + "Comma", filename);
+            if (File.Exists(newpath))
+            {
+                File.Copy(path, newpath, true);
+                File.Delete(path);
+            }
+            else { File.Move(path, newpath); }
         }
         public Bitmap CaptureImage(System.Windows.Forms.CheckState RhinoView)
         {
