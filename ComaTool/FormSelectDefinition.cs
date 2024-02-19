@@ -101,7 +101,7 @@ namespace CommaTool
             string filename = name + ".xml";
             string path = Path.Combine(settingFolder, filename);
             string newpath = Path.Combine(settingFolder + "Comma",filename);
-            if(File.Exists(newpath)) File.Delete(newpath);
+            if (File.Exists(newpath)) File.Copy(path, newpath, true); File.Delete(path);
             File.Move(path,newpath);
         }
         public Bitmap CaptureImage(System.Windows.Forms.CheckState RhinoView)
