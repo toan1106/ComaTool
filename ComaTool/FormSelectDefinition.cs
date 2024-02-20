@@ -103,8 +103,13 @@ namespace CommaTool
             string newpath = Path.Combine(settingFolder + "Comma", filename);
             if (File.Exists(newpath))
             {
-                File.Copy(path, newpath, true);
-                File.Delete(path);
+                var flag = System.Windows.Forms.MessageBox.Show("A block already exists with that name", "Invalid name", System.Windows.Forms.MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if(flag==System.Windows.Forms.DialogResult.Yes)
+                {
+                    string backuppath = newpath;
+                    File.Delete(newpath);
+                    File.Move(path, backuppath);
+                }    
             }
             else { File.Move(path, newpath); }
         }

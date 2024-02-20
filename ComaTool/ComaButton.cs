@@ -93,7 +93,7 @@ namespace CommaTool
                 ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
                 if (tab.DropDownItems.ContainsKey(ItemName))
                 {
-                    MessageBox.Show("A block already exists with that name, try another please.", "Invalid name", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    //MessageBox.Show("A block already exists with that name, try another please.", "Invalid name", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                     return false;
                 }
                 else
