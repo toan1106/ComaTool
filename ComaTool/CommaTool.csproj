@@ -92,6 +92,7 @@
     </Compile>
     <Compile Include="Resources.cs" />
     <Compile Include="SetupComa.cs" />
+    <Compile Include="Trial.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="FormItemImage.resx">
