@@ -100,6 +100,7 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FormSelectDefinition.resx">
       <DependentUpon>FormSelectDefinition.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="FormTabItemOptions.resx">
       <DependentUpon>FormTabItemOptions.cs</DependentUpon>

@@ -242,6 +242,7 @@ namespace CommaTool
             this.txt_description.Name = "txt_description";
             this.txt_description.Size = new System.Drawing.Size(226, 98);
             this.txt_description.TabIndex = 10;
+            this.txt_description.Text = "rhi";
             // 
             // FormSelectDefinition
             // 
