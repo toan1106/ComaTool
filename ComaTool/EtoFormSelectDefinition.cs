@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Eto.Drawing;
 
 namespace CommaTool
 {
@@ -37,7 +38,7 @@ namespace CommaTool
                 ComboBox_TabNames.Items.Add(Tab.Name);
             }
 
-            Show();
+            ShowModal();
         }
 
         private void Form_Closed(object sender, EventArgs e)
@@ -56,7 +57,7 @@ namespace CommaTool
 
             if (ComaOwner.Document.SelectedCount == 0)
             {
-                MessageBox.Show("No selected component", "", MessageBoxButtons.OK, MessageBoxType.Exclamation);
+                MessageBox.Show("No selected component", "", MessageBoxButtons.OK, MessageBoxType.Information);
                 return;
             }
 
@@ -73,7 +74,7 @@ namespace CommaTool
             if (string.IsNullOrEmpty(TabName)) return;
 
             // Capture the image and add the item.
-            Image ItemImage = CaptureImage(CheckState.Unchecked);
+            Image ItemImage = CaptureImage(false);
             AddItem(TabName, ItemName, ItemImage, ItemData, description);
             Close();
         }
@@ -112,16 +113,17 @@ namespace CommaTool
             }
         }
 
-        public Bitmap CaptureImage(CheckState RhinoView)
+        public Bitmap CaptureImage(bool? isRhinoViewChecked)
         {
             Document.DeselectAll();
 
             Bitmap image = null;
-            if (RhinoView == CheckState.Checked)
+
+            if (isRhinoViewChecked == true)  // Khi RhinoView được chọn
             {
                 image = Rhino.RhinoDoc.ActiveDoc.Views.ActiveView.CaptureToBitmap(false, false, false);
             }
-            else
+            else  // Khi RhinoView không được chọn hoặc trạng thái không xác định
             {
                 var acanvas = Grasshopper.Instances.ActiveCanvas;
                 image = acanvas.GetCanvasScreenBuffer(Grasshopper.GUI.Canvas.GH_CanvasMode.Export);
@@ -146,7 +148,10 @@ namespace CommaTool
         {
             GH_DocumentIO DocIO = new GH_DocumentIO(Document);
             DocIO.Copy(GH_ClipboardType.System, true);
-            return System.Text.Encoding.Default.GetString(System.Text.ASCIIEncoding.ASCII.GetBytes(Clipboard.GetText()));
+
+            // Sử dụng Eto.Forms Clipboard với GetString() và loại "text/plain"
+            var clipboard = new Eto.Forms.Clipboard();
+            return clipboard.GetString("text/plain");
         }
 
         private string SetKeySettings(string TabName, string ItemName)
@@ -167,7 +172,7 @@ namespace CommaTool
         private void InitializeComponent()
         {
             Title = "Add new group";
-            ClientSize = new Size(250, 203);
+            ClientSize = new Eto.Drawing.Image Size(250, 203);
             Padding = 10;
             Topmost = true;
 
