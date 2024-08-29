@@ -121,12 +121,28 @@ namespace CommaTool
 
             if (isRhinoViewChecked == true)  // Khi RhinoView được chọn
             {
-                image = Rhino.RhinoDoc.ActiveDoc.Views.ActiveView.CaptureToBitmap(false, false, false);
+                using (var stream = new MemoryStream())
+                {
+                    var _bitmap = Rhino.RhinoDoc.ActiveDoc.Views.ActiveView.CaptureToBitmap(false, false, false);
+                    image = new Eto.Drawing.Bitmap(stream);
+                    stream.Seek(0, SeekOrigin.Begin);
+
+                    // 2. Tạo Eto.Drawing.Bitmap từ stream
+                    var etoBitmap = new Eto.Drawing.Bitmap(stream);
+                }
             }
             else  // Khi RhinoView không được chọn hoặc trạng thái không xác định
             {
                 var acanvas = Grasshopper.Instances.ActiveCanvas;
-                image = acanvas.GetCanvasScreenBuffer(Grasshopper.GUI.Canvas.GH_CanvasMode.Export);
+                using (var stream = new MemoryStream())
+                {
+                    var _bitmap = acanvas.GetCanvasScreenBuffer(Grasshopper.GUI.Canvas.GH_CanvasMode.Export);
+                    image = new Eto.Drawing.Bitmap(stream);
+                    stream.Seek(0, SeekOrigin.Begin);
+
+                    // 2. Tạo Eto.Drawing.Bitmap từ stream
+                    var etoBitmap = new Eto.Drawing.Bitmap(stream);
+                }
             }
 
             Instances.ActiveCanvas.Refresh();
@@ -172,7 +188,7 @@ namespace CommaTool
         private void InitializeComponent()
         {
             Title = "Add new group";
-            ClientSize = new Eto.Drawing.Image Size(250, 203);
+            ClientSize = new Eto.Drawing.Size(250, 203);
             Padding = 10;
             Topmost = true;
 
@@ -184,7 +200,7 @@ namespace CommaTool
             Button_Cancel.Click += Button_Cancel_Click;
 
             // Textboxes and ComboBox
-            ComboBox_TabNames = new ComboBox { PlaceholderText = "Tab name" };
+            ComboBox_TabNames = new Eto.Forms.ComboBox { PlaceholderText = "Tab name" };
             TextBox_DefName = new TextBox { Text = "Group name" };
             TextBox_DefName.GotFocus += TextBox_DefName_GotFocus;
 
