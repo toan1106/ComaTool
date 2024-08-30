@@ -30,7 +30,7 @@ namespace CommaTool
         {
             mainButton = new Button
             {
-                Image = Image.FromResource("CommaBox.png"), // Cần phải thay đổi tùy thuộc vào cách bạn quản lý hình ảnh trong Eto.Forms
+                Image = Image.FromResource("CommaBox.png"),
                 ToolTip = "Manages Grasshopper snippets"
             };
             mainButton.Click += OnButtonClick;
@@ -49,7 +49,7 @@ namespace CommaTool
 
             Settings = Extension.Instance.ReadfileXml();
             Load();
-            // Không có sự kiện MouseDown tương tự, bạn cần xử lý theo cách khác
+           
         }
         private Eto.Drawing.Image GetImageFromResource(string resourceName)
         {
