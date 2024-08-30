@@ -31,7 +31,18 @@ public class EtoCommaButton : Panel
         Load();
 
         // Gắn sự kiện chuột
-        Grasshopper.Instances.ActiveCanvas.MouseDown += DropBrickClick;
+        Instances.ActiveCanvas.MouseDown += DropBrickClick;
+    }
+
+    private void DropBrickClick(object sender, System.Windows.Forms.MouseEventArgs e)
+    {
+        // Kiểm tra và ẩn ContextMenu nếu nó đang hiển thị
+        var form = Application.Instance.MainForm; // Hoặc điều khiển chứa ContextMenu
+
+        //if (e.Button == MouseButtons.Alternate) // Kiểm tra nút chuột trái
+        //{
+        //    // Xử lý việc thả item
+        //}
     }
 
     private void Instantiate()
@@ -218,16 +229,6 @@ public class EtoCommaButton : Panel
         mainButton.Image = ConvertStreamToEtoImage("IconClosed.png");
     }
 
-    private void DropBrickClick(object sender, MouseEventArgs e)
-    {
-        // Kiểm tra và ẩn ContextMenu nếu nó đang hiển thị
-        var form = Application.Instance.MainForm; // Hoặc điều khiển chứa ContextMenu
-        form?.Visible; // Hoặc sử dụng điều khiển khác nếu có
-        if (e.Buttons == MouseButtons.Alternate) // Kiểm tra nút chuột trái
-        {
-            // Xử lý việc thả item
-        }
-    }
 
     private void OnItemClick(string itemName, string itemData)
     {
