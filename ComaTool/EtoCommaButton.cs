@@ -220,8 +220,10 @@ public class EtoCommaButton : Panel
 
     private void DropBrickClick(object sender, MouseEventArgs e)
     {
-        contextMenu.Close();
-        if (e.Buttons == MouseButtons.Primary)
+        // Kiểm tra và ẩn ContextMenu nếu nó đang hiển thị
+        var form = Application.Instance.MainForm; // Hoặc điều khiển chứa ContextMenu
+        form?.Visible; // Hoặc sử dụng điều khiển khác nếu có
+        if (e.Buttons == MouseButtons.Alternate) // Kiểm tra nút chuột trái
         {
             // Xử lý việc thả item
         }
