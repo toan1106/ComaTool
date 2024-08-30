@@ -30,7 +30,7 @@ namespace CommaTool
         {
             mainButton = new Button
             {
-                Image = Image.FromResource("CommaBox.png"),
+                Image = ConvertStreamToEtoImage("CommaBox.png"),
                 ToolTip = "Manages Grasshopper snippets"
             };
             mainButton.Click += OnButtonClick;
@@ -51,23 +51,8 @@ namespace CommaTool
             Load();
            
         }
-        private Eto.Drawing.Image GetImageFromResource(string resourceName)
-        {
-            using (var stream = GetType().Assembly.GetManifestResourceStream(resourceName))
-            {
-                return Eto.Drawing.Image.FromStream(stream);
-            }
-        }
 
-        private void OnButtonClick(object sender, EventArgs e)
-        {
-            if (SelectDefForm == null)
-                SelectDefForm = new FormSelectDefinition(this);
-            // Hiển thị ContextMenu
-            contextMenu.Show(mainButton, new Point(0, mainButton.Height));
-        }
-
-        private void OnMenuOpening(object sender, CancelEventArgs e)
+        private void OnMenuOpening(object sender, EventArgs e)
         {
             contextMenu.Items.Clear();
             foreach (string st in Settings.EntryNames())
@@ -89,6 +74,24 @@ namespace CommaTool
             }
         }
 
+        public Eto.Drawing.Image ConvertStreamToEtoImage(string resourceName)
+        {
+            var assembly = typeof(ComaButton).Assembly;
+            using (var stream = assembly.GetManifestResourceStream(resourceName))
+            {
+                var bitmap = new Eto.Drawing.Bitmap(stream);
+               return bitmap;
+            }
+            // Tạo một Eto.Drawing.Bitmap từ luồng dữ liệu
+        }
+      
+        private void OnButtonClick(object sender, EventArgs e)
+        {
+            if (SelectDefForm == null)
+                SelectDefForm = new EtoFormSelectDefinition(this);
+            // Hiển thị ContextMenu
+            contextMenu.Show(mainButton, new Point(0, mainButton.Height));
+        }
         private void AddItem(string tabName, string itemName, Image itemImage, string itemData, string description, bool save)
         {
             var item = new MenuItem { Text = itemName, Image = itemImage, ToolTip = description };

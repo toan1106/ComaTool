@@ -13,7 +13,7 @@ namespace CommaTool
 {
     public class EtoFormSelectDefinition : Eto.Forms.Dialog
     {
-        private ComaButton ComaOwner;
+        private EtoCommaButton ComaOwner;
         private Button Button_OK;
         private Button Button_Cancel;
         private ComboBox ComboBox_TabNames;
@@ -28,7 +28,7 @@ namespace CommaTool
             }
         }
 
-        public EtoFormSelectDefinition(ComaButton BBB)
+        public EtoFormSelectDefinition(EtoCommaButton BBB)
         {
             ComaOwner = BBB;
             InitializeComponent();
