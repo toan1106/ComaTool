@@ -69,7 +69,10 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="ConstructorSingleton.cs" />
+    <Compile Include="EtoCommaButton.cs" />
+    <Compile Include="EtoFormItemImage.cs" />
     <Compile Include="EtoFormSelectDefinition.cs" />
+    <Compile Include="EtoFormTabItemOptions.cs" />
     <Compile Include="Extension.cs" />
     <Compile Include="FormItemImage.cs">
       <SubType>Form</SubType>

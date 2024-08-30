@@ -19,7 +19,7 @@ namespace CommaTool
     {
         private FormSelectDefinition mSelectDefForm;
         public FormTabItemOptions OptionForm;
-        public FormItemImage ImageForm;
+        //public FormItemImage ImageForm;
         private GH_SettingsServer _settings= new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
         { get { return _settings; }

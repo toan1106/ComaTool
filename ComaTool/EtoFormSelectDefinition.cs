@@ -11,7 +11,7 @@ using Eto.Drawing;
 
 namespace CommaTool
 {
-    public class EtoFormSelectDefinition : Dialog
+    public class EtoFormSelectDefinition : Eto.Forms.Dialog
     {
         private ComaButton ComaOwner;
         private Button Button_OK;
@@ -38,7 +38,7 @@ namespace CommaTool
                 ComboBox_TabNames.Items.Add(Tab.Name);
             }
 
-            ShowModal();
+           ShowModal(); 
         }
 
         private void Form_Closed(object sender, EventArgs e)
