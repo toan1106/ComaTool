@@ -149,14 +149,21 @@ namespace CommaTool
             return image;
         }
 
-        private string ConvertImageToString(Image ItemImage)
+        private string ConvertImageToString(Eto.Drawing.Image ItemImage)
         {
             using (var memStream = new MemoryStream())
             {
-                ItemImage.Save(memStream, System.Drawing.Imaging.ImageFormat.Png);
-                string result = Convert.ToBase64String(memStream.ToArray());
-                memStream.Close();
-                return result;
+                if (ItemImage is Eto.Drawing.Bitmap bitmap)
+                {
+                    bitmap.Save(memStream, Eto.Drawing.ImageFormat.Png); // Eto's Save method
+                    string result = Convert.ToBase64String(memStream.ToArray());
+                    memStream.Close();
+                    return result;
+                }
+                else
+                {
+                    throw new InvalidOperationException("The provided image is not a Bitmap.");
+                }
             }
         }
 
@@ -200,11 +207,13 @@ namespace CommaTool
             Button_Cancel.Click += Button_Cancel_Click;
 
             // Textboxes and ComboBox
-            ComboBox_TabNames = new Eto.Forms.ComboBox { PlaceholderText = "Tab name" };
+            ComboBox_TabNames = new Eto.Forms.ComboBox();
+            ComboBox_TabNames.Items.Add("Tab name");
+            ComboBox_TabNames.SelectedIndex = 0;
             TextBox_DefName = new TextBox { Text = "Group name" };
             TextBox_DefName.GotFocus += TextBox_DefName_GotFocus;
 
-            txt_description = new TextBox { Text = "rhi", Multiline = true, Height = 100 };
+            txt_description = new TextBox { Text = "rhi", Height = 100 };
 
             // Layout
             var layout = new DynamicLayout { DefaultSpacing = new Size(5, 5), Padding = 10 };
