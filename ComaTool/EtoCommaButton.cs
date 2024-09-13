@@ -102,25 +102,25 @@ public class EtoCommaButton : Panel
 
     public bool AddItem(string TabName, string ItemName, Image ItemImage, string ItemData, string description, bool Save)
     {
-        var item = new ButtonMenuItem { Text = ItemName, Icon = ItemImage, ToolTip = description };
-        item.Command = new Command((sender, e) => OnItemClick(ItemName, ItemData));
+        //var item = new ButtonMenuItem { Text = ItemName, Icon = ItemImage, ToolTip = description };
+        //item.Command = new Command((sender, e) => OnItemClick(ItemName, ItemData));
 
-        var tabMenu = contextMenu.Items.FirstOrDefault(x => x.Text == TabName) as ButtonMenuItem;
-        if (tabMenu == null)
-        {
-            tabMenu = new ButtonMenuItem { Text = TabName };
-            contextMenu.Items.Add(tabMenu);
-        }
-        tabMenu.Items.Add(item);
+        //var tabMenu = contextMenu.Items.FirstOrDefault(x => x.Text == TabName) as ButtonMenuItem;
+        //if (tabMenu == null)
+        //{
+        //    tabMenu = new ButtonMenuItem { Text = TabName };
+        //    contextMenu.Items.Add(tabMenu);
+        //}
+        //tabMenu.Items.Add(item);
 
-        if (Save)
-        {
-            string KeyName = SetKeySettings(TabName, ItemName);
-            settings.SetValue(KeyName, ItemData);
-            settings.SetValue(KeyName + ".description", description);
-            settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
-            settings.WritePersistentSettings();
-        }
+        //if (Save)
+        //{
+        //    string KeyName = SetKeySettings(TabName, ItemName);
+        //    settings.SetValue(KeyName, ItemData);
+        //    settings.SetValue(KeyName + ".description", description);
+        //    settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+        //    settings.WritePersistentSettings();
+        //}
 
         return true;
     }
@@ -213,8 +213,8 @@ public class EtoCommaButton : Panel
     #region Event Handlers
     private void ClickedButton(object sender, EventArgs e)
     {
-        if (mSelectDefForm == null)
-            mSelectDefForm = new EtoFormSelectDefinition(this);
+        //if (mSelectDefForm == null)
+        //    mSelectDefForm = new EtoFormSelectDefinition(this);
 
         contextMenu.Show(mainButton); // Hiển thị ContextMenu tại vị trí của Button
     }

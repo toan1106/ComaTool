@@ -28,56 +28,56 @@ namespace CommaTool
             }
         }
 
-        public EtoFormSelectDefinition(EtoCommaButton BBB)
-        {
-            ComaOwner = BBB;
-            InitializeComponent();
+        //public EtoFormSelectDefinition(EtoCommaButton BBB)
+        //{
+        //    ComaOwner = BBB;
+        //    InitializeComponent();
 
-            foreach (System.Windows.Forms.ToolStripMenuItem Tab in BBB.DropDownItems)
-            {
-                ComboBox_TabNames.Items.Add(Tab.Name);
-            }
+        //    foreach (System.Windows.Forms.ToolStripMenuItem Tab in BBB.DropDownItems)
+        //    {
+        //        ComboBox_TabNames.Items.Add(Tab.Name);
+        //    }
 
-           ShowModal(); 
-        }
+        //   ShowModal(); 
+        //}
 
-        private void Form_Closed(object sender, EventArgs e)
-        {
-            ComaOwner.SelectDefForm.Dispose();
-            ComaOwner.SelectDefForm = null;
-        }
+        //private void Form_Closed(object sender, EventArgs e)
+        //{
+        //    ComaOwner.SelectDefForm.Dispose();
+        //    ComaOwner.SelectDefForm = null;
+        //}
 
-        private void Button_OK_Click(object sender, EventArgs e)
-        {
-            if (ComaOwner.Document == null)
-            {
-                Close();
-                return;
-            }
+        //private void Button_OK_Click(object sender, EventArgs e)
+        //{
+        //    if (ComaOwner.Document == null)
+        //    {
+        //        Close();
+        //        return;
+        //    }
 
-            if (ComaOwner.Document.SelectedCount == 0)
-            {
-                MessageBox.Show("No selected component", "", MessageBoxButtons.OK, MessageBoxType.Information);
-                return;
-            }
+        //    if (ComaOwner.Document.SelectedCount == 0)
+        //    {
+        //        MessageBox.Show("No selected component", "", MessageBoxButtons.OK, MessageBoxType.Information);
+        //        return;
+        //    }
 
-            string TabName = ComboBox_TabNames.Text;
-            if (string.IsNullOrEmpty(TabName)) return;
+        //    string TabName = ComboBox_TabNames.Text;
+        //    if (string.IsNullOrEmpty(TabName)) return;
 
-            string ItemName = TextBox_DefName.Text;
-            if (string.IsNullOrEmpty(ItemName)) return;
+        //    string ItemName = TextBox_DefName.Text;
+        //    if (string.IsNullOrEmpty(ItemName)) return;
 
-            string ItemData = ComaOwner.CaptureObjects();
-            if (string.IsNullOrEmpty(ItemData)) return;
+        //    string ItemData = ComaOwner.CaptureObjects();
+        //    if (string.IsNullOrEmpty(ItemData)) return;
 
-            string description = txt_description.Text;
-            if (string.IsNullOrEmpty(TabName)) return;
+        //    string description = txt_description.Text;
+        //    if (string.IsNullOrEmpty(TabName)) return;
 
-            // Capture the image and add the item.
-            Image ItemImage = CaptureImage(false);
-            AddItem(TabName, ItemName, ItemImage, ItemData, description);
-            Close();
-        }
+        //    // Capture the image and add the item.
+        //    Image ItemImage = CaptureImage(false);
+        //    AddItem(TabName, ItemName, ItemImage, ItemData, description);
+        //    Close();
+        //}
 
         private void AddItem(string TabName, string ItemName, Image ItemImage, string ItemData, string description)
         {
@@ -201,7 +201,7 @@ namespace CommaTool
 
             // Buttons
             Button_OK = new Button { Text = "Done" };
-            Button_OK.Click += Button_OK_Click;
+            //Button_OK.Click += Button_OK_Click;
 
             Button_Cancel = new Button { Text = "Cancel" };
             Button_Cancel.Click += Button_Cancel_Click;
