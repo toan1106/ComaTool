@@ -211,7 +211,7 @@ public class EtoCommaButton : ButtonToolItem
         return $"Comma.{TabName}.{ItemName}";
     }
 
-    private string ConvertImageToString(Image itemImage)
+    public string ConvertImageToString(Image itemImage)
     {
         using (var memStream = new MemoryStream())
         {
@@ -221,7 +221,7 @@ public class EtoCommaButton : ButtonToolItem
         }
     }
 
-    private Image ConvertStringToEtoImage(string ImgStr)
+    public Image ConvertStringToEtoImage(string ImgStr)
     {
         using (var memStream = new MemoryStream(Convert.FromBase64String(ImgStr)))
         {
@@ -229,7 +229,7 @@ public class EtoCommaButton : ButtonToolItem
         }
     }
 
-    private Image ConvertStreamToEtoImage(string resourceName)
+    public Image ConvertStreamToEtoImage(string resourceName)
     {
         var assembly = typeof(EtoCommaButton).Assembly;
         using (var stream = assembly.GetManifestResourceStream(resourceName))

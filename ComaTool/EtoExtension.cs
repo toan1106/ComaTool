@@ -14,7 +14,7 @@ using System.Runtime;
 
 namespace CommaTool
 {
-    public class EtoFileExtension:ConstructorSingleton<FileExtension>
+    public class EtoFileExtension:ConstructorSingleton<EtoFileExtension>
     {
         private EtoCommaButton ComaOwner;
         public void FolderWaycher(string path,EtoCommaButton comaButton)
@@ -53,8 +53,8 @@ namespace CommaTool
             ComaOwner.settings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
             ComaOwner.settings.SetValue(KeyName + ".description", gH_LooseChunk.Items[2].ToString());
             string ItemData = gH_LooseChunk.Items[0].ToString();
-            System.Drawing.Image ItemImage = null;
-            ItemImage = ComaOwner.ConvertStringToImage(gH_LooseChunk.Items[1].ToString());
+            Eto.Drawing.Image ItemImage = null;
+            ItemImage = ComaOwner.ConvertStringToEtoImage(gH_LooseChunk.Items[1].ToString());
             string description = gH_LooseChunk.Items[2].ToString();
             ComaOwner.AddItem(tabname, itemname, ItemImage, ItemData, description, false);
         }
@@ -73,8 +73,8 @@ namespace CommaTool
             ComaOwner.settings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
             ComaOwner.settings.SetValue(KeyName + ".description", gH_LooseChunk.Items[2].ToString());
             string ItemData = gH_LooseChunk.Items[0].ToString();
-            System.Drawing.Image ItemImage = null;
-            ItemImage = ComaOwner.ConvertStringToImage(gH_LooseChunk.Items[1].ToString());
+            Eto.Drawing.Image ItemImage = null;
+            ItemImage = ComaOwner.ConvertStringToEtoImage(gH_LooseChunk.Items[1].ToString());
             string description = gH_LooseChunk.Items[2].ToString();
             ComaOwner.AddItem(tabname, itemname, ItemImage, ItemData, description, false);
         }
@@ -101,8 +101,8 @@ namespace CommaTool
             ComaOwner.settings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
             ComaOwner.settings.SetValue(KeyName + ".description", gH_LooseChunk.Items[2].ToString());
             string ItemData = gH_LooseChunk.Items[0].ToString();
-            System.Drawing.Image ItemImage = null;
-            ItemImage = ComaOwner.ConvertStringToImage(gH_LooseChunk.Items[1].ToString());
+            Eto.Drawing.Image ItemImage = null;
+            ItemImage = ComaOwner.ConvertStringToEtoImage(gH_LooseChunk.Items[1].ToString());
             string description = gH_LooseChunk.Items[2].ToString();
             ComaOwner.AddItem(tabname, itemname, ItemImage, ItemData, description, false);
         }
@@ -121,46 +121,5 @@ namespace CommaTool
                 PrintException(ex.InnerException);
             }
         }
-    }
-    public class Extension :ConstructorSingleton<Extension>
-    {
-        public readonly string ComaFolderSetting = Folders.SettingsFolder + "Comma";
-        public Extension()
-        {
-            if(!Directory.Exists(ComaFolderSetting))
-                Directory.CreateDirectory(ComaFolderSetting);
-        }
-        public GH_SettingsServer ReadfileXml()
-        {
-            GH_SettingsServer newsettings = new GH_SettingsServer("Comma", true);
-            string settingsFolder = Folders.SettingsFolder;
-            string[] fileArray = Directory.GetFiles(ComaFolderSetting);
-            foreach (var item in fileArray)
-            {
-                FileInfo fileInfo = new FileInfo(item);
-                string KeyName = fileInfo.Name.Replace(".xml", "");
-                string text = File.ReadAllText(item);
-                GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
-                gH_LooseChunk.Deserialize_Xml(text);
-                newsettings.SetValue(KeyName, gH_LooseChunk.Items[0].ToString());
-                newsettings.SetValue(KeyName + ".Image", gH_LooseChunk.Items[1].ToString());
-                newsettings.SetValue(KeyName + ".description", gH_LooseChunk.Items[2].ToString());
-            }
-            return newsettings;
-        }
-        public void Deletexml(string name)
-        {
-            string[] fileArray = Directory.GetFiles(ComaFolderSetting);
-            foreach (var item in fileArray)
-            {
-                FileInfo fileInfo = new FileInfo(item);
-                string KeyName = fileInfo.Name.Replace(".xml", "");
-                string target = KeyName.Split('.').Last();
-                if(target.Equals(name,StringComparison.OrdinalIgnoreCase))
-                    File.Delete(item);
-            }
-
-        }
-
     }
 }

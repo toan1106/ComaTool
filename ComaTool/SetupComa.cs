@@ -74,7 +74,7 @@ namespace CommaTool
             items.Add(etocomaButton);
 
             // Gọi FolderWatcher với comaButton
-            FileExtension.Instance.FolderWaycher(Extension.Instance.ComaFolderSetting, etocomaButton);
+            EtoFileExtension.Instance.FolderWaycher(Extension.Instance.ComaFolderSetting, etocomaButton);
         }
         #endregion
     }
