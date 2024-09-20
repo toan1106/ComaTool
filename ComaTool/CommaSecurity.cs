@@ -10,7 +10,7 @@ namespace CommaTool
 {
     public static class CommaSecurity
     {
-        static string Encrypt(string plainText, string password)
+       public static string Encrypt(string plainText, string password)
         {
             byte[] iv = new byte[16];
             byte[] key;
@@ -44,7 +44,7 @@ namespace CommaTool
             }
         }
 
-        static string Decrypt(string cipherText, string password)
+       public static string Decrypt(string cipherText, string password)
         {
             byte[] iv = new byte[16];
             byte[] key;
