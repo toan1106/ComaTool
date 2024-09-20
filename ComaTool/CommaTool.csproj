@@ -68,6 +68,7 @@
     <Compile Include="ComaButton.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CommaSecurity.cs" />
     <Compile Include="ConstructorSingleton.cs" />
     <Compile Include="EtoCommaButton.cs" />
     <Compile Include="EtoFormItemImage.cs" />
