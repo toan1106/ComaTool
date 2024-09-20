@@ -60,7 +60,7 @@ namespace CommaTool
             // Chuyển từ ToolStrip sang Eto.Forms.ToolBar
             Eto.Forms.ToolBar toolbar = fieldInstance as Eto.Forms.ToolBar;
 
-            if (toolbar != null)
+            if (toolbar == null)
                 return;
 
             // Lấy danh sách Items (tương tự như ToolStrip.Items)
