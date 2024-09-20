@@ -8,7 +8,7 @@ using System;
 using CommaTool;
 using System.Linq;
 
-public class EtoCommaButton : Panel
+public class EtoCommaButton : ButtonToolItem
 {
     private EtoFormSelectDefinition mSelectDefForm;
     private EtoFormTabItemOptions OptionForm;
@@ -20,7 +20,6 @@ public class EtoCommaButton : Panel
         set { _settings = value; }
     }
 
-    private Button mainButton;
     private ContextMenu contextMenu;
 
     #region Constructor
@@ -37,32 +36,24 @@ public class EtoCommaButton : Panel
     private void DropBrickClick(object sender, System.Windows.Forms.MouseEventArgs e)
     {
         // Kiểm tra và ẩn ContextMenu nếu nó đang hiển thị
-        var form = Application.Instance.MainForm; // Hoặc điều khiển chứa ContextMenu
+        var form = Application.Instance.MainForm;
 
-        //if (e.Button == MouseButtons.Alternate) // Kiểm tra nút chuột trái
-        //{
+        // if (e.Button == MouseButtons.Alternate)
+        // {
         //    // Xử lý việc thả item
-        //}
+        // }
     }
 
     private void Instantiate()
     {
-        mainButton = new Button
-        {
-            Text = "Comma",
-            Image = ConvertStreamToEtoImage("CommaBox.png"), // Giả sử ảnh đã tồn tại
-            ToolTip = "Manages Grasshopper snippets"
-        };
-        mainButton.Click += ClickedButton;
+        this.Text = "Comma";
+        this.Image = ConvertStreamToEtoImage("CommaBox.png"); // Giả sử ảnh đã tồn tại
+        this.ToolTip = "Manages Grasshopper snippets";
+        this.Click += ClickedButton;
 
         contextMenu = new ContextMenu();
         contextMenu.Opening += DropOpen;
         contextMenu.Closed += DropClosed;
-
-        // Tạo layout và thêm button vào
-        var layout = new DynamicLayout { Padding = 10, Spacing = new Size(5, 5) };
-        layout.Add(mainButton);
-        Content = layout;
     }
 
     private void Load()
@@ -102,26 +93,6 @@ public class EtoCommaButton : Panel
 
     public bool AddItem(string TabName, string ItemName, Image ItemImage, string ItemData, string description, bool Save)
     {
-        //var item = new ButtonMenuItem { Text = ItemName, Icon = ItemImage, ToolTip = description };
-        //item.Command = new Command((sender, e) => OnItemClick(ItemName, ItemData));
-
-        //var tabMenu = contextMenu.Items.FirstOrDefault(x => x.Text == TabName) as ButtonMenuItem;
-        //if (tabMenu == null)
-        //{
-        //    tabMenu = new ButtonMenuItem { Text = TabName };
-        //    contextMenu.Items.Add(tabMenu);
-        //}
-        //tabMenu.Items.Add(item);
-
-        //if (Save)
-        //{
-        //    string KeyName = SetKeySettings(TabName, ItemName);
-        //    settings.SetValue(KeyName, ItemData);
-        //    settings.SetValue(KeyName + ".description", description);
-        //    settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
-        //    settings.WritePersistentSettings();
-        //}
-
         return true;
     }
 
@@ -213,22 +184,20 @@ public class EtoCommaButton : Panel
     #region Event Handlers
     private void ClickedButton(object sender, EventArgs e)
     {
-        //if (mSelectDefForm == null)
-        //    mSelectDefForm = new EtoFormSelectDefinition(this);
-
-        contextMenu.Show(mainButton); // Hiển thị ContextMenu tại vị trí của Button
+        // Lấy vị trí chuột để hiển thị ContextMenu
+        var mousePosition = Mouse.Position;
+        contextMenu.Show(mousePosition);
     }
 
     private void DropOpen(object sender, EventArgs e)
     {
-        mainButton.Image = ConvertStreamToEtoImage("IconOpen.png");
+        this.Image = ConvertStreamToEtoImage("IconOpen.png");
     }
 
     private void DropClosed(object sender, EventArgs e)
     {
-        mainButton.Image = ConvertStreamToEtoImage("IconClosed.png");
+        this.Image = ConvertStreamToEtoImage("IconClosed.png");
     }
-
 
     private void OnItemClick(string itemName, string itemData)
     {

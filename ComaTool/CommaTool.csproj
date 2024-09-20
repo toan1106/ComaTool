@@ -74,6 +74,7 @@
     <Compile Include="EtoFormItemImage.cs" />
     <Compile Include="EtoFormSelectDefinition.cs" />
     <Compile Include="EtoFormTabItemOptions.cs" />
+    <Compile Include="EtoExtension.cs" />
     <Compile Include="Extension.cs" />
     <Compile Include="FormItemImage.cs">
       <SubType>Form</SubType>

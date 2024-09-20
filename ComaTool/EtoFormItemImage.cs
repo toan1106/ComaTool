@@ -1,4 +1,7 @@
-﻿using System;
+﻿using Eto.Drawing;
+using Eto.Forms;
+using Rhino.NodeInCode;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,53 +11,55 @@ namespace CommaTool
 {
     internal class EtoFormItemImage : Eto.Forms.Dialog
     {
-        private Eto.Forms.ImageView ImageView_Item;
-        private ComaButton ComaOwner;
-        private Eto.Forms.MenuItem ItemOwner;
+        private ImageView ImageView_Item;
 
-        public EtoFormItemImage(ComaButton BBB, Eto.Forms.MenuItem Item)
+        public EtoFormItemImage(ComaButton BBB, Command Item)
         {
-            ComaOwner = BBB;
-            ItemOwner = Item;
             InitializeComponent();
 
-            var img = Item.Image;
-            double ratio = (double)img.Height / img.Width;
             var loc = BBB.DropDown.Bounds.Location;
-            int max = loc.X - Grasshopper.Instances.DocumentEditor.Location.X - 10;
-            int w = Math.Min(max, img.Width);
-            int h = (int)(w * ratio);
-            loc.X -= w;
+            var img = Item.Image;
 
-            // Set location and size
-            this.Location = new Eto.Drawing.Point(loc.X, loc.Y);
-            this.ClientSize = new Eto.Drawing.Size(w, h);
+            if (img != null)
+            {
+                var etoImage = new Bitmap(img); // Chuyển đổi từ System.Drawing.Image sang Eto.Drawing.Bitmap
+                double ratio = (double)etoImage.Height / etoImage.Width;
+                int max = loc.X - Grasshopper.Instances.DocumentEditor.Location.X - 10;
+                int w = Math.Min(max, etoImage.Width);
+                int h = (int)(w * ratio);
+                loc.X -= w;
 
-            // Set image to ImageView
-            ImageView_Item.Image = img;
+                Location = new Point(loc.X, loc.Y);
+                ClientSize = new Size(w, h);
+
+                ImageView_Item.Image = etoImage;
+            }
+
+            ShowModal();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
         }
 
         private void InitializeComponent()
         {
-            ImageView_Item = new Eto.Forms.ImageView
+            this.ImageView_Item = new ImageView
             {
-                Image = null,
-                Size = new Eto.Drawing.Size(284, 261),
-                Stretch = Eto.Drawing.Stretch.Fill
+                Size = new Size(284, 261),
+                Image = null // Hình ảnh sẽ được gán sau
             };
 
-            var layout = new Eto.Forms.DynamicLayout
-            {
-                Padding = 0,
-                Spacing = new Eto.Drawing.Size(0, 0)
-            };
-            layout.Add(ImageView_Item);
-
-            Content = layout;
-            Title = "Item Image"; // Set the dialog title
+            Content = ImageView_Item;
             Resizable = false;
-            Topmost = true;
-            // Optionally, you can set the default button or other properties
+            Maximizable = false;
+            Minimizable = false;
+            ShowInTaskbar = false;
+            WindowStyle = WindowStyle.None;
+
+            // Đặt vị trí của cửa sổ
+            Location = new Point(100, 100); // Thay đổi thành tọa độ mong muốn
         }
     }
 }
