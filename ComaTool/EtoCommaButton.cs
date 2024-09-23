@@ -191,12 +191,12 @@ public class EtoCommaButton : ButtonToolItem
 
     private void DropOpen(object sender, EventArgs e)
     {
-        this.Image = ConvertStreamToEtoImage("IconOpen.png");
+        this.Image = ConvertStreamToEtoImage("CommaBox.png");
     }
 
     private void DropClosed(object sender, EventArgs e)
     {
-        this.Image = ConvertStreamToEtoImage("IconClosed.png");
+        this.Image = ConvertStreamToEtoImage("CommaBox.png");
     }
 
     private void OnItemClick(string itemName, string itemData)
@@ -232,10 +232,15 @@ public class EtoCommaButton : ButtonToolItem
     public Image ConvertStreamToEtoImage(string resourceName)
     {
         var assembly = typeof(EtoCommaButton).Assembly;
+        foreach (var resource in assembly.GetManifestResourceNames())
+        {
+            Console.WriteLine(resource); // In ra các tài nguyên nhúng
+        }
         using (var stream = assembly.GetManifestResourceStream(resourceName))
         {
             return new Bitmap(stream);
         }
+        
     }
     #endregion
 }
