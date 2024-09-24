@@ -321,7 +321,7 @@ namespace CommaTool
             byte[] data = System.Text.Encoding.Default.GetBytes((string)Item.Tag);
             string xml = System.Text.ASCIIEncoding.ASCII.GetString(data);
             string de_xml = CommaSecurity.Decrypt(xml, "abc#d%^A&(!gW");
-            System.Windows.Forms.Clipboard.SetText(de_xml);
+            System.Windows.Forms.Clipboard.SetText(xml);
 
             GH_DocumentIO DocIO = new GH_DocumentIO(Doc);
             DocIO.Paste(GH_ClipboardType.System);
