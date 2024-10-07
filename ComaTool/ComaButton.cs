@@ -320,53 +320,57 @@ namespace CommaTool
 
             byte[] data = System.Text.Encoding.Default.GetBytes((string)Item.Tag);
             string xml = System.Text.ASCIIEncoding.ASCII.GetString(data);
-            string de_xml = CommaSecurity.Decrypt(xml, "abc#d%^A&(!gW");
+            //string de_xml = CommaSecurity.Decrypt(xml, "abc#d%^A&(!gW");
             System.Windows.Forms.Clipboard.SetText(xml);
 
             GH_DocumentIO DocIO = new GH_DocumentIO(Doc);
             DocIO.Paste(GH_ClipboardType.System);
             System.Windows.Forms.Clipboard.Clear();
+
             #region dịch chuyển document về vị trí con trỏ chuột
-            //PointF Mypivot = Instances.ActiveCanvas.CursorCanvasPosition;
-            //int mayorX = int.MaxValue;
-            //int mayorY = int.MaxValue;
-
-            //foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
-            //{
-            //    // If Not (obj.Name.Equals("Group")) Then
-            //    PointF pivot = obj.Attributes.Pivot;
-            //    if (pivot.X < mayorX) mayorX = (int)pivot.X;
-            //    if (pivot.Y < mayorY) mayorY = (int)pivot.Y;
-            //    // End If
-            //}
-
-            //Size offset = new Size((int)(Mypivot.X - mayorX), (int)(Mypivot.Y - mayorY));
-            //DocIO.Document.TranslateObjects(offset, false);
-
-            PointF cursorPos = Instances.ActiveCanvas.CursorCanvasPosition;
-            PointF centerPoint = new PointF(0, 0);
-            int count = 0;
+            PointF Mypivot = Instances.ActiveCanvas.CursorCanvasPosition;
+            int mayorX = int.MaxValue;
+            int mayorY = int.MaxValue;
 
             foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
             {
-                if (obj is Grasshopper.Kernel.Special.GH_Group) // Bỏ qua group
-                    continue;
-
+                // If Not (obj.Name.Equals("Group")) Then
                 PointF pivot = obj.Attributes.Pivot;
-                centerPoint.X += pivot.X;
-                centerPoint.Y += pivot.Y;
-                count++;
+                if (pivot.X < mayorX) mayorX = (int)pivot.X;
+                if (pivot.Y < mayorY) mayorY = (int)pivot.Y;
+                // End If
             }
 
-            // Chỉ dịch chuyển nếu có ít nhất 1 đối tượng không phải group
-            if (count > 0)
-            {
-                centerPoint.X /= count;
-                centerPoint.Y /= count;
+            Size offset = new Size((int)(Mypivot.X - mayorX), (int)(Mypivot.Y - mayorY));
+            DocIO.Document.TranslateObjects(offset, false);
 
-                Size offset = new Size((int)(cursorPos.X - centerPoint.X), (int)(cursorPos.Y - centerPoint.Y));
-                DocIO.Document.TranslateObjects(offset, false);
-            }
+            //PointF cursorPos = Instances.ActiveCanvas.CursorCanvasPosition;
+            //PointF centerPoint = new PointF(0, 0);
+            //int count = 0;
+
+            //foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
+            //{
+            //    if (obj is Grasshopper.Kernel.Special.GH_Group) // Bỏ qua group
+            //        continue;
+
+            //    PointF pivot = obj.Attributes.Pivot;
+            //    centerPoint.X += pivot.X;
+            //    centerPoint.Y += pivot.Y;
+            //    count++;
+            //}
+
+            //// Chỉ dịch chuyển nếu có ít nhất 1 đối tượng không phải group
+            //if (count > 0)
+            //{
+            //    centerPoint.X /= count;
+            //    centerPoint.Y /= count;
+
+            //    Size offset = new Size((int)(cursorPos.X - centerPoint.X), (int)(cursorPos.Y - centerPoint.Y));
+            //    DocIO.Document.TranslateObjects(offset, false);
+            //}
+
+
+
 
             #endregion
             DocIO.Document.SelectAll();
