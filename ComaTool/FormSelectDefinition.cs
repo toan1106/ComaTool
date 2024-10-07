@@ -92,8 +92,9 @@ namespace CommaTool
             string Sc_Data = CommaSecurity.Encrypt(ItemData, "abc#d%^A&(!gW");
             settings.SetValue(KeyName, Sc_Data);
             settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
-            string Sc_description = CommaSecurity.Encrypt(description, "abc#d%^A&(!gW");
-            settings.SetValue(KeyName + ".description", Sc_description);
+            //string Sc_description = CommaSecurity.Encrypt(description, "abc#d%^A&(!gW");
+            //settings.SetValue(KeyName + ".description", Sc_description);
+            settings.SetValue(KeyName + ".description", description);
             settings.WritePersistentSettings();
             MoveFile(KeyName);
         }
