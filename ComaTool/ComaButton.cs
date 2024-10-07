@@ -328,47 +328,52 @@ namespace CommaTool
             System.Windows.Forms.Clipboard.Clear();
 
             #region dịch chuyển document về vị trí con trỏ chuột
-            PointF Mypivot = Instances.ActiveCanvas.CursorCanvasPosition;
-            int mayorX = int.MaxValue;
-            int mayorY = int.MaxValue;
-
-            foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
-            {
-                // If Not (obj.Name.Equals("Group")) Then
-                PointF pivot = obj.Attributes.Pivot;
-                if (pivot.X < mayorX) mayorX = (int)pivot.X;
-                if (pivot.Y < mayorY) mayorY = (int)pivot.Y;
-                // End If
-            }
-
-            Size offset = new Size((int)(Mypivot.X - mayorX), (int)(Mypivot.Y - mayorY));
-            DocIO.Document.TranslateObjects(offset, false);
-
-            //PointF cursorPos = Instances.ActiveCanvas.CursorCanvasPosition;
-            //PointF centerPoint = new PointF(0, 0);
-            //int count = 0;
+            //PointF Mypivot = Instances.ActiveCanvas.CursorCanvasPosition;
+            //int mayorX = int.MaxValue;
+            //int mayorY = int.MaxValue;
 
             //foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
             //{
-            //    if (obj is Grasshopper.Kernel.Special.GH_Group) // Bỏ qua group
-            //        continue;
-
+            //    // If Not (obj.Name.Equals("Group")) Then
             //    PointF pivot = obj.Attributes.Pivot;
-            //    centerPoint.X += pivot.X;
-            //    centerPoint.Y += pivot.Y;
-            //    count++;
+            //    if (pivot.X < mayorX) mayorX = (int)pivot.X;
+            //    if (pivot.Y < mayorY) mayorY = (int)pivot.Y;
+            //    // End If
             //}
 
-            //// Chỉ dịch chuyển nếu có ít nhất 1 đối tượng không phải group
-            //if (count > 0)
-            //{
-            //    centerPoint.X /= count;
-            //    centerPoint.Y /= count;
+            //Size offset = new Size((int)(Mypivot.X - mayorX), (int)(Mypivot.Y - mayorY));
+            //DocIO.Document.TranslateObjects(offset, false);
 
-            //    Size offset = new Size((int)(cursorPos.X - centerPoint.X), (int)(cursorPos.Y - centerPoint.Y));
-            //    DocIO.Document.TranslateObjects(offset, false);
-            //}
+            // Lấy vị trí con trỏ chuột trên canvas
+            PointF cursorPosition = Instances.ActiveCanvas.CursorCanvasPosition;
 
+            // Tính trọng tâm của các đối tượng dán
+            float totalX = 0;
+            float totalY = 0;
+            int objectCount = 0;
+
+            foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
+            {
+                PointF pivot = obj.Attributes.Pivot;
+                totalX += pivot.X;
+                totalY += pivot.Y;
+                objectCount++;
+            }
+
+            if (objectCount == 0) return; // Không có đối tượng nào được paste
+
+            // Tính trọng tâm của các đối tượng
+            float centroidX = totalX / objectCount;
+            float centroidY = totalY / objectCount;
+            PointF centroid = new PointF(centroidX, centroidY);
+
+            // Tính offset giữa con trỏ chuột và trọng tâm
+            float offsetX = cursorPosition.X - centroid.X;
+            float offsetY = cursorPosition.Y - centroid.Y;
+            Size offset = new Size((int)Math.Round(offsetX), (int)Math.Round(offsetY)); // Chuyển SizeF sang Size
+
+            // Dịch chuyển toàn bộ tài liệu dựa trên offset
+            DocIO.Document.TranslateObjects(offset, false);
 
 
 
