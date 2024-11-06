@@ -11,6 +11,7 @@ using GH_IO.Serialization;
 using GH_IO.Types;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using static System.Net.Mime.MediaTypeNames;
+using Grasshopper.Kernel.Special;
 
 
 namespace CommaTool
@@ -20,10 +21,10 @@ namespace CommaTool
         private FormSelectDefinition mSelectDefForm;
         public FormTabItemOptions OptionForm;
         //public FormItemImage ImageForm;
-        private GH_SettingsServer _settings= new GH_SettingsServer("Comma", true);
+        private GH_SettingsServer _settings = new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
         { get { return _settings; }
-           set { _settings = value;}
+            set { _settings = value; }
         }
         #region New
         public ComaButton()
@@ -34,7 +35,7 @@ namespace CommaTool
             Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
-       
+
         private void Instantiate()
         {
             base.Name = "Comma";
@@ -47,7 +48,7 @@ namespace CommaTool
             base.DropDownClosed += DropClosed;
             Instances.DocumentEditor.Click += ClickElsewhere;
         }
-        
+
         private void Load()
         {
             base.DropDownItems.Clear();
@@ -65,7 +66,7 @@ namespace CommaTool
                     System.Drawing.Image ItemImage = null;
                     if (ImgStr != string.Empty) ItemImage = ConvertStringToImage(ImgStr);
                     string description = settings.GetValue(st + ".description", string.Empty);
-                    AddItem(TabName, ItemName, ItemImage, ItemData,description, false);
+                    AddItem(TabName, ItemName, ItemImage, ItemData, description, false);
                 }
             }
         }
@@ -78,7 +79,7 @@ namespace CommaTool
             return true;
         }
 
-        public bool AddItem(string TabName, string ItemName, System.Drawing.Image ItemImage, string ItemData,string description, bool Save)
+        public bool AddItem(string TabName, string ItemName, System.Drawing.Image ItemImage, string ItemData, string description, bool Save)
         {
             ToolStripMenuItem Item = new ToolStripMenuItem(ItemName, ItemImage);
             Item.MouseDown += ClickedItem;
@@ -117,14 +118,14 @@ namespace CommaTool
 
                 string KeyName = SetKeySettings(TabName, ItemName);
                 settings.SetValue(KeyName, ItemData);
-                settings.SetValue(KeyName +".description", ItemData);
+                settings.SetValue(KeyName + ".description", ItemData);
                 settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
                 settings.WritePersistentSettings();
             }
 
             return true;
         }
-        
+
         private ToolStripMenuItem CreateTab(string Name)
         {
             ToolStripMenuItem Tab = new ToolStripMenuItem(Name);
@@ -162,7 +163,7 @@ namespace CommaTool
                 if (split[1] != TabName) continue;
                 if (split[2] == ItemName)
                 {
-                   settings.DeleteValue(st);
+                    settings.DeleteValue(st);
                     settings.DeleteValue(st + ".Image");
                     break;
                 }
@@ -210,7 +211,7 @@ namespace CommaTool
         }
         public void CustomSetting()
         {
-            
+
         }
         #endregion
         #region Click
@@ -240,7 +241,7 @@ namespace CommaTool
                 DropDown.Close();
                 var parent = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
                 parent.DropDown.Close();
-                Instances.ActiveCanvas.ActiveInteraction = new Grasshopper.GUI.Canvas.Interaction.GH_DumpInteraction(Instances.ActiveCanvas,Guid.NewGuid());
+                Instances.ActiveCanvas.ActiveInteraction = new Grasshopper.GUI.Canvas.Interaction.GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
                 DroppingItem = item;
             }
             else if (e.Button == MouseButtons.Right)
@@ -328,41 +329,42 @@ namespace CommaTool
             System.Windows.Forms.Clipboard.Clear();
 
             #region dịch chuyển document về vị trí con trỏ chuột
-            //PointF Mypivot = Instances.ActiveCanvas.CursorCanvasPosition;
-            //int mayorX = int.MaxValue;
-            //int mayorY = int.MaxValue;
-
-            //foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
-            //{
-            //    // If Not (obj.Name.Equals("Group")) Then
-            //    PointF pivot = obj.Attributes.Pivot;
-            //    if (pivot.X < mayorX) mayorX = (int)pivot.X;
-            //    if (pivot.Y < mayorY) mayorY = (int)pivot.Y;
-            //    // End If
-            //}
-
-            //Size offset = new Size((int)(Mypivot.X - mayorX), (int)(Mypivot.Y - mayorY));
-            //DocIO.Document.TranslateObjects(offset, false);
-
+           
             // Lấy vị trí con trỏ chuột trên canvas
             PointF cursorPosition = Instances.ActiveCanvas.CursorCanvasPosition;
 
-            // Tính trọng tâm của các đối tượng dán
+            // Tính trung tâm của tất cả các đối tượng (bao gồm đối tượng trong group)
             float totalX = 0;
             float totalY = 0;
             int objectCount = 0;
 
             foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
             {
-                PointF pivot = obj.Attributes.Pivot;
-                totalX += pivot.X;
-                totalY += pivot.Y;
-                objectCount++;
+                if (obj is GH_Group group) // Kiểm tra nếu là group
+                {
+                    // Tính trọng tâm của các đối tượng bên trong group
+                    foreach (IGH_DocumentObject groupedObj in group.Objects())
+                    {
+                        PointF pivot = groupedObj.Attributes.Pivot;
+                        totalX += pivot.X;
+                        totalY += pivot.Y;
+                        objectCount++;
+                    }
+                }
+                else
+                {
+                    // Tính trọng tâm của các đối tượng không thuộc group
+                    PointF pivot = obj.Attributes.Pivot;
+                    totalX += pivot.X;
+                    totalY += pivot.Y;
+                    objectCount++;
+                }
             }
 
-            if (objectCount == 0) return; // Không có đối tượng nào được paste
+            // Kiểm tra nếu không có đối tượng nào được paste
+            if (objectCount == 0) return;
 
-            // Tính trọng tâm của các đối tượng
+            // Tính trọng tâm
             float centroidX = totalX / objectCount;
             float centroidY = totalY / objectCount;
             PointF centroid = new PointF(centroidX, centroidY);
@@ -370,11 +372,10 @@ namespace CommaTool
             // Tính offset giữa con trỏ chuột và trọng tâm
             float offsetX = cursorPosition.X - centroid.X;
             float offsetY = cursorPosition.Y - centroid.Y;
-            Size offset = new Size((int)Math.Round(offsetX), (int)Math.Round(offsetY)); // Chuyển SizeF sang Size
+            Size offset = new Size((int)Math.Round(offsetX), (int)Math.Round(offsetY)); // Chuyển đổi từ float sang int
 
             // Dịch chuyển toàn bộ tài liệu dựa trên offset
             DocIO.Document.TranslateObjects(offset, false);
-
 
 
             #endregion
@@ -387,6 +388,7 @@ namespace CommaTool
             Doc.UndoUtil.RecordAddObjectEvent("Paste", objects);
             Doc.ScheduleSolution(10);
         }
+       
         #endregion
         private string ConvertImageToString(System.Drawing.Image ItemImage)
         {
