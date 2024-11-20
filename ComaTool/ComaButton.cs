@@ -62,7 +62,6 @@ namespace CommaTool
 
                                 // Sao chép tệp vào thư mục đích và ghi đè nếu đã tồn tại
                                 File.Copy(filePath, destinationPath, overwrite: true);
-
                                 MessageBox.Show($"Đã sao chép tệp: {destinationPath}");
                             }
                             catch (Exception ex)
