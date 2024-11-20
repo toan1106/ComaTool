@@ -30,6 +30,37 @@ namespace CommaTool
         public ComaButton()
         {
             base.ButtonClick += this.ClickedButton;
+            base.MouseUp += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Right)
+                {
+                    // Tạo hộp thoại mở tệp XML
+                    OpenFileDialog dialog = new OpenFileDialog
+                    {
+                        Title = "Select XML",
+                        Filter = "XML (*.xml)|*.xml", // Lọc chỉ tệp .xml
+                        FilterIndex = 1 // Chọn bộ lọc đầu tiên
+                    };
+
+                    if (dialog.ShowDialog() == DialogResult.OK)
+                    {
+                        string filePath = dialog.FileName; // Lấy đường dẫn tệp được chọn
+                        string destinationFolder = Extension.Instance.ComaFolderSetting; // Đường dẫn đích
+                        string fileName = Path.GetFileName(filePath); // Lấy tên tệp từ đường dẫn
+                        string destinationPath = Path.Combine(destinationFolder, fileName); // Đường dẫn đích đầy đủ
+
+                        try
+                        {
+                            File.Copy(filePath, destinationPath, true); // Sao chép tệp và ghi đè nếu đã tồn tại
+                            MessageBox.Show($"Done: {destinationPath}");
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Error: {ex.Message}");
+                        }
+                    }
+                }
+            };
             this.Instantiate();
             settings = Extension.Instance.ReadfileXml();
             Load();
@@ -254,41 +285,11 @@ namespace CommaTool
         private void DropBrickClick(object sender, MouseEventArgs e)
         {
             DropDown.Close();
-            // Kiểm tra chuột trái
-            if (e.Button == MouseButtons.Left)
+            if (e.Button != MouseButtons.Left) return;
+            if (DroppingItem != null)
             {
-                if (DroppingItem != null)
-                {
-                    DropBrick(DroppingItem); // Xử lý thả item
-                    DroppingItem = null;
-                }
-            }
-
-            // Kiểm tra chuột phải
-            else if (e.Button == MouseButtons.Right)
-            {
-                OpenFileDialog dialog = new OpenFileDialog();
-                dialog.Title = "Chọn tệp XML";
-                dialog.Filter = "Tệp XML (*.xml)|*.xml"; // Lọc chỉ tệp .xml
-                dialog.FilterIndex = 1; // Chọn bộ lọc đầu tiên
-
-                if (dialog.ShowDialog() == DialogResult.OK)
-                {
-
-                    string filePath = dialog.FileName; // Lấy đường dẫn tệp được chọn
-                    string destinationFolder = Extension.Instance.ComaFolderSetting; // Đường dẫn đích
-                    string fileName = Path.GetFileName(filePath); // Lấy tên tệp từ đường dẫn
-                    string destinationPath = Path.Combine(destinationFolder, fileName); // Đường dẫn đích đầy đủ
-                    try
-                    {
-                        File.Copy(filePath, destinationPath, true); // Sao chép tệp và ghi đè nếu đã tồn tại
-                        MessageBox.Show($"Tệp đã được sao chép đến: {destinationPath}");
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Không thể sao chép tệp. Lỗi: {ex.Message}");
-                    }
-                }
+                DropBrick(DroppingItem);
+                DroppingItem = null;
             }
         }
 
