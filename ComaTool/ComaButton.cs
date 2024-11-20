@@ -77,7 +77,7 @@ namespace CommaTool
             Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
-
+       
         private void Instantiate()
         {
             base.Name = "Comma";
