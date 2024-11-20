@@ -30,7 +30,35 @@ namespace CommaTool
         public ComaButton()
         {
             base.ButtonClick += this.ClickedButton;
-            this.Instantiate();
+            base.MouseDown += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Right)
+                {
+                    OpenFileDialog dialog = new OpenFileDialog();
+                    dialog.Title = "Chọn tệp XML";
+                    dialog.Filter = "Tệp XML (*.xml)|*.xml"; // Lọc chỉ tệp .xml
+                    dialog.FilterIndex = 1; // Chọn bộ lọc đầu tiên
+
+                    if (dialog.ShowDialog() == DialogResult.OK)
+                    {
+
+                        string filePath = dialog.FileName; // Lấy đường dẫn tệp được chọn
+                        string destinationFolder = Extension.Instance.ComaFolderSetting; // Đường dẫn đích
+                        string fileName = Path.GetFileName(filePath); // Lấy tên tệp từ đường dẫn
+                        string destinationPath = Path.Combine(destinationFolder, fileName); // Đường dẫn đích đầy đủ
+                        try
+                        {
+                            File.Copy(filePath, destinationPath, true); // Sao chép tệp và ghi đè nếu đã tồn tại
+                            MessageBox.Show($"Tệp đã được sao chép đến: {destinationPath}");
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Không thể sao chép tệp. Lỗi: {ex.Message}");
+                        }
+                    }
+                }
+            };
+                this.Instantiate();
             settings = Extension.Instance.ReadfileXml();
             Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
