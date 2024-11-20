@@ -39,24 +39,28 @@ namespace CommaTool
                     {
                         Title = "Select XML",
                         Filter = "XML (*.xml)|*.xml", // Lọc chỉ tệp .xml
-                        FilterIndex = 1 // Chọn bộ lọc đầu tiên
+                        FilterIndex = 1, // Chọn bộ lọc đầu tiên
+                        Multiselect = true // Cho phép chọn nhiều tệp
                     };
 
                     if (dialog.ShowDialog() == DialogResult.OK)
                     {
-                        string filePath = dialog.FileName; // Lấy đường dẫn tệp được chọn
                         string destinationFolder = Extension.Instance.ComaFolderSetting; // Đường dẫn đích
-                        string fileName = Path.GetFileName(filePath); // Lấy tên tệp từ đường dẫn
-                        string destinationPath = Path.Combine(destinationFolder, fileName); // Đường dẫn đích đầy đủ
 
-                        try
+                        foreach (string filePath in dialog.FileNames) // Lặp qua các tệp đã chọn
                         {
-                            File.Copy(filePath, destinationPath, true); // Sao chép tệp và ghi đè nếu đã tồn tại
-                            MessageBox.Show($"Done: {destinationPath}");
-                        }
-                        catch (Exception ex)
-                        {
-                            MessageBox.Show($"Error: {ex.Message}");
+                            string fileName = Path.GetFileName(filePath); // Lấy tên tệp từ đường dẫn
+                            string destinationPath = Path.Combine(destinationFolder, fileName); // Đường dẫn đích đầy đủ
+
+                            try
+                            {
+                                File.Copy(filePath, destinationPath, true); // Sao chép tệp và ghi đè nếu đã tồn tại
+                                MessageBox.Show($"Done: {destinationPath}");
+                            }
+                            catch (Exception ex)
+                            {
+                                MessageBox.Show($"Fail {filePath}: {ex.Message}");
+                            }
                         }
                     }
                 }
