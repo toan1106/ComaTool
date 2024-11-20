@@ -254,8 +254,6 @@ namespace CommaTool
         private void DropBrickClick(object sender, MouseEventArgs e)
         {
             DropDown.Close();
-            DropDown.Close();
-
             // Kiểm tra chuột trái
             if (e.Button == MouseButtons.Left)
             {
@@ -267,7 +265,7 @@ namespace CommaTool
             }
 
             // Kiểm tra chuột phải
-            if (e.Button == MouseButtons.Right)
+            else if (e.Button == MouseButtons.Right)
             {
                 OpenFileDialog dialog = new OpenFileDialog();
                 dialog.Title = "Chọn tệp XML";
