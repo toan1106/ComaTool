@@ -42,7 +42,6 @@ namespace CommaTool
                         FilterIndex = 1, // Chọn bộ lọc đầu tiên
                         Multiselect = true // Cho phép chọn nhiều tệp
                     };
-
                     if (dialog.ShowDialog() == DialogResult.OK)
                     {
                         string destinationFolder = Extension.Instance.ComaFolderSetting; // Đường dẫn đích
@@ -54,12 +53,21 @@ namespace CommaTool
 
                             try
                             {
-                                File.Copy(filePath, destinationPath, true); // Sao chép tệp và ghi đè nếu đã tồn tại
-                                MessageBox.Show($"Done: {destinationPath}");
+                                // Kiểm tra nếu tệp đã tồn tại và nếu có, ghi đè tệp
+                                if (File.Exists(destinationPath))
+                                {
+                                    // Xóa tệp đích trước khi sao chép tệp mới vào
+                                    File.Delete(destinationPath);
+                                }
+
+                                // Sao chép tệp vào thư mục đích và ghi đè nếu đã tồn tại
+                                File.Copy(filePath, destinationPath, overwrite: true);
+
+                                MessageBox.Show($"Đã sao chép tệp: {destinationPath}");
                             }
                             catch (Exception ex)
                             {
-                                MessageBox.Show($"Fail {filePath}: {ex.Message}");
+                                MessageBox.Show($"Lỗi khi sao chép tệp {filePath}: {ex.Message}");
                             }
                         }
                     }
