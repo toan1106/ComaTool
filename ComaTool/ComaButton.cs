@@ -32,42 +32,33 @@ namespace CommaTool
             base.ButtonClick += this.ClickedButton;
             base.MouseUp += (s, e) =>
             {
-                if (e.Button == MouseButtons.Right)
+                OpenFileDialog dialog = new OpenFileDialog
                 {
-                    // Tạo hộp thoại mở tệp XML
-                    OpenFileDialog dialog = new OpenFileDialog
-                    {
-                        Title = "Select XML",
-                        Filter = "XML (*.xml)|*.xml", // Lọc chỉ tệp .xml
-                        FilterIndex = 1, // Chọn bộ lọc đầu tiên
-                        Multiselect = true // Cho phép chọn nhiều tệp
-                    };
-                    if (dialog.ShowDialog() == DialogResult.OK)
-                    {
-                        string destinationFolder = Extension.Instance.ComaFolderSetting; // Đường dẫn đích
+                    Title = "Select XML",
+                    Filter = "XML (*.xml)|*.xml",
+                    FilterIndex = 1,
+                    Multiselect = true
+                };
 
-                        foreach (string filePath in dialog.FileNames) // Lặp qua các tệp đã chọn
+                if (dialog.ShowDialog() == DialogResult.OK)
+                {
+                    string destinationFolder = Extension.Instance.ComaFolderSetting;
+
+                    foreach (string filePath in dialog.FileNames)
+                    {
+                        string fileName = Path.GetFileName(filePath);
+                        string destinationPath = Path.Combine(destinationFolder, fileName);
+
+                        try
                         {
-                            string fileName = Path.GetFileName(filePath); // Lấy tên tệp từ đường dẫn
-                            string destinationPath = Path.Combine(destinationFolder, fileName); // Đường dẫn đích đầy đủ
-
-                            try
+                            if (File.Exists(destinationPath))
                             {
-                                // Kiểm tra nếu tệp đã tồn tại và nếu có, ghi đè tệp
-                                if (File.Exists(destinationPath))
-                                {
-                                    // Xóa tệp đích trước khi sao chép tệp mới vào
-                                    File.Delete(destinationPath);
-                                }
-
-                                // Sao chép tệp vào thư mục đích và ghi đè nếu đã tồn tại
-                                File.Copy(filePath, destinationPath, overwrite: true);
-                                MessageBox.Show($"Đã sao chép tệp: {destinationPath}");
+                                File.Delete(destinationPath);
                             }
-                            catch (Exception ex)
-                            {
-                                MessageBox.Show($"Lỗi khi sao chép tệp {filePath}: {ex.Message}");
-                            }
+                            CopyFileToTemp(filePath, destinationPath);
+                        }
+                        catch (Exception ex)
+                        {
                         }
                     }
                 }
@@ -77,7 +68,24 @@ namespace CommaTool
             Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
-       
+        private void CopyFileToTemp(string sourcePath, string destinationPath)
+        {
+            string tempFile = Path.GetTempFileName(); // Tạo file tạm
+
+            try
+            {
+                File.Copy(sourcePath, tempFile, overwrite: true); // Sao chép tới file tạm
+                File.Move(tempFile, destinationPath); // Di chuyển file tạm tới đích
+            }
+            finally
+            {
+                if (File.Exists(tempFile))
+                {
+                    File.Delete(tempFile); // Xóa file tạm nếu tồn tại
+                }
+            }
+        }
+      
         private void Instantiate()
         {
             base.Name = "Comma";
