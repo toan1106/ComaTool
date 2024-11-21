@@ -32,36 +32,39 @@ namespace CommaTool
             base.ButtonClick += this.ClickedButton;
             base.MouseUp += (s, e) =>
             {
-                OpenFileDialog dialog = new OpenFileDialog
+                if(e.Button == MouseButtons.Right)
                 {
-                    Title = "Select XML",
-                    Filter = "XML (*.xml)|*.xml",
-                    FilterIndex = 1,
-                    Multiselect = true
-                };
-
-                if (dialog.ShowDialog() == DialogResult.OK)
-                {
-                    string destinationFolder = Extension.Instance.ComaFolderSetting;
-
-                    foreach (string filePath in dialog.FileNames)
+                    OpenFileDialog dialog = new OpenFileDialog
                     {
-                        string fileName = Path.GetFileName(filePath);
-                        string destinationPath = Path.Combine(destinationFolder, fileName);
+                        Title = "Select XML",
+                        Filter = "XML (*.xml)|*.xml",
+                        FilterIndex = 1,
+                        Multiselect = true
+                    };
 
-                        try
+                    if (dialog.ShowDialog() == DialogResult.OK)
+                    {
+                        string destinationFolder = Extension.Instance.ComaFolderSetting;
+
+                        foreach (string filePath in dialog.FileNames)
                         {
-                            if (File.Exists(destinationPath))
+                            string fileName = Path.GetFileName(filePath);
+                            string destinationPath = Path.Combine(destinationFolder, fileName);
+
+                            try
                             {
-                                File.Delete(destinationPath);
+                                if (File.Exists(destinationPath))
+                                {
+                                    File.Delete(destinationPath);
+                                }
+                                CopyFileToTemp(filePath, destinationPath);
                             }
-                            CopyFileToTemp(filePath, destinationPath);
-                        }
-                        catch (Exception ex)
-                        {
+                            catch (Exception ex)
+                            {
+                            }
                         }
                     }
-                }
+                }    
             };
             this.Instantiate();
             settings = Extension.Instance.ReadfileXml();
