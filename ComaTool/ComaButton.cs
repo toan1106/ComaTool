@@ -26,6 +26,12 @@ namespace CommaTool
         { get { return _settings; }
             set { _settings = value; }
         }
+        private List<string> _commafilenames;
+        public List<string> Commafilenames
+        {
+            get { return _commafilenames; }
+            set { _commafilenames = value; }
+        }
         #region New
         public ComaButton()
         {
@@ -68,6 +74,7 @@ namespace CommaTool
             };
             this.Instantiate();
             settings = Extension.Instance.ReadfileXml();
+            Commafilenames = Extension.Instance.Getcommafilename();
             Load();
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }

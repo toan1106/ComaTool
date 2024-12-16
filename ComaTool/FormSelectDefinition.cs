@@ -234,9 +234,12 @@ namespace CommaTool
             this.TextBox_DefName.Name = "TextBox_DefName";
             this.TextBox_DefName.Size = new System.Drawing.Size(226, 20);
             this.TextBox_DefName.TabIndex = 6;
+            this.TextBox_DefName.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            this.TextBox_DefName.AutoCompleteSource = AutoCompleteSource.CustomSource;
             this.TextBox_DefName.Text = "Group name";
             this.ToolTip1.SetToolTip(this.TextBox_DefName, "Identifier name for the definition.");
             this.TextBox_DefName.Click += new System.EventHandler(this.TextBox_DefName_Click);
+            this.TextBox_DefName.TextChanged += new System.EventHandler(this.TextBox_DefName_TextChanged);
             // 
             // txt_description
             // 
@@ -271,5 +274,18 @@ namespace CommaTool
         }
 
         #endregion
+
+        private void TextBox_DefName_TextChanged(object sender, EventArgs e)
+        {
+            string searchTerm = this.TextBox_DefName.Text.ToLower();
+
+            var filteredSuggestions = ComaOwner.Commafilenames
+                .Where(item => item.ToLower().Contains(searchTerm))
+                .ToArray();
+
+            var autoCompleteCollection = new AutoCompleteStringCollection();
+            autoCompleteCollection.AddRange(filteredSuggestions);
+            this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
+        }
     }
 }

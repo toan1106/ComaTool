@@ -148,6 +148,19 @@ namespace CommaTool
             }
             return newsettings;
         }
+        public List<String> Getcommafilename()
+        {
+            string settingsFolder = Folders.SettingsFolder;
+            List<string> filename = new List<string>();
+            string[] fileArray = Directory.GetFiles(ComaFolderSetting);
+            foreach (var item in fileArray)
+            {
+                FileInfo fileInfo = new FileInfo(item);
+                string KeyName = fileInfo.Name.Replace(".xml", "");
+                filename.Add(KeyName);
+            }
+            return filename;
+        }
         public void Deletexml(string name)
         {
             string[] fileArray = Directory.GetFiles(ComaFolderSetting);
