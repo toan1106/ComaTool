@@ -23,6 +23,7 @@ namespace CommaTool
         private System.Windows.Forms.TextBox TextBox_DefName;
         private System.Windows.Forms.TextBox txt_description;
         private ToolTip ToolTip1;
+        private AutoCompleteStringCollection autoCompleteCollection;
         public GH_Document Document
         {
             get
@@ -41,7 +42,7 @@ namespace CommaTool
             }
 
             Show();
-            var autoCompleteCollection = new AutoCompleteStringCollection();
+            autoCompleteCollection = new AutoCompleteStringCollection();
             autoCompleteCollection.AddRange(ComaOwner.Commafilenames.ToArray());
             this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
         }
@@ -282,15 +283,13 @@ namespace CommaTool
 
         private void TextBox_DefName_TextChanged(object sender, EventArgs e)
         {
-            //string searchTerm = this.TextBox_DefName.Text.ToLower();
+            string searchTerm = this.TextBox_DefName.Text.ToLower();
 
-            //var filteredSuggestions = ComaOwner.Commafilenames
-            //    .Where(item => item.ToLower().Contains(searchTerm))
-            //    .ToArray();
+            var filteredSuggestions = ComaOwner.Commafilenames
+                .Where(item => item.ToLower().Contains(searchTerm))
+                .ToArray();
 
-            //var autoCompleteCollection = new AutoCompleteStringCollection();
             //autoCompleteCollection.AddRange(filteredSuggestions);
-            //this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
         }
     }
 }
