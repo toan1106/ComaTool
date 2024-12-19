@@ -30,7 +30,7 @@ namespace CommaTool
         public List<string> Commafilenames
         {
             get { return _commafilenames; }
-            set { _commafilenames = value; }
+            set { _commafilenames = value;}
         }
         #region New
         public ComaButton()
