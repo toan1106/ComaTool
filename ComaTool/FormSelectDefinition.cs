@@ -40,7 +40,9 @@ namespace CommaTool
             {
                 ComboBox_TabNames.Items.Add(Tab.Name);
             }
-
+            autoCompleteCollection = new AutoCompleteStringCollection();
+            autoCompleteCollection.AddRange(ComaOwner.Commafilenames.ToArray());
+            this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
             Show();
         }
 
@@ -285,14 +287,13 @@ namespace CommaTool
 
         private void TextBox_DefName_TextChanged(object sender, EventArgs e)
         {
-            string searchTerm = this.TextBox_DefName.Text.ToLower();
+            //string searchTerm = this.TextBox_DefName.Text.ToLower();
 
-            var filteredSuggestions = ComaOwner.Commafilenames
-                .Where(item => item.ToLower().Contains(searchTerm))
-                .ToArray();
-            autoCompleteCollection = new AutoCompleteStringCollection();
-            autoCompleteCollection.AddRange(ComaOwner.Commafilenames.ToArray());
-            this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
+            //var filteredSuggestions = ComaOwner.Commafilenames
+            //    .Where(item => item.ToLower().Contains(searchTerm))
+            //    .ToArray();
+            var d = autoCompleteCollection;
+           
         }
     }
 }
