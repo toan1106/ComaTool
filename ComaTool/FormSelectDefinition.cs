@@ -23,6 +23,7 @@ namespace CommaTool
         private System.Windows.Forms.TextBox TextBox_DefName;
         private System.Windows.Forms.TextBox txt_description;
         private ToolTip ToolTip1;
+        private AutoCompleteStringCollection autoCompleteCollection;
         public GH_Document Document
         {
             get
@@ -41,6 +42,9 @@ namespace CommaTool
             }
 
             Show();
+            autoCompleteCollection = new AutoCompleteStringCollection();
+            autoCompleteCollection.AddRange(ComaOwner.Commafilenames.ToArray());
+            this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
         }
 
         private void Form_Closed(object sender, FormClosedEventArgs e)
@@ -230,13 +234,15 @@ namespace CommaTool
             // 
             // TextBox_DefName
             // 
+            this.TextBox_DefName.AllowDrop = true;
+            this.TextBox_DefName.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.TextBox_DefName.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
             this.TextBox_DefName.Location = new System.Drawing.Point(12, 39);
+            this.TextBox_DefName.Multiline = true;
             this.TextBox_DefName.Name = "TextBox_DefName";
             this.TextBox_DefName.Size = new System.Drawing.Size(226, 20);
             this.TextBox_DefName.TabIndex = 6;
-            this.TextBox_DefName.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-            this.TextBox_DefName.AutoCompleteSource = AutoCompleteSource.CustomSource;
-            this.TextBox_DefName.Text = "Group name";
+            this.TextBox_DefName.Text = "Group Name";
             this.ToolTip1.SetToolTip(this.TextBox_DefName, "Identifier name for the definition.");
             this.TextBox_DefName.Click += new System.EventHandler(this.TextBox_DefName_Click);
             this.TextBox_DefName.TextChanged += new System.EventHandler(this.TextBox_DefName_TextChanged);
@@ -283,9 +289,7 @@ namespace CommaTool
                 .Where(item => item.ToLower().Contains(searchTerm))
                 .ToArray();
 
-            var autoCompleteCollection = new AutoCompleteStringCollection();
-            autoCompleteCollection.AddRange(filteredSuggestions);
-            this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
+            //autoCompleteCollection.AddRange(filteredSuggestions);
         }
     }
 }
