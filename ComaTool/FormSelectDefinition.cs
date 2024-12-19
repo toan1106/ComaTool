@@ -42,9 +42,6 @@ namespace CommaTool
             }
 
             Show();
-            autoCompleteCollection = new AutoCompleteStringCollection();
-            autoCompleteCollection.AddRange(ComaOwner.Commafilenames.ToArray());
-            this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
         }
 
         private void Form_Closed(object sender, FormClosedEventArgs e)
@@ -235,7 +232,12 @@ namespace CommaTool
             // TextBox_DefName
             // 
             this.TextBox_DefName.AllowDrop = true;
-            this.TextBox_DefName.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.TextBox_DefName.AutoCompleteCustomSource.AddRange(new string[] {
+            "d",
+            "a",
+            "Revit",
+            "rhino"});
+            this.TextBox_DefName.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
             this.TextBox_DefName.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
             this.TextBox_DefName.Location = new System.Drawing.Point(12, 39);
             this.TextBox_DefName.Multiline = true;
@@ -288,8 +290,9 @@ namespace CommaTool
             var filteredSuggestions = ComaOwner.Commafilenames
                 .Where(item => item.ToLower().Contains(searchTerm))
                 .ToArray();
-
-            //autoCompleteCollection.AddRange(filteredSuggestions);
+            autoCompleteCollection = new AutoCompleteStringCollection();
+            autoCompleteCollection.AddRange(ComaOwner.Commafilenames.ToArray());
+            this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
         }
     }
 }
