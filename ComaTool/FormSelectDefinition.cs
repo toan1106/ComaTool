@@ -249,7 +249,6 @@ namespace CommaTool
             this.TextBox_DefName.Text = "Group Name";
             this.ToolTip1.SetToolTip(this.TextBox_DefName, "Identifier name for the definition.");
             this.TextBox_DefName.Click += new System.EventHandler(this.TextBox_DefName_Click);
-            this.TextBox_DefName.TextChanged += new System.EventHandler(this.TextBox_DefName_TextChanged);
             // 
             // txt_description
             // 
@@ -284,16 +283,6 @@ namespace CommaTool
         }
 
         #endregion
-
-        private void TextBox_DefName_TextChanged(object sender, EventArgs e)
-        {
-            //string searchTerm = this.TextBox_DefName.Text.ToLower();
-
-            //var filteredSuggestions = ComaOwner.Commafilenames
-            //    .Where(item => item.ToLower().Contains(searchTerm))
-            //    .ToArray();
-            var d = autoCompleteCollection;
-           
-        }
+       
     }
 }
