@@ -23,7 +23,6 @@ namespace CommaTool
         private System.Windows.Forms.TextBox TextBox_DefName;
         private System.Windows.Forms.TextBox txt_description;
         private ToolTip ToolTip1;
-        private AutoCompleteStringCollection autoCompleteCollection;
         public GH_Document Document
         {
             get
@@ -40,7 +39,10 @@ namespace CommaTool
             {
                 ComboBox_TabNames.Items.Add(Tab.Name);
             }
-            autoCompleteCollection = new AutoCompleteStringCollection();
+            this.TextBox_DefName.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            this.TextBox_DefName.AutoCompleteSource = AutoCompleteSource.CustomSource;
+
+            AutoCompleteStringCollection autoCompleteCollection = new AutoCompleteStringCollection();
             autoCompleteCollection.AddRange(ComaOwner.Commafilenames.ToArray());
             this.TextBox_DefName.AutoCompleteCustomSource = autoCompleteCollection;
             Show();
@@ -234,13 +236,13 @@ namespace CommaTool
             // TextBox_DefName
             // 
             this.TextBox_DefName.AllowDrop = true;
-            this.TextBox_DefName.AutoCompleteCustomSource.AddRange(new string[] {
-            "d",
-            "a",
-            "Revit",
-            "rhino"});
-            this.TextBox_DefName.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
-            this.TextBox_DefName.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
+            //this.TextBox_DefName.AutoCompleteCustomSource.AddRange(new string[] {
+            //"d",
+            //"a",
+            //"Revit",
+            //"rhino"});
+            //this.TextBox_DefName.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
+            //this.TextBox_DefName.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
             this.TextBox_DefName.Location = new System.Drawing.Point(12, 39);
             this.TextBox_DefName.Multiline = true;
             this.TextBox_DefName.Name = "TextBox_DefName";
