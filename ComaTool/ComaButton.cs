@@ -277,8 +277,10 @@ namespace CommaTool
         #region Click
         private void ClickedButton(object sender, EventArgs e)
         {
-            if (SelectDefForm == null)
-                SelectDefForm = new FormSelectDefinition(this);
+            //if (SelectDefForm == null)
+            //    SelectDefForm = new FormSelectDefinition(this);
+            var form = new FormSelectDefinition1(this);
+            form.Show();
         }
 
         private void ClickedTab(object sender, MouseEventArgs e)

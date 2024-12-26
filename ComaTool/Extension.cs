@@ -156,7 +156,7 @@ namespace CommaTool
             foreach (var item in fileArray)
             {
                 FileInfo fileInfo = new FileInfo(item);
-                string KeyName = fileInfo.Name.Replace(".xml", "");
+                string KeyName = fileInfo.Name.Replace(".xml", "").Split('.').Last();
                 filename.Add(KeyName);
             }
             return filename;
