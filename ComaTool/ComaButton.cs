@@ -279,6 +279,7 @@ namespace CommaTool
         {
             if (SelectDefForm == null)
                 SelectDefForm = new FormSelectDefinition(this);
+                SelectDefForm.ShowDialog();
         }
 
         private void ClickedTab(object sender, MouseEventArgs e)

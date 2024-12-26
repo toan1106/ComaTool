@@ -29,6 +29,10 @@ namespace CommaTool
         {
             ComaOwner = BBB;
             InitializeComponent();
+            foreach (ToolStripMenuItem Tab in BBB.DropDownItems)
+            {
+                ComboBox_TabNames.Items.Add(Tab.Name);
+            }
             this.TextBox_DefName.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             this.TextBox_DefName.AutoCompleteSource = AutoCompleteSource.CustomSource;
             AutoCompleteStringCollection autoCompleteCollection = new AutoCompleteStringCollection();
