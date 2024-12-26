@@ -5,6 +5,8 @@ VisualStudioVersion = 17.8.34511.84
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommaTool", "ComaTool\CommaTool.csproj", "{D461EDFC-072A-4200-958C-45E94859802B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommaLicense", "CommaLicense\CommaLicense.csproj", "{473A1E15-E9B4-49CD-90BA-94E90913A690}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{D461EDFC-072A-4200-958C-45E94859802B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D461EDFC-072A-4200-958C-45E94859802B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D461EDFC-072A-4200-958C-45E94859802B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{473A1E15-E9B4-49CD-90BA-94E90913A690}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{473A1E15-E9B4-49CD-90BA-94E90913A690}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{473A1E15-E9B4-49CD-90BA-94E90913A690}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{473A1E15-E9B4-49CD-90BA-94E90913A690}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
