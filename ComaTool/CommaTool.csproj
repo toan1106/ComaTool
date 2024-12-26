@@ -76,16 +76,16 @@
     <Compile Include="EtoFormTabItemOptions.cs" />
     <Compile Include="EtoExtension.cs" />
     <Compile Include="Extension.cs" />
-    <Compile Include="FormSelectDefinition1.cs">
+    <Compile Include="FormSelectDefinition.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FormSelectDefinition1.Designer.cs">
-      <DependentUpon>FormSelectDefinition1.cs</DependentUpon>
+    <Compile Include="FormSelectDefinition.Designer.cs">
+      <DependentUpon>FormSelectDefinition.cs</DependentUpon>
     </Compile>
     <Compile Include="FormItemImage.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FormSelectDefinition.cs">
+    <Compile Include="FormSelectDefinitionold.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormTabItemOptions.cs">
@@ -107,14 +107,14 @@
     <Compile Include="Trial.cs" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="FormSelectDefinition1.resx">
-      <DependentUpon>FormSelectDefinition1.cs</DependentUpon>
+    <EmbeddedResource Include="FormSelectDefinition.resx">
+      <DependentUpon>FormSelectDefinition.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormItemImage.resx">
       <DependentUpon>FormItemImage.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FormSelectDefinition.resx">
-      <DependentUpon>FormSelectDefinition.cs</DependentUpon>
+    <EmbeddedResource Include="FormSelectDefinitionold.resx">
+      <DependentUpon>FormSelectDefinitionold.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="FormTabItemOptions.resx">
