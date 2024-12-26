@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormSelectDefinition));
             this.TextBox_DefName = new System.Windows.Forms.TextBox();
             this.ComboBox_TabNames = new System.Windows.Forms.ComboBox();
             this.txt_description = new System.Windows.Forms.TextBox();
@@ -95,7 +96,7 @@
             this.Button_OK.UseVisualStyleBackColor = true;
             this.Button_OK.Click += new System.EventHandler(this.Button_OK_Click);
             // 
-            // FormSelectDefinition1
+            // FormSelectDefinition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -106,12 +107,13 @@
             this.Controls.Add(this.ComboBox_TabNames);
             this.Controls.Add(this.TextBox_DefName);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.Name = "FormSelectDefinition1";
+            this.Name = "FormSelectDefinition";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Form1";
+            this.Text = "Add New Group";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.FormSelectDefinition1_FormClosed);
             this.ResumeLayout(false);
             this.PerformLayout();
