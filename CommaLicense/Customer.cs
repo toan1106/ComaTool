@@ -3,7 +3,6 @@ namespace CommaLicense
 {
     public class Customer
     {
-        public string CustomerId { get; set; } // Mã khách hàng
         public string Name { get; set; } // Tên khách hàng
         public string Email { get; set; } // Email khách hàng
 
@@ -12,9 +11,8 @@ namespace CommaLicense
         public int UsageDurationInDays { get; set; } // Thời gian sử dụng (số ngày)
         public bool IsTrial { get; set; } // Trạng thái: true nếu là trial, false nếu đã mua
 
-        public Customer(string customerId, string name, string email, DateTime activationDate, int usageDurationInDays, bool isTrial)
+        public Customer(string name, string email, DateTime activationDate, int usageDurationInDays, bool isTrial)
         {
-            CustomerId = customerId;
             Name = name;
             Email = email;
             ActivationDate = activationDate;
@@ -38,7 +36,7 @@ namespace CommaLicense
         /// <returns>Chuỗi thông tin chi tiết</returns>
         public override string ToString()
         {
-            return $"CustomerId: {CustomerId}, Name: {Name}, Email: {Email}, " +
+            return $"Name: {Name}, Email: {Email}, " +
                    $"ActivationDate: {ActivationDate:yyyy-MM-dd}, ExpiryDate: {ExpiryDate:yyyy-MM-dd}, " +
                    $"UsageDuration: {UsageDurationInDays} days, IsTrial: {IsTrial}, " +
                    $"AccountValid: {IsAccountValid()}";
