@@ -5,7 +5,6 @@ namespace CommaLicense
     {
         public string Name { get; set; } // Tên khách hàng
         public string Email { get; set; } // Email khách hàng
-
         public DateTime ActivationDate { get; set; } // Ngày kích hoạt
         public DateTime ExpiryDate { get; set; } // Ngày hết hạn
         public int UsageDurationInDays { get; set; } // Thời gian sử dụng (số ngày)
