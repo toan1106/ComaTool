@@ -443,11 +443,20 @@ namespace CommaTool
             DocIO.Document.SelectAll();
             DocIO.Document.ExpireSolution();
             DocIO.Document.MutateAllIds();
-            Doc.DeselectAll();
-            Doc.MergeDocument(DocIO.Document);
-            List<IGH_DocumentObject> objects = DocIO.Document.Objects.ToList();
-            Doc.UndoUtil.RecordAddObjectEvent("Paste", objects);
-            Doc.ScheduleSolution(10);
+            GH_Document pastedDoc = new GH_Document();
+            // Load từ clipboard hoặc file hoặc tạo mới độc lập
+            // pastedDoc = LoadFromClipboard() hoặc new GH_Document()
+
+            pastedDoc.MutateAllIds(); // Đảm bảo ID không trùng
+
+            List<IGH_DocumentObject> pastedObjects = pastedDoc.Objects.ToList();
+
+            // Ghi lại undo trước khi merge
+            Doc.UndoUtil.RecordAddObjectEvent("Paste", pastedObjects);
+
+            Doc.DeselectAll(); // Bỏ chọn hiện tại
+            Doc.MergeDocument(pastedDoc); // Dán vào
+            Doc.ScheduleSolution(10); // Tính toán lại
         }
        
         #endregion
