@@ -182,7 +182,6 @@ namespace CommaTool
                 settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
                 settings.WritePersistentSettings();
             }
-
             return true;
         }
 
@@ -368,7 +367,6 @@ namespace CommaTool
 
         public void DropBrick(System.Windows.Forms.ToolStripMenuItem Item)
         {
-            // 1. Lấy document hiện tại (Canvas đang active) an toàn
             GH_Document activeDoc = Instances.ActiveCanvas.Document;
             if (activeDoc == null)
             {
@@ -376,26 +374,31 @@ namespace CommaTool
                 Instances.ActiveCanvas.Document = activeDoc;
             }
 
-            // 2. TẠO TÀI LIỆU TẠM (Temp Document)
-            // Đây là chìa khóa: Thao tác paste và dịch chuyển trên tài liệu tạm, 
-            // không làm ảnh hưởng đến tài liệu chính cho đến khi hoàn hảo.
-            GH_Document tempDoc = new GH_Document();
-            GH_DocumentIO tempDocIO = new GH_DocumentIO(tempDoc);
+            // 1. Lấy chuỗi XML an toàn (Bỏ qua bước convert byte rườm rà dễ lỗi)
+            string xml = Item.Tag as string;
+            if (string.IsNullOrEmpty(xml))
+            {
+                System.Windows.Forms.MessageBox.Show("Lỗi: Dữ liệu Tag trống hoặc không phải chuỗi văn bản!");
+                return;
+            }
 
-            // Lấy dữ liệu XML từ Tag
-            byte[] data = System.Text.Encoding.Default.GetBytes((string)Item.Tag);
-            string xml = System.Text.ASCIIEncoding.ASCII.GetString(data);
-            // string de_xml = CommaSecurity.Decrypt(xml, "abc#d%^A&(!gW"); // Nếu có giải mã thì dùng dòng này
+            // 2. LƯU LẠI ID CỦA TẤT CẢ OBJECT ĐANG CÓ TRÊN CANVAS (TRƯỚC KHI PASTE)
+            HashSet<Guid> existingIds = new HashSet<Guid>();
+            foreach (IGH_DocumentObject obj in activeDoc.Objects)
+            {
+                existingIds.Add(obj.InstanceGuid);
+            }
 
-            // 3. Xử lý Clipboard an toàn với Try/Catch
+            // 3. Đưa XML vào Clipboard và Paste trực tiếp vào Document chính
             try
             {
                 System.Windows.Forms.Clipboard.SetText(xml);
-                tempDocIO.Paste(GH_ClipboardType.System);
+                GH_DocumentIO docIO = new GH_DocumentIO(activeDoc);
+                docIO.Paste(GH_ClipboardType.System);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Bỏ qua nếu Clipboard đang bị app khác chiếm quyền (tránh crash)
+                System.Windows.Forms.MessageBox.Show("Lỗi Clipboard: " + ex.Message);
                 return;
             }
             finally
@@ -403,53 +406,61 @@ namespace CommaTool
                 try { System.Windows.Forms.Clipboard.Clear(); } catch { }
             }
 
-            // Kiểm tra xem paste có ra cái gì không
-            if (tempDoc.ObjectCount == 0) return;
+            // 4. LỌC TÌM CÁC COMPONENT VỪA MỚI ĐƯỢC PASTE RA
+            List<IGH_DocumentObject> newObjects = new List<IGH_DocumentObject>();
+            foreach (IGH_DocumentObject obj in activeDoc.Objects)
+            {
+                if (!existingIds.Contains(obj.InstanceGuid))
+                {
+                    newObjects.Add(obj);
+                }
+            }
 
-            // 4. Tính toán trọng tâm để dịch chuyển
-            PointF cursorPosition = Instances.ActiveCanvas.CursorCanvasPosition;
+            // Nếu vẫn không có gì, bật thông báo để debug
+            if (newObjects.Count == 0)
+            {
+                System.Windows.Forms.MessageBox.Show("Paste xong nhưng không ra Component nào. Vui lòng kiểm tra lại cấu trúc chuỗi XML trong Item.Tag.");
+                return;
+            }
+
+            // 5. TÍNH TRỌNG TÂM CHỈ CHO COMPONENT MỚI (Trị dứt điểm lỗi lệch vị trí)
             float totalX = 0;
             float totalY = 0;
-            int objectCount = 0;
+            int validObjectCount = 0;
 
-            foreach (IGH_DocumentObject obj in tempDoc.Objects)
+            activeDoc.DeselectAll(); // Bỏ chọn toàn bộ canvas trước
+
+            foreach (IGH_DocumentObject obj in newObjects)
             {
-                // QUAN TRỌNG: Bỏ qua GH_Group để không bị tính trùng tọa độ!
-                // Các component thực sự nằm trong group đã có mặt sẵn trong tempDoc.Objects rồi.
+                obj.Attributes.Selected = true; // Bôi đen các component mới để tí nữa dịch chuyển
+
+                // Bỏ qua Group để không bị tính trùng tọa độ
                 if (obj is Grasshopper.Kernel.Special.GH_Group) continue;
 
                 PointF pivot = obj.Attributes.Pivot;
                 totalX += pivot.X;
                 totalY += pivot.Y;
-                objectCount++;
+                validObjectCount++;
             }
 
-            // Tiến hành dịch chuyển nếu có đối tượng
-            if (objectCount > 0)
+            // 6. DỊCH CHUYỂN CÁC OBJECT ĐƯỢC CHỌN VỀ CON TRỎ CHUỘT
+            if (validObjectCount > 0)
             {
-                float centroidX = totalX / objectCount;
-                float centroidY = totalY / objectCount;
+                float centroidX = totalX / validObjectCount;
+                float centroidY = totalY / validObjectCount;
 
+                PointF cursorPosition = Instances.ActiveCanvas.CursorCanvasPosition;
                 float offsetX = cursorPosition.X - centroidX;
                 float offsetY = cursorPosition.Y - centroidY;
 
                 Size offset = new Size((int)Math.Round(offsetX), (int)Math.Round(offsetY));
 
-                // Dịch chuyển toàn bộ đối tượng trong Temp Document về chuột
-                tempDoc.TranslateObjects(offset, false);
+                // Dịch chuyển CHỈ những object đang được select (true)
+                activeDoc.TranslateObjects(offset, true);
             }
 
-            // 5. Làm mới ID và Gộp (Merge) vào tài liệu chính
-            tempDoc.SelectAll();
-            tempDoc.ExpireSolution();
-            tempDoc.MutateAllIds(); // Bắt buộc phải có để không trùng ID với các component cũ trên Canvas
-
-            activeDoc.DeselectAll();
-            activeDoc.MergeDocument(tempDoc); // Bắn các component đã xử lý ngon lành vào Canvas chính
-
-            // 6. Ghi nhận Undo và chạy lại Solution
-            List<IGH_DocumentObject> objects = tempDoc.Objects.ToList();
-            activeDoc.UndoUtil.RecordAddObjectEvent("Drop Brick", objects);
+            // 7. Ghi nhận lịch sử Undo và làm mới Canvas
+            activeDoc.UndoUtil.RecordAddObjectEvent("Drop Brick", newObjects);
             activeDoc.ScheduleSolution(10);
         }
 

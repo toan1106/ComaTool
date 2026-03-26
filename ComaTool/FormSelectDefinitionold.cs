@@ -94,8 +94,8 @@ namespace CommaTool
         {
             string KeyName = SetKeySettings(TabName, ItemName);
             GH_SettingsServer settings = new GH_SettingsServer(KeyName);
-            string Sc_Data = CommaSecurity.Encrypt(ItemData, "abc#d%^A&(!gW");
-            settings.SetValue(KeyName, Sc_Data);
+            //string Sc_Data = CommaSecurity.Encrypt(ItemData, "abc#d%^A&(!gW");
+            settings.SetValue(KeyName, ItemData);
             settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
             //string Sc_description = CommaSecurity.Encrypt(description, "abc#d%^A&(!gW");
             //settings.SetValue(KeyName + ".description", Sc_description);
