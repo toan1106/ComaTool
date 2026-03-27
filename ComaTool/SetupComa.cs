@@ -19,66 +19,28 @@ namespace CommaTool
             Instances.CanvasCreated += AppendComa;
             return GH_LoadingInstruction.Proceed;
         }
-
-        private void AppendComa(GH_Canvas canvas)
+           private void AppendComa(GH_Canvas canvas)
         {
-            // Hủy đăng ký event để hàm này chỉ chạy 1 lần duy nhất lúc khởi động
             Instances.CanvasCreated -= AppendComa;
 
-            // Chờ DocumentEditor sẵn sàng, nếu chưa có thì thoát (Tránh crash)
             if (Instances.DocumentEditor == null) return;
 
-            // Reflection để chọc ngoáy vào Toolbar của Grasshopper
             Type editorType = typeof(Grasshopper.GUI.GH_DocumentEditor);
             BindingFlags binding = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.GetField;
             FieldInfo field = editorType.GetField("_CanvasToolbar", binding);
 
-            if (field == null) return; // Bảo vệ an toàn nếu Rhino đổi tên biến nội bộ
+            if (field == null) return;
 
             object fieldInstance = field.GetValue(Instances.DocumentEditor);
             ToolStrip toolstrip = fieldInstance as ToolStrip;
             if (toolstrip == null) return;
 
-            // Thêm nút ComaButton vào Toolbar
+            // Gắn nút vào Toolbar
             toolstrip.Items.Add(new ToolStripSeparator());
             ComaButton comaButton = new ComaButton();
             toolstrip.Items.Add(comaButton);
 
-            // ==========================================
-            // BƯỚC 1: KÍCH HOẠT WATCHER (CHỈ BẮT FILE MỚI TRONG TƯƠNG LAI)
-            // ==========================================
-            FileExtension.Instance.FolderWaycher(Extension.Instance.ComaFolderSetting, comaButton);
-
-            // ==========================================
-            // BƯỚC 2: QUÉT & LOAD TẤT CẢ FILE ĐÃ CÓ TỪ TRƯỚC (QUAN TRỌNG Nhất!)
-            // ==========================================
-            if (System.IO.Directory.Exists(Extension.Instance.ComaFolderSetting))
-            {
-                string[] existingFiles = System.IO.Directory.GetFiles(Extension.Instance.ComaFolderSetting, "*.xml");
-                foreach (string filePath in existingFiles)
-                {
-                    System.IO.FileInfo fileInfo = new System.IO.FileInfo(filePath);
-                    string[] split = fileInfo.Name.Split('.');
-
-                    // File của bạn luôn có cấu trúc: Tên.TabName.ItemName.xml (Split ra ít nhất 3 mảng)
-                    if (split.Length >= 3)
-                    {
-                        // Gọi lại hàm dùng chung đã viết ở class FileExtension
-                        // Nó sẽ tự động phân loại đây là file Fragment cũ hay file Archive mới
-                        FileExtension.Instance.SafeLoadItem(filePath, split[1], split[2]);
-                    }
-                }
-            }
-            //GH_DocumentEditor editor = Instances.DocumentEditor;
-            //if (editor == null)
-            //{
-            //    return;
-            //}
-            //else
-            //{
-            //    MenuStrip toolbar = editor.MainMenuStrip;
-            //    toolbar.Items.Add(new ComaButton());
-            //}
+          
         }
 
 

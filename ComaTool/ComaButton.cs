@@ -1,18 +1,21 @@
-﻿using Grasshopper;
+﻿using Eto.Drawing;
+using GH_IO.Serialization;
+using GH_IO.Types;
+using Grasshopper;
 using Grasshopper.Kernel;
+using Grasshopper.Kernel.Special;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using System.Xml.Linq;
-using System.Linq;
-using GH_IO.Serialization;
-using GH_IO.Types;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using static System.Net.Mime.MediaTypeNames;
-using Grasshopper.Kernel.Special;
-
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using Bitmap = System.Drawing.Bitmap;
+using PointF = System.Drawing.PointF;
+using Size = System.Drawing.Size;
 
 namespace CommaTool
 {
@@ -23,22 +26,24 @@ namespace CommaTool
         //public FormItemImage ImageForm;
         private GH_SettingsServer _settings = new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
-        { get { return _settings; }
+        {
+            get { return _settings; }
             set { _settings = value; }
         }
         private List<string> _commafilenames;
         public List<string> Commafilenames
         {
             get { return _commafilenames; }
-            set { _commafilenames = value;}
+            set { _commafilenames = value; }
         }
+
         #region New
         public ComaButton()
         {
             base.ButtonClick += this.ClickedButton;
             base.MouseUp += (s, e) =>
             {
-                if(e.Button == MouseButtons.Right)
+                if (e.Button == MouseButtons.Right)
                 {
                     OpenFileDialog dialog = new OpenFileDialog
                     {
@@ -70,14 +75,17 @@ namespace CommaTool
                             }
                         }
                     }
-                }    
+                }
             };
             this.Instantiate();
             settings = Extension.Instance.ReadfileXml();
             Commafilenames = Extension.Instance.Getcommafilename();
-            Load();
+
+            // Xóa gọi Load() ở đây, vì ta đã chuyển sang Lazy Loading bằng DropDownOpening
+
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
+
         private void CopyFileToTemp(string sourcePath, string destinationPath)
         {
             string tempFile = Path.GetTempFileName(); // Tạo file tạm
@@ -95,7 +103,7 @@ namespace CommaTool
                 }
             }
         }
-      
+
         private void Instantiate()
         {
             base.Name = "Comma";
@@ -106,31 +114,67 @@ namespace CommaTool
             base.ToolTipText = "Manages Grasshopper snippets";
             base.DropDownOpened += DropOpen;
             base.DropDownClosed += DropClosed;
+
+            // ĐĂNG KÝ SỰ KIỆN LAZY LOADING TẠI ĐÂY
+            base.DropDownOpening += ComaButton_DropDownOpening;
+
             Instances.DocumentEditor.Click += ClickElsewhere;
         }
 
-        private void Load()
+        // HÀM AUTOLOAD THÔNG MINH (Quét thư mục mỗi lần bấm mở Menu)
+        private void ComaButton_DropDownOpening(object sender, EventArgs e)
         {
             base.DropDownItems.Clear();
-            foreach (string st in settings.EntryNames())
+            string folder = Extension.Instance.ComaFolderSetting;
+            if (!Directory.Exists(folder)) return;
+
+            string[] files = Directory.GetFiles(folder, "*.xml");
+            foreach (string filePath in files)
             {
-                string[] split = st.Split('.');
-                if (split.Length != 3) continue;
-                if (split[0] != "Comma") continue;
-                string TabName = split[1];
-                string ItemName = split[2];
-                string ItemData = settings.GetValue(st, string.Empty);
-                if (ItemData != string.Empty)
+                try
                 {
-                    string ImgStr = settings.GetValue(st + ".Image", string.Empty);
-                    System.Drawing.Image ItemImage = null;
-                    if (ImgStr != string.Empty) ItemImage = ConvertStringToImage(ImgStr);
-                    string description = settings.GetValue(st + ".description", string.Empty);
-                    AddItem(TabName, ItemName, ItemImage, ItemData, description, false);
+                    FileInfo fileInfo = new FileInfo(filePath);
+                    string[] split = fileInfo.Name.Split('.');
+
+                    if (split.Length >= 3)
+                    {
+                        string tabname = split[1];
+                        string itemname = split[2];
+                        string text = File.ReadAllText(filePath);
+                        string ItemData = "";
+                        System.Drawing.Image ItemImage = null;
+                        string description = "";
+
+                        // Bóc tách XML dựa trên định dạng
+                        if (text.Trim().StartsWith("<Fragment"))
+                        {
+                            GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
+                            gH_LooseChunk.Deserialize_Xml(text);
+                            if (gH_LooseChunk.Items.Count >= 3)
+                            {
+                                ItemData = gH_LooseChunk.Items[0].ToString();
+                                string imgStr = gH_LooseChunk.Items[1].ToString();
+                                if (!string.IsNullOrEmpty(imgStr)) ItemImage = ConvertStringToImage(imgStr);
+                                description = gH_LooseChunk.Items[2].ToString();
+                            }
+                        }
+                        else if (text.Contains("<Archive"))
+                        {
+                            ItemData = text;
+                        }
+
+                        // Nếu có dữ liệu hợp lệ thì AddItem
+                        if (!string.IsNullOrEmpty(ItemData))
+                        {
+                            AddItem(tabname, itemname, ItemImage, ItemData, description, false);
+                        }
+                    }
                 }
+                catch { } // Lỗi file nào thì bỏ qua file đó
             }
         }
         #endregion
+
         #region Add/Remove/Change
         public bool AddTab(string TabName)
         {
@@ -143,18 +187,16 @@ namespace CommaTool
         {
             ToolStripMenuItem Item = new ToolStripMenuItem(ItemName, ItemImage);
             Item.MouseDown += ClickedItem;
-            //Item.MouseHover += HoverItem;
-            //Item.MouseLeave += LeaveItem;
             Item.Name = ItemName;
             Item.Tag = ItemData;
             Item.ToolTipText = description;
             Item.AutoToolTip = true;
+
             if (base.DropDownItems.ContainsKey(TabName))
             {
                 ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
                 if (tab.DropDownItems.ContainsKey(ItemName))
                 {
-                    //MessageBox.Show("A block already exists with that name, try another please.", "Invalid name", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                     return false;
                 }
                 else
@@ -171,15 +213,13 @@ namespace CommaTool
 
             if (Save)
             {
-                //string KeyName = SetKeySettings(TabName, ItemName);
-                //Grasshopper.Instances.Settings.SetValue(KeyName, ItemData);
-                //Grasshopper.Instances.Settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
-                //Grasshopper.Instances.Settings.WritePersistentSettings();
-
                 string KeyName = SetKeySettings(TabName, ItemName);
                 settings.SetValue(KeyName, ItemData);
-                settings.SetValue(KeyName + ".description", ItemData);
-                settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+                settings.SetValue(KeyName + ".description", description); // Đã sửa lỗi lưu ItemData thành description
+                if (ItemImage != null)
+                {
+                    settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+                }
                 settings.WritePersistentSettings();
             }
             return true;
@@ -273,12 +313,13 @@ namespace CommaTool
 
         }
         #endregion
+
         #region Click
         private void ClickedButton(object sender, EventArgs e)
         {
             if (SelectDefForm == null)
                 SelectDefForm = new FormSelectDefinition(this);
-                SelectDefForm.ShowDialog();
+            SelectDefForm.ShowDialog();
         }
 
         private void ClickedTab(object sender, MouseEventArgs e)
@@ -322,7 +363,6 @@ namespace CommaTool
             }
         }
 
-
         private void DropOpen(object sender, EventArgs e)
         {
             Image = Resources.IconOpen;
@@ -338,6 +378,7 @@ namespace CommaTool
             DropDown.Close(System.Windows.Forms.ToolStripDropDownCloseReason.AppClicked);
         }
         #endregion
+
         #region Capture/Drop
         public string CaptureObjects()
         {
@@ -365,6 +406,7 @@ namespace CommaTool
             return image;
         }
 
+        // HÀM DROPBRICK ĐÃ ĐƯỢC CẢI TIẾN - CHỐNG LỖI PASTE
         public void DropBrick(System.Windows.Forms.ToolStripMenuItem Item)
         {
             GH_Document activeDoc = Instances.ActiveCanvas.Document;
@@ -374,25 +416,59 @@ namespace CommaTool
                 Instances.ActiveCanvas.Document = activeDoc;
             }
 
-            // 1. Lấy chuỗi XML an toàn (Bỏ qua bước convert byte rườm rà dễ lỗi)
-            string xml = Item.Tag as string;
-            if (string.IsNullOrEmpty(xml))
+            string rawText = Item.Tag as string;
+            if (string.IsNullOrEmpty(rawText))
             {
                 System.Windows.Forms.MessageBox.Show("Lỗi: Dữ liệu Tag trống hoặc không phải chuỗi văn bản!");
                 return;
             }
 
-            // 2. LƯU LẠI ID CỦA TẤT CẢ OBJECT ĐANG CÓ TRÊN CANVAS (TRƯỚC KHI PASTE)
+            string finalGhXml = rawText;
+
+            // Xử lý bóc vỏ Fragment nếu có
+            if (rawText.Trim().StartsWith("<Fragment"))
+            {
+                try
+                {
+                    System.Xml.XmlDocument xDoc = new System.Xml.XmlDocument();
+                    xDoc.LoadXml(rawText);
+                    System.Xml.XmlNode dataNode = xDoc.SelectSingleNode("//item[not(contains(@name, '.Image')) and not(contains(@name, '.description'))]");
+                    if (dataNode != null) finalGhXml = dataNode.InnerText.Trim();
+                }
+                catch { }
+            }
+
+            // Nếu không phải Archive, thử Decrypt (Nhớ uncomment mã Decrypt nếu cần thiết)
+            if (!finalGhXml.Contains("<Archive"))
+            {
+                try
+                {
+                    // Đổi tên class CommaSecurity nếu project của bạn đặt tên khác
+                    // string decryptedXml = CommaSecurity.Decrypt(finalGhXml, "abc#d%^A&(!gW");
+                    // if (!string.IsNullOrEmpty(decryptedXml) && decryptedXml.Contains("<Archive"))
+                    // {
+                    //     finalGhXml = decryptedXml;
+                    // }
+                }
+                catch { }
+            }
+
+            // Chốt chặn cuối cùng
+            if (!finalGhXml.Contains("<Archive"))
+            {
+                System.Windows.Forms.MessageBox.Show("Dữ liệu XML không hợp lệ hoặc giải mã thất bại!");
+                return;
+            }
+
             HashSet<Guid> existingIds = new HashSet<Guid>();
             foreach (IGH_DocumentObject obj in activeDoc.Objects)
             {
                 existingIds.Add(obj.InstanceGuid);
             }
 
-            // 3. Đưa XML vào Clipboard và Paste trực tiếp vào Document chính
             try
             {
-                System.Windows.Forms.Clipboard.SetText(xml);
+                System.Windows.Forms.Clipboard.SetText(finalGhXml);
                 GH_DocumentIO docIO = new GH_DocumentIO(activeDoc);
                 docIO.Paste(GH_ClipboardType.System);
             }
@@ -406,7 +482,6 @@ namespace CommaTool
                 try { System.Windows.Forms.Clipboard.Clear(); } catch { }
             }
 
-            // 4. LỌC TÌM CÁC COMPONENT VỪA MỚI ĐƯỢC PASTE RA
             List<IGH_DocumentObject> newObjects = new List<IGH_DocumentObject>();
             foreach (IGH_DocumentObject obj in activeDoc.Objects)
             {
@@ -416,25 +491,18 @@ namespace CommaTool
                 }
             }
 
-            // Nếu vẫn không có gì, bật thông báo để debug
-            if (newObjects.Count == 0)
-            {
-                System.Windows.Forms.MessageBox.Show("Paste xong nhưng không ra Component nào. Vui lòng kiểm tra lại cấu trúc chuỗi XML trong Item.Tag.");
-                return;
-            }
+            if (newObjects.Count == 0) return;
 
-            // 5. TÍNH TRỌNG TÂM CHỈ CHO COMPONENT MỚI (Trị dứt điểm lỗi lệch vị trí)
             float totalX = 0;
             float totalY = 0;
             int validObjectCount = 0;
 
-            activeDoc.DeselectAll(); // Bỏ chọn toàn bộ canvas trước
+            activeDoc.DeselectAll();
 
             foreach (IGH_DocumentObject obj in newObjects)
             {
-                obj.Attributes.Selected = true; // Bôi đen các component mới để tí nữa dịch chuyển
+                obj.Attributes.Selected = true;
 
-                // Bỏ qua Group để không bị tính trùng tọa độ
                 if (obj is Grasshopper.Kernel.Special.GH_Group) continue;
 
                 PointF pivot = obj.Attributes.Pivot;
@@ -443,7 +511,6 @@ namespace CommaTool
                 validObjectCount++;
             }
 
-            // 6. DỊCH CHUYỂN CÁC OBJECT ĐƯỢC CHỌN VỀ CON TRỎ CHUỘT
             if (validObjectCount > 0)
             {
                 float centroidX = totalX / validObjectCount;
@@ -455,16 +522,14 @@ namespace CommaTool
 
                 Size offset = new Size((int)Math.Round(offsetX), (int)Math.Round(offsetY));
 
-                // Dịch chuyển CHỈ những object đang được select (true)
                 activeDoc.TranslateObjects(offset, true);
             }
 
-            // 7. Ghi nhận lịch sử Undo và làm mới Canvas
             activeDoc.UndoUtil.RecordAddObjectEvent("Drop Brick", newObjects);
             activeDoc.ScheduleSolution(10);
         }
-
         #endregion
+
         private string ConvertImageToString(System.Drawing.Image ItemImage)
         {
             using (MemoryStream memStream = new System.IO.MemoryStream())
@@ -505,15 +570,13 @@ namespace CommaTool
                 mSelectDefForm = value;
                 if (value == null)
                 {
-                    base.Image = CommaTool.Resources.IconClosed;
+                    base.Image = Resources.IconOpen;
                 }
                 else
                 {
-                    base.Image = CommaTool.Resources.IconOpen;
+                    base.Image = Resources.IconClosed;
                 }
             }
         }
-
     }
-
 }
