@@ -21,7 +21,7 @@ namespace CommaTool
 {
     public class ComaButton : ToolStripSplitButton
     {
-        private FormSelectDefinition mSelectDefForm;
+        private EtoFormSelectDefinition mSelectDefForm;
         public FormTabItemOptions OptionForm;
         //public FormItemImage ImageForm;
         private GH_SettingsServer _settings = new GH_SettingsServer("Comma", true);
@@ -318,8 +318,11 @@ namespace CommaTool
         private void ClickedButton(object sender, EventArgs e)
         {
             if (SelectDefForm == null)
-                SelectDefForm = new FormSelectDefinition(this);
-            SelectDefForm.ShowDialog();
+                SelectDefForm = new EtoFormSelectDefinition(this);
+
+            // THAY LỆNH CŨ: SelectDefForm.ShowDialog();
+            // BẰNG LỆNH MỚI CỦA ETO:
+            SelectDefForm.ShowModal(Grasshopper.Instances.DocumentEditor.ToEto());
         }
 
         private void ClickedTab(object sender, MouseEventArgs e)
@@ -384,7 +387,10 @@ namespace CommaTool
         {
             GH_DocumentIO DocIO = new GH_DocumentIO(Document);
             DocIO.Copy(GH_ClipboardType.System, true);
-            return System.Text.Encoding.Default.GetString(System.Text.ASCIIEncoding.ASCII.GetBytes(System.Windows.Forms.Clipboard.GetText()));
+
+            // Tuyệt đối không convert ASCII hay Default Encoding ở đây. 
+            // GetText() mặc định đã lấy chuỗi Unicode cực chuẩn.
+            return System.Windows.Forms.Clipboard.GetText();
         }
 
         public Bitmap CaptureImage(System.Windows.Forms.CheckState RhinoView)
@@ -406,130 +412,85 @@ namespace CommaTool
             return image;
         }
 
-        // HÀM DROPBRICK ĐÃ ĐƯỢC CẢI TIẾN - CHỐNG LỖI PASTE
+
+        #endregion
         public void DropBrick(System.Windows.Forms.ToolStripMenuItem Item)
         {
-            GH_Document activeDoc = Instances.ActiveCanvas.Document;
-            if (activeDoc == null)
+            GH_Document Doc = null;
+
+            if (Instances.ActiveCanvas.IsDocument)
             {
-                activeDoc = Instances.DocumentServer.AddNewDocument();
-                Instances.ActiveCanvas.Document = activeDoc;
+                Doc = Document;
+            }
+            else
+            {
+                Doc = Instances.DocumentServer.AddNewDocument();
+                Instances.ActiveCanvas.Document = Doc;
             }
 
-            string rawText = Item.Tag as string;
-            if (string.IsNullOrEmpty(rawText))
-            {
-                System.Windows.Forms.MessageBox.Show("Lỗi: Dữ liệu Tag trống hoặc không phải chuỗi văn bản!");
-                return;
-            }
+            byte[] data = System.Text.Encoding.Default.GetBytes((string)Item.Tag);
+            string xml = System.Text.ASCIIEncoding.ASCII.GetString(data);
+            //string de_xml = CommaSecurity.Decrypt(xml, "abc#d%^A&(!gW");
+            System.Windows.Forms.Clipboard.SetText(xml);
 
-            string finalGhXml = rawText;
+            // 1. SỬA TẠI ĐÂY: Tạo một Document ảo hoàn toàn độc lập (không truyền Doc vào)
+            // Điều này đảm bảo ta chỉ làm việc với đúng cái Component vừa dán ra.
+            GH_DocumentIO DocIO = new GH_DocumentIO();
+            DocIO.Paste(GH_ClipboardType.System);
+            System.Windows.Forms.Clipboard.Clear();
 
-            // Xử lý bóc vỏ Fragment nếu có
-            if (rawText.Trim().StartsWith("<Fragment"))
-            {
-                try
-                {
-                    System.Xml.XmlDocument xDoc = new System.Xml.XmlDocument();
-                    xDoc.LoadXml(rawText);
-                    System.Xml.XmlNode dataNode = xDoc.SelectSingleNode("//item[not(contains(@name, '.Image')) and not(contains(@name, '.description'))]");
-                    if (dataNode != null) finalGhXml = dataNode.InnerText.Trim();
-                }
-                catch { }
-            }
+            #region dịch chuyển document về vị trí con trỏ chuột
 
-            // Nếu không phải Archive, thử Decrypt (Nhớ uncomment mã Decrypt nếu cần thiết)
-            if (!finalGhXml.Contains("<Archive"))
-            {
-                try
-                {
-                    // Đổi tên class CommaSecurity nếu project của bạn đặt tên khác
-                    // string decryptedXml = CommaSecurity.Decrypt(finalGhXml, "abc#d%^A&(!gW");
-                    // if (!string.IsNullOrEmpty(decryptedXml) && decryptedXml.Contains("<Archive"))
-                    // {
-                    //     finalGhXml = decryptedXml;
-                    // }
-                }
-                catch { }
-            }
+            // Lấy vị trí con trỏ chuột trên canvas
+            PointF cursorPosition = Instances.ActiveCanvas.CursorCanvasPosition;
 
-            // Chốt chặn cuối cùng
-            if (!finalGhXml.Contains("<Archive"))
-            {
-                System.Windows.Forms.MessageBox.Show("Dữ liệu XML không hợp lệ hoặc giải mã thất bại!");
-                return;
-            }
-
-            HashSet<Guid> existingIds = new HashSet<Guid>();
-            foreach (IGH_DocumentObject obj in activeDoc.Objects)
-            {
-                existingIds.Add(obj.InstanceGuid);
-            }
-
-            try
-            {
-                System.Windows.Forms.Clipboard.SetText(finalGhXml);
-                GH_DocumentIO docIO = new GH_DocumentIO(activeDoc);
-                docIO.Paste(GH_ClipboardType.System);
-            }
-            catch (Exception ex)
-            {
-                System.Windows.Forms.MessageBox.Show("Lỗi Clipboard: " + ex.Message);
-                return;
-            }
-            finally
-            {
-                try { System.Windows.Forms.Clipboard.Clear(); } catch { }
-            }
-
-            List<IGH_DocumentObject> newObjects = new List<IGH_DocumentObject>();
-            foreach (IGH_DocumentObject obj in activeDoc.Objects)
-            {
-                if (!existingIds.Contains(obj.InstanceGuid))
-                {
-                    newObjects.Add(obj);
-                }
-            }
-
-            if (newObjects.Count == 0) return;
-
+            // Tính trung tâm của tất cả các đối tượng
             float totalX = 0;
             float totalY = 0;
-            int validObjectCount = 0;
+            int objectCount = 0;
 
-            activeDoc.DeselectAll();
-
-            foreach (IGH_DocumentObject obj in newObjects)
+            foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
             {
-                obj.Attributes.Selected = true;
+                // 2. SỬA TẠI ĐÂY: Bỏ qua GH_Group để trị dứt điểm lỗi tính trùng tọa độ
+                // Các component thực sự bên trong group đã có mặt sẵn trong DocIO.Document.Objects rồi.
+                if (obj is GH_Group) continue;
 
-                if (obj is Grasshopper.Kernel.Special.GH_Group) continue;
-
+                // Tính trọng tâm của các đối tượng
                 PointF pivot = obj.Attributes.Pivot;
                 totalX += pivot.X;
                 totalY += pivot.Y;
-                validObjectCount++;
+                objectCount++;
             }
 
-            if (validObjectCount > 0)
-            {
-                float centroidX = totalX / validObjectCount;
-                float centroidY = totalY / validObjectCount;
+            // Kiểm tra nếu không có đối tượng nào được paste
+            if (objectCount == 0) return;
 
-                PointF cursorPosition = Instances.ActiveCanvas.CursorCanvasPosition;
-                float offsetX = cursorPosition.X - centroidX;
-                float offsetY = cursorPosition.Y - centroidY;
+            // Tính trọng tâm
+            float centroidX = totalX / objectCount;
+            float centroidY = totalY / objectCount;
+            PointF centroid = new PointF(centroidX, centroidY);
 
-                Size offset = new Size((int)Math.Round(offsetX), (int)Math.Round(offsetY));
+            // Tính offset giữa con trỏ chuột và trọng tâm
+            float offsetX = cursorPosition.X - centroid.X;
+            float offsetY = cursorPosition.Y - centroid.Y;
+            Size offset = new Size((int)Math.Round(offsetX), (int)Math.Round(offsetY));
 
-                activeDoc.TranslateObjects(offset, true);
-            }
+            // Dịch chuyển toàn bộ đối tượng trong Document ảo dựa trên offset
+            DocIO.Document.TranslateObjects(offset, false);
 
-            activeDoc.UndoUtil.RecordAddObjectEvent("Drop Brick", newObjects);
-            activeDoc.ScheduleSolution(10);
+            #endregion
+
+            DocIO.Document.SelectAll();
+            DocIO.Document.ExpireSolution();
+            DocIO.Document.MutateAllIds();
+
+            Doc.DeselectAll(); // Bỏ chọn các component cũ trước khi gộp
+            Doc.MergeDocument(DocIO.Document); // Trút dữ liệu từ Document ảo sang Document thật
+
+            List<IGH_DocumentObject> objects = DocIO.Document.Objects.ToList();
+            Doc.UndoUtil.RecordAddObjectEvent("Paste", objects);
+            Doc.ScheduleSolution(10);
         }
-        #endregion
-
         private string ConvertImageToString(System.Drawing.Image ItemImage)
         {
             using (MemoryStream memStream = new System.IO.MemoryStream())
@@ -559,7 +520,26 @@ namespace CommaTool
             }
         }
 
-        public FormSelectDefinition SelectDefForm
+        //public FormSelectDefinition SelectDefForm
+        //{
+        //    get
+        //    {
+        //        return mSelectDefForm;
+        //    }
+        //    set
+        //    {
+        //        mSelectDefForm = value;
+        //        if (value == null)
+        //        {
+        //            base.Image = Resources.IconOpen;
+        //        }
+        //        else
+        //        {
+        //            base.Image = Resources.IconClosed;
+        //        }
+        //    }
+        //}
+        public EtoFormSelectDefinition SelectDefForm
         {
             get
             {

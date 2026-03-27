@@ -1,92 +1,254 @@
 ﻿using Eto.Forms;
-using Grasshopper.Kernel;
+using Eto.Drawing;
+using GH_IO.Serialization;
+using GH_IO.Types;
 using Grasshopper;
+using Grasshopper.Kernel;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Eto.Drawing;
+using System.Runtime;
+using System.Xml.Linq;
+using SD = System.Drawing;
+using SWF = System.Windows.Forms;
 
 namespace CommaTool
 {
     public class EtoFormSelectDefinition : Eto.Forms.Dialog
     {
-        private EtoCommaButton ComaOwner;
+        private ComaButton ComaOwner;
         private Button Button_OK;
         private Button Button_Cancel;
         private ComboBox ComboBox_TabNames;
+
+        // CÁC CONTROL CHO CHỨC NĂNG SEARCH THÔNG MINH
         private TextBox TextBox_DefName;
-        private TextBox txt_description;
+        private ListBox ListBox_Suggestions;
+        private bool _isUpdatingText = false; // Cờ chặn vòng lặp sự kiện
+
+        private TextArea txt_description;
 
         public GH_Document Document
         {
-            get
+            get { return Grasshopper.Instances.ActiveCanvas.Document; }
+        }
+
+        public EtoFormSelectDefinition(ComaButton BBB)
+        {
+            ComaOwner = BBB;
+
+            InitializeComponent();
+
+            // Tự động tìm và nạp danh sách tên Tab đã có
+            List<string> tabNames = new List<string>();
+            foreach (string key in BBB.settings.EntryNames())
             {
-                return Grasshopper.Instances.ActiveCanvas.Document;
+                string[] split = key.Split('.');
+                if (split.Length >= 3 && split[0] == "Comma")
+                {
+                    string tab = split[1];
+                    if (!tabNames.Contains(tab))
+                    {
+                        tabNames.Add(tab);
+                    }
+                }
+            }
+            ComboBox_TabNames.DataStore = tabNames;
+        }
+
+        private void InitializeComponent()
+        {
+            this.Title = "Add new group";
+            this.Topmost = true;
+            this.WindowStyle = WindowStyle.Utility;
+            this.Resizable = false;
+
+            this.ClientSize = new Eto.Drawing.Size(280, -1);
+
+            // 1. TAB NAME
+            ComboBox_TabNames = new ComboBox();
+            ComboBox_TabNames.Text = "Tab name";
+
+            // 2. TEXTBOX TÌM KIẾM
+            TextBox_DefName = new TextBox();
+            TextBox_DefName.PlaceholderText = "Group Name";
+            TextBox_DefName.TextChanged += TextBox_DefName_TextChanged;
+
+            // 3. LISTBOX GỢI Ý
+            ListBox_Suggestions = new ListBox();
+            ListBox_Suggestions.Size = new Eto.Drawing.Size(-1, 80);
+            ListBox_Suggestions.Visible = false;
+            ListBox_Suggestions.SelectedIndexChanged += ListBox_Suggestions_SelectedIndexChanged;
+
+            // TẠO LAYOUT CON DÍNH LIỀN (ÉP SPACING = 0) CHO SEARCH BOX
+            var searchGroup = new DynamicLayout();
+            searchGroup.Spacing = new Eto.Drawing.Size(0, 0); // Bí quyết nằm ở đây: Không có khoảng trống
+            searchGroup.AddRow(TextBox_DefName);
+            searchGroup.AddRow(ListBox_Suggestions);
+
+            // 4. MÔ TẢ
+            txt_description = new TextArea();
+            txt_description.Text = "rhi";
+            txt_description.Size = new Eto.Drawing.Size(-1, 80);
+
+            // 5. NÚT BẤM
+            Button_OK = new Button { Text = "Done", Width = 80 };
+            Button_OK.Click += Button_OK_Click;
+
+            Button_Cancel = new Button { Text = "Cancel", Width = 80 };
+            Button_Cancel.Click += Button_Cancel_Click;
+
+            var buttonLayout = new StackLayout
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 10,
+                Items = { Button_Cancel, Button_OK }
+            };
+
+            // XÂY DỰNG LAYOUT TỔNG
+            var layout = new DynamicLayout();
+            layout.Padding = new Eto.Drawing.Padding(12);
+            layout.Spacing = new Eto.Drawing.Size(0, 10); // Khoảng cách giữa các khối lớn vẫn là 10
+
+            layout.AddRow(ComboBox_TabNames);
+
+            // Ném nguyên khối searchGroup dính liền vào đây thay vì từng cái rời rạc
+            layout.AddRow(searchGroup);
+
+            layout.AddRow(txt_description);
+            layout.AddSeparateRow(null, buttonLayout);
+
+            this.Content = layout;
+            this.Closed += Form_Closed;
+        }
+
+        // =================================================================
+        // HÀM SỰ KIỆN: KHI NGƯỜI DÙNG GÕ CHỮ VÀO TEXTBOX
+        // =================================================================
+        private void TextBox_DefName_TextChanged(object sender, EventArgs e)
+        {
+            if (_isUpdatingText) return; // Bỏ qua nếu code đang tự điền chữ
+
+            string query = TextBox_DefName.Text;
+
+            // Nếu ô text rỗng -> Ẩn gợi ý
+            if (string.IsNullOrEmpty(query))
+            {
+                ListBox_Suggestions.Visible = false;
+                return;
+            }
+
+            // Lọc tìm các tên chứa từ khóa vừa gõ (Không phân biệt hoa thường)
+            if (ComaOwner.Commafilenames != null)
+            {
+                var matches = ComaOwner.Commafilenames
+                    .Where(name => name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+                    .ToList();
+
+                if (matches.Count > 0)
+                {
+                    // Nếu gõ khớp chính xác 100% rồi thì cũng ẩn đi cho gọn
+                    if (matches.Count == 1 && matches[0].Equals(query, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ListBox_Suggestions.Visible = false;
+                        return;
+                    }
+
+                    // Đổ dữ liệu vào list và hiện nó lên
+                    ListBox_Suggestions.DataStore = matches;
+                    ListBox_Suggestions.Visible = true;
+                }
+                else
+                {
+                    ListBox_Suggestions.Visible = false; // Không tìm thấy thì ẩn
+                }
             }
         }
 
-        //public EtoFormSelectDefinition(EtoCommaButton BBB)
-        //{
-        //    ComaOwner = BBB;
-        //    InitializeComponent();
+        // =================================================================
+        // HÀM SỰ KIỆN: KHI NGƯỜI DÙNG CLICK CHỌN 1 GỢI Ý TRONG LISTBOX
+        // =================================================================
+        private void ListBox_Suggestions_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (ListBox_Suggestions.SelectedValue != null)
+            {
+                _isUpdatingText = true; // Bật cờ để TextChanged không chạy lặp
 
-        //    foreach (System.Windows.Forms.ToolStripMenuItem Tab in BBB.DropDownItems)
-        //    {
-        //        ComboBox_TabNames.Items.Add(Tab.Name);
-        //    }
+                // Điền text được chọn lên TextBox và ẩn ListBox đi
+                TextBox_DefName.Text = ListBox_Suggestions.SelectedValue.ToString();
+                ListBox_Suggestions.Visible = false;
 
-        //   ShowModal(); 
-        //}
+                _isUpdatingText = false;
+            }
+        }
 
-        //private void Form_Closed(object sender, EventArgs e)
-        //{
-        //    ComaOwner.SelectDefForm.Dispose();
-        //    ComaOwner.SelectDefForm = null;
-        //}
+        private void Form_Closed(object sender, EventArgs e)
+        {
+            ComaOwner.SelectDefForm.Dispose();
+            ComaOwner.SelectDefForm = null;
+        }
 
-        //private void Button_OK_Click(object sender, EventArgs e)
-        //{
-        //    if (ComaOwner.Document == null)
-        //    {
-        //        Close();
-        //        return;
-        //    }
+        private void Button_OK_Click(object sender, EventArgs e)
+        {
+            if (ComaOwner.Document == null) { Close(); return; }
 
-        //    if (ComaOwner.Document.SelectedCount == 0)
-        //    {
-        //        MessageBox.Show("No selected component", "", MessageBoxButtons.OK, MessageBoxType.Information);
-        //        return;
-        //    }
+            if (ComaOwner.Document.SelectedCount == 0)
+            {
+                Eto.Forms.MessageBox.Show(this, "No selected component", "", MessageBoxButtons.OK, MessageBoxType.Warning);
+                return;
+            }
 
-        //    string TabName = ComboBox_TabNames.Text;
-        //    if (string.IsNullOrEmpty(TabName)) return;
+            string TabName = ComboBox_TabNames.Text;
+            if (string.IsNullOrEmpty(TabName)) return;
 
-        //    string ItemName = TextBox_DefName.Text;
-        //    if (string.IsNullOrEmpty(ItemName)) return;
+            string ItemName = TextBox_DefName.Text;
+            if (string.IsNullOrEmpty(ItemName)) return;
 
-        //    string ItemData = ComaOwner.CaptureObjects();
-        //    if (string.IsNullOrEmpty(ItemData)) return;
+            string ItemData = ComaOwner.CaptureObjects();
+            if (string.IsNullOrEmpty(ItemData)) return;
 
-        //    string description = txt_description.Text;
-        //    if (string.IsNullOrEmpty(TabName)) return;
+            string description = txt_description.Text;
+            if (string.IsNullOrEmpty(description)) return;
 
-        //    // Capture the image and add the item.
-        //    Image ItemImage = CaptureImage(false);
-        //    AddItem(TabName, ItemName, ItemImage, ItemData, description);
-        //    Close();
-        //}
+            SD.Image ItemImage = CaptureImage(SWF.CheckState.Unchecked);
+            AddItem(TabName, ItemName, ItemImage, ItemData, description);
 
-        private void AddItem(string TabName, string ItemName, Image ItemImage, string ItemData, string description)
+            // ========================================================
+            // BẢN VÁ CẬP NHẬT REALTIME: 
+            // Nhét ngay tên vừa tạo vào bộ nhớ của Plugin mẹ
+            // ========================================================
+            if (ComaOwner.Commafilenames != null)
+            {
+                // Kiểm tra xem tên này đã tồn tại chưa, nếu chưa thì Add vào list
+                if (!ComaOwner.Commafilenames.Contains(ItemName))
+                {
+                    ComaOwner.Commafilenames.Add(ItemName);
+                }
+            }
+            // ========================================================
+
+            Close(); // Đóng form
+        }
+
+        private void Button_Cancel_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void AddItem(string TabName, string ItemName, SD.Image ItemImage, string ItemData, string description)
         {
             string KeyName = SetKeySettings(TabName, ItemName);
             GH_SettingsServer settings = new GH_SettingsServer(KeyName);
+
             settings.SetValue(KeyName, ItemData);
-            settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+            if (ItemImage != null)
+            {
+                settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
+            }
             settings.SetValue(KeyName + ".description", description);
             settings.WritePersistentSettings();
+
             MoveFile(KeyName);
         }
 
@@ -99,7 +261,8 @@ namespace CommaTool
 
             if (File.Exists(newpath))
             {
-                var flag = MessageBox.Show("A block already exists with that name", "Invalid name", MessageBoxButtons.YesNo, MessageBoxType.Warning);
+                DialogResult flag = Eto.Forms.MessageBox.Show(this, "A block already exists with that name.\nDo you want to overwrite?", "Invalid name", MessageBoxButtons.YesNo, MessageBoxType.Warning);
+
                 if (flag == DialogResult.Yes)
                 {
                     string backuppath = newpath;
@@ -113,57 +276,33 @@ namespace CommaTool
             }
         }
 
-        public Bitmap CaptureImage(bool? isRhinoViewChecked)
+        public SD.Bitmap CaptureImage(SWF.CheckState RhinoView)
         {
             Document.DeselectAll();
 
-            Bitmap image = null;
-
-            if (isRhinoViewChecked == true)  // Khi RhinoView được chọn
+            SD.Bitmap image = null;
+            if (RhinoView == SWF.CheckState.Checked)
             {
-                using (var stream = new MemoryStream())
-                {
-                    var _bitmap = Rhino.RhinoDoc.ActiveDoc.Views.ActiveView.CaptureToBitmap(false, false, false);
-                    image = new Eto.Drawing.Bitmap(stream);
-                    stream.Seek(0, SeekOrigin.Begin);
-
-                    // 2. Tạo Eto.Drawing.Bitmap từ stream
-                    var etoBitmap = new Eto.Drawing.Bitmap(stream);
-                }
+                image = Rhino.RhinoDoc.ActiveDoc.Views.ActiveView.CaptureToBitmap(false, false, false);
             }
-            else  // Khi RhinoView không được chọn hoặc trạng thái không xác định
+            else
             {
-                var acanvas = Grasshopper.Instances.ActiveCanvas;
-                using (var stream = new MemoryStream())
-                {
-                    var _bitmap = acanvas.GetCanvasScreenBuffer(Grasshopper.GUI.Canvas.GH_CanvasMode.Export);
-                    image = new Eto.Drawing.Bitmap(stream);
-                    stream.Seek(0, SeekOrigin.Begin);
-
-                    // 2. Tạo Eto.Drawing.Bitmap từ stream
-                    var etoBitmap = new Eto.Drawing.Bitmap(stream);
-                }
+                Grasshopper.GUI.Canvas.GH_Canvas acanvas = Grasshopper.Instances.ActiveCanvas;
+                image = acanvas.GetCanvasScreenBuffer(Grasshopper.GUI.Canvas.GH_CanvasMode.Export);
             }
 
             Instances.ActiveCanvas.Refresh();
             return image;
         }
 
-        private string ConvertImageToString(Eto.Drawing.Image ItemImage)
+        private string ConvertImageToString(SD.Image ItemImage)
         {
-            using (var memStream = new MemoryStream())
+            using (MemoryStream memStream = new System.IO.MemoryStream())
             {
-                if (ItemImage is Eto.Drawing.Bitmap bitmap)
-                {
-                    bitmap.Save(memStream, Eto.Drawing.ImageFormat.Png); // Eto's Save method
-                    string result = Convert.ToBase64String(memStream.ToArray());
-                    memStream.Close();
-                    return result;
-                }
-                else
-                {
-                    throw new InvalidOperationException("The provided image is not a Bitmap.");
-                }
+                ItemImage.Save(memStream, System.Drawing.Imaging.ImageFormat.Png);
+                string result = Convert.ToBase64String(memStream.ToArray());
+                memStream.Close();
+                return result;
             }
         }
 
@@ -171,58 +310,12 @@ namespace CommaTool
         {
             GH_DocumentIO DocIO = new GH_DocumentIO(Document);
             DocIO.Copy(GH_ClipboardType.System, true);
-
-            // Sử dụng Eto.Forms Clipboard với GetString() và loại "text/plain"
-            var clipboard = new Eto.Forms.Clipboard();
-            return clipboard.GetString("text/plain");
+            return SWF.Clipboard.GetText();
         }
 
         private string SetKeySettings(string TabName, string ItemName)
         {
             return string.Format("Comma.{0}.{1}", TabName, ItemName);
-        }
-
-        private void Button_Cancel_Click(object sender, EventArgs e)
-        {
-            Close();
-        }
-
-        private void TextBox_DefName_GotFocus(object sender, EventArgs e)
-        {
-            TextBox_DefName.SelectAll();
-        }
-
-        private void InitializeComponent()
-        {
-            Title = "Add new group";
-            ClientSize = new Eto.Drawing.Size(250, 203);
-            Padding = 10;
-            Topmost = true;
-
-            // Buttons
-            Button_OK = new Button { Text = "Done" };
-            //Button_OK.Click += Button_OK_Click;
-
-            Button_Cancel = new Button { Text = "Cancel" };
-            Button_Cancel.Click += Button_Cancel_Click;
-
-            // Textboxes and ComboBox
-            ComboBox_TabNames = new Eto.Forms.ComboBox();
-            ComboBox_TabNames.Items.Add("Tab name");
-            ComboBox_TabNames.SelectedIndex = 0;
-            TextBox_DefName = new TextBox { Text = "Group name" };
-            TextBox_DefName.GotFocus += TextBox_DefName_GotFocus;
-
-            txt_description = new TextBox { Text = "rhi", Height = 100 };
-
-            // Layout
-            var layout = new DynamicLayout { DefaultSpacing = new Size(5, 5), Padding = 10 };
-            layout.Add(ComboBox_TabNames);
-            layout.Add(TextBox_DefName);
-            layout.Add(txt_description);
-            layout.AddSeparateRow(null, Button_Cancel, Button_OK);
-
-            Content = layout;
         }
     }
 }
