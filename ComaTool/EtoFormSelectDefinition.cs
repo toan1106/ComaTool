@@ -224,8 +224,27 @@ namespace CommaTool
                 if (!ComaOwner.Commafilenames.Contains(ItemName))
                 {
                     ComaOwner.Commafilenames.Add(ItemName);
+                    // Gán lại DataStore để Eto vẽ lại danh sách gợi ý ngay lập tức
+                    TextBox_DefName.DataContext = null;
+                    TextBox_DefName.DataContext = ComaOwner.Commafilenames;
                 }
             }
+            // 2. Cập nhật danh sách Tab Name
+            // Lấy danh sách hiện tại từ DataStore của ComboBox
+            var currentTabs = (ComboBox_TabNames.DataStore as IEnumerable<string>)?.ToList() ?? new List<string>();
+            if (!currentTabs.Contains(TabName))
+            {
+                currentTabs.Add(TabName);
+                // Sắp xếp lại cho đẹp nếu muốn
+                currentTabs.Sort();
+                // Cập nhật lại giao diện
+                ComboBox_TabNames.DataStore = null;
+                ComboBox_TabNames.DataStore = currentTabs;
+            }
+
+            // Giữ nguyên Text cũ để người dùng biết mình vừa tạo gì
+            ComboBox_TabNames.Text = TabName;
+            TextBox_DefName.Text = ItemName;
             // ========================================================
 
             Close(); // Đóng form
