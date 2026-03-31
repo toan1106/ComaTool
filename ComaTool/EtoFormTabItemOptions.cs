@@ -2,55 +2,111 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
+using Eto.Forms;
+using Eto.Drawing;
+using SWF = System.Windows.Forms; // Alias để xử lý ToolStripMenuItem của WinForms
 
 namespace CommaTool
 {
-    internal class EtoFormTabItemOptions: Eto.Forms.Dialog    {
+    // Kế thừa từ Eto.Forms.Dialog thay vì System.Windows.Forms.Form
+    public class EtoFormTabItemOptions : Eto.Forms.Dialog
+    {
         private ComaButton ComaOwner;
-        private Eto.Forms.MenuItem ItemOwner;
+        private SWF.ToolStripMenuItem ItemOwner;
         private bool IsItem;
 
-        private Eto.Forms.TextBox TextBox_Rename;
-        private Eto.Forms.Button Button_Delete;
-        private Eto.Forms.Button Button_Done;
-        
+        private TextBox TextBox_Rename;
+        private Button Button_Delete;
+        private Button Button_Done;
 
-        public EtoFormTabItemOptions(ComaButton BBB, Eto.Forms.MenuItem Item, bool IsBrick)
+        public EtoFormTabItemOptions(ComaButton BBB, SWF.ToolStripMenuItem Item, bool IsBrick)
         {
             IsItem = IsBrick;
             ComaOwner = BBB;
             ItemOwner = Item;
+
             InitializeComponent();
 
-            Title = IsBrick ? "Brick options" : "Tab options";
+            if (IsBrick)
+            {
+                Title = "Brick options";
+            }
+            else
+            {
+                Title = "Tab options";
+            }
 
-            TextBox_Rename.Text = Item.Text;
-            ShowModal();
+            TextBox_Rename.Text = Item.Name;
+
+            // LƯU Ý: Trong Eto, ta không gọi Show() trực tiếp trong Constructor.
+            // Thay vào đó, bạn hãy gọi SelectDefForm.ShowModal() ở nơi khởi tạo class này.
+        }
+
+        private void InitializeComponent()
+        {
+            this.Topmost = true;
+            this.WindowStyle = WindowStyle.Utility; // Tương đương FixedToolWindow
+            this.Resizable = false;
+
+            // ClientSize tự động ôm khít chiều cao (-1)
+            this.ClientSize = new Size(200, -1);
+
+            // Khởi tạo Textbox
+            TextBox_Rename = new TextBox();
+            TextBox_Rename.Width = 180;
+
+            // Khởi tạo nút Delete (Chữ đỏ cảnh báo)
+            Button_Delete = new Button { Text = "Remove", TextColor = Colors.Red, Width = 70 };
+            Button_Delete.ToolTip = "Remove this brick/tab";
+            Button_Delete.Click += Button_Delete_Click;
+
+            // Khởi tạo nút Done
+            Button_Done = new Button { Text = "Done", Width = 70 };
+            Button_Done.Click += Button_Done_Click;
+
+            // Xếp 2 nút nằm ngang
+            var buttonLayout = new StackLayout
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 10,
+                Items = { Button_Delete, Button_Done }
+            };
+
+            // Bố cục tổng thể
+            var layout = new DynamicLayout();
+            layout.Padding = new Padding(12);
+            layout.Spacing = new Size(0, 10);
+
+            layout.AddRow(TextBox_Rename);
+            layout.AddSeparateRow(null, buttonLayout); // Ép 2 nút dạt lề phải
+
+            this.Content = layout;
+            this.Closed += Form_Closed;
         }
 
         private void Form_Closed(object sender, EventArgs e)
         {
-            ComaOwner.OptionForm.Dispose();
-            ComaOwner.OptionForm = null;
+            if (ComaOwner.OptionForm != null)
+            {
+                ComaOwner.OptionForm.Dispose();
+                ComaOwner.OptionForm = null;
+            }
         }
 
         private void Button_Done_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(TextBox_Rename.Text)) return;
 
-            if (ItemOwner.Text != TextBox_Rename.Text)
+            if (ItemOwner.Name != TextBox_Rename.Text)
             {
                 if (IsItem)
                 {
-                    var parent = ItemOwner.Parent as Eto.Forms.MenuItem;
-                    ComaOwner.ChangeItemName(parent.Text, ItemOwner.Text, TextBox_Rename.Text);
+                    SWF.ToolStripMenuItem parent = ItemOwner.OwnerItem as SWF.ToolStripMenuItem;
+                    ComaOwner.ChangeItemName(parent.Name, ItemOwner.Name, TextBox_Rename.Text);
                 }
                 else
                 {
-                    ComaOwner.ChangeTabName(ItemOwner.Text, TextBox_Rename.Text);
+                    ComaOwner.ChangeTabName(ItemOwner.Name, TextBox_Rename.Text);
                 }
             }
 
@@ -63,21 +119,24 @@ namespace CommaTool
             {
                 if (IsItem)
                 {
-                    if (Eto.Forms.MessageBox.Show("Are you sure?", "Remove item", Eto.Forms.MessageBoxButtons.YesNo, Eto.Forms.MessageBoxType.Warning, Eto.Forms.MessageBoxDefaultButton.No) == Eto.Forms.DialogResult.Yes)
+                    // Dùng MessageBox chuẩn của Eto
+                    var result = Eto.Forms.MessageBox.Show(this, "Are you sure?", "Remove item", MessageBoxButtons.YesNo, MessageBoxType.Warning);
+                    if (result == DialogResult.Yes)
                     {
-                        Extension.Instance.Deletexml(ItemOwner.Text);
+                        Extension.Instance.Deletexml(ItemOwner.Name);
                         Close();
                     }
                 }
                 else
                 {
-                    if (Eto.Forms.MessageBox.Show("Are you sure?", "Remove tab", Eto.Forms.MessageBoxButtons.YesNo, Eto.Forms.MessageBoxType.Warning, Eto.Forms.MessageBoxDefaultButton.No) == Eto.Forms.DialogResult.Yes)
+                    var result = Eto.Forms.MessageBox.Show(this, "Are you sure?", "Remove tab", MessageBoxButtons.YesNo, MessageBoxType.Warning);
+                    if (result == DialogResult.Yes)
                     {
                         for (int i = 0; i < ComaOwner.DropDownItems.Count; i++)
                         {
-                            if (ComaOwner.DropDownItems[i].Text == ItemOwner.Text)
+                            if (ComaOwner.DropDownItems[i].Name == ItemOwner.Name)
                             {
-                                ComaOwner.RemoveTab(ItemOwner.Text);
+                                ComaOwner.RemoveTab(ItemOwner.Name);
                                 break;
                             }
                         }
@@ -90,26 +149,6 @@ namespace CommaTool
             {
                 RhinoApp.WriteLine(ex.ToString());
             }
-        }
-
-        private void InitializeComponent()
-        {
-            TextBox_Rename = new Eto.Forms.TextBox { PlaceholderText = "NOMBRE" };
-            Button_Delete = new Eto.Forms.Button { Text = "Remove" };
-            Button_Done = new Eto.Forms.Button { Text = "Done" };
-
-            Button_Delete.Click += Button_Delete_Click;
-            Button_Done.Click += Button_Done_Click;
-
-            var layout = new Eto.Forms.DynamicLayout { Padding = 10, Spacing = new Eto.Drawing.Size(5, 5) };
-            layout.Add(TextBox_Rename);
-            layout.AddSeparateRow(Button_Delete, Button_Done);
-
-            Content = layout;
-            ClientSize = new Eto.Drawing.Size(200, 100);
-            Resizable = false;
-            Topmost = true;
-            Closed += Form_Closed;
         }
     }
 }

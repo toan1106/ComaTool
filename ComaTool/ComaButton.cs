@@ -22,7 +22,7 @@ namespace CommaTool
     public class ComaButton : ToolStripSplitButton
     {
         private EtoFormSelectDefinition mSelectDefForm;
-        public FormTabItemOptions OptionForm;
+        public EtoFormTabItemOptions OptionForm;
         //public FormItemImage ImageForm;
         private GH_SettingsServer _settings = new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
@@ -331,7 +331,7 @@ namespace CommaTool
             {
                 var tab = sender as System.Windows.Forms.ToolStripMenuItem;
                 if (OptionForm == null)
-                    OptionForm = new FormTabItemOptions(this, tab, false);
+                    OptionForm = new EtoFormTabItemOptions(this, tab, false);
             }
         }
 
@@ -351,7 +351,7 @@ namespace CommaTool
             else if (e.Button == MouseButtons.Right)
             {
                 if (OptionForm == null)
-                    OptionForm = new FormTabItemOptions(this, item, true);
+                    OptionForm = new EtoFormTabItemOptions(this, item, true);
             }
         }
 
