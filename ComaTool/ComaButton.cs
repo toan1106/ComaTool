@@ -17,8 +17,6 @@ namespace CommaTool
     {
         private EtoFormSelectDefinition mSelectDefForm;
 
-        // ĐÃ XÓA: public EtoFormTabItemOptions OptionForm; (Không cần dùng tới form này nữa)
-
         private GH_SettingsServer _settings = new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
         {
@@ -182,44 +180,39 @@ namespace CommaTool
             Item.AutoToolTip = true;
 
             // ====================================================================
-            // TẠO POPUP RENAME / REMOVE KHI TRỎ CHUỘT
+            // TẠO POPUP RENAME / REMOVE ITEM
             // ====================================================================
-            System.Windows.Forms.FlowLayoutPanel actionPanel = new System.Windows.Forms.FlowLayoutPanel();
-            actionPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-            actionPanel.Size = new System.Drawing.Size(90, 60);
-            actionPanel.Padding = new System.Windows.Forms.Padding(2);
-            actionPanel.BackColor = System.Drawing.Color.White;
+            FlowLayoutPanel actionPanel = new FlowLayoutPanel();
+            actionPanel.FlowDirection = FlowDirection.TopDown;
+            actionPanel.Size = new Size(90, 60);
+            actionPanel.Padding = new Padding(2);
+            actionPanel.BackColor = Color.White;
 
-            // 1. NÚT RENAME (CẢI TIẾN INLINE EDIT)
-            System.Windows.Forms.Button btnRename = new System.Windows.Forms.Button();
-            btnRename.Text = "Rename";
-            btnRename.Size = new System.Drawing.Size(80, 24);
-            btnRename.Cursor = System.Windows.Forms.Cursors.Hand;
+            Button btnRename = new Button { Text = "Rename", Size = new Size(80, 24), Cursor = Cursors.Hand };
             btnRename.Click += (s, e) =>
             {
-                Item.DropDown.Close(); // Chỉ đóng Menu con chứa 2 nút, giữ nguyên Menu chính đang mở
-
-                ToolStrip parentDropDown = Item.Owner;
+                // SỬA LỖI TẠI ĐÂY: Ép kiểu tường minh về ToolStripDropDown
+                ToolStripDropDown parentDropDown = Item.Owner as ToolStripDropDown;
                 if (parentDropDown == null) return;
 
-                int index = parentDropDown.Items.IndexOf(Item);
+                // Đóng Menu Hover đi để dọn chỗ
+                if (Item.DropDown.Visible) Item.DropDown.Close();
 
-                // Tạo một TextBox chèn thẳng vào Menu
+                int index = parentDropDown.Items.IndexOf(Item);
                 ToolStripTextBox editBox = new ToolStripTextBox();
                 editBox.Text = Item.Text;
                 editBox.TextBox.BorderStyle = BorderStyle.FixedSingle;
-                editBox.BackColor = Color.LightYellow; // Đổi màu nền để dễ nhận diện đang nhập liệu
+                editBox.BackColor = Color.LightYellow;
                 editBox.Size = Item.Size;
 
                 parentDropDown.Items.Insert(index, editBox);
-                Item.Visible = false; // Tạm giấu Item cũ đi
+                Item.Visible = false;
 
                 editBox.Focus();
                 editBox.SelectAll();
 
                 bool isCommitted = false;
 
-                // Hàm thực thi lưu tên
                 Action commitRename = () => {
                     if (isCommitted) return;
                     isCommitted = true;
@@ -227,46 +220,43 @@ namespace CommaTool
 
                     if (!string.IsNullOrEmpty(newName) && newName != Item.Name)
                     {
-                        this.ChangeItemName(TabName, Item.Name, newName);
+                        RenameItemFile(TabName, Item.Name, newName); // Đổi tên file vật lý
                     }
+
                     parentDropDown.Items.Remove(editBox);
-                    Item.Visible = true; // Hiện lại Item (tên đã tự động update)
+                    Item.Visible = true;
+                    parentDropDown.Close(); // Đóng menu để lần sau mở nó load lại file mới
                 };
 
-                // Bắt sự kiện bàn phím
                 editBox.KeyDown += (snd, args) => {
-                    if (args.KeyCode == Keys.Enter) commitRename(); // Nhấn Enter thì lưu
+                    if (args.KeyCode == Keys.Enter)
+                    {
+                        args.Handled = true; args.SuppressKeyPress = true; // Chặn lỗi văng Control
+                        commitRename();
+                    }
                     else if (args.KeyCode == Keys.Escape)
                     {
-                        isCommitted = true; // Hủy lưu
+                        args.Handled = true; args.SuppressKeyPress = true;
+                        isCommitted = true;
                         parentDropDown.Items.Remove(editBox);
                         Item.Visible = true;
                     }
                 };
-
-                // Click chuột ra ngoài cũng tự động lưu
                 editBox.LostFocus += (snd, args) => commitRename();
             };
 
-            // 2. NÚT REMOVE (XÓA NGAY LẬP TỨC)
-            System.Windows.Forms.Button btnRemove = new System.Windows.Forms.Button();
-            btnRemove.Text = "Remove";
-            btnRemove.ForeColor = System.Drawing.Color.Red;
-            btnRemove.Size = new System.Drawing.Size(80, 24);
-            btnRemove.Cursor = System.Windows.Forms.Cursors.Hand;
+            Button btnRemove = new Button { Text = "Remove", ForeColor = Color.Red, Size = new Size(80, 24), Cursor = Cursors.Hand };
             btnRemove.Click += (s, e) =>
             {
-                // Đóng sạch menu và XÓA NGAY KHÔNG CẦN HỎI
                 if (Item.Owner is ToolStripDropDown dropDown) dropDown.Close();
-                Extension.Instance.Deletexml(Item.Name);
-                this.RemoveItem(TabName, ItemName);
+                RemoveItemFile(TabName, Item.Name); // Xóa thẳng file
             };
 
             actionPanel.Controls.Add(btnRename);
             actionPanel.Controls.Add(btnRemove);
 
-            System.Windows.Forms.ToolStripControlHost host = new System.Windows.Forms.ToolStripControlHost(actionPanel);
-            host.Margin = new System.Windows.Forms.Padding(0);
+            ToolStripControlHost host = new ToolStripControlHost(actionPanel);
+            host.Margin = new Padding(0);
             Item.DropDownItems.Add(host);
 
             // ====================================================================
@@ -317,79 +307,45 @@ namespace CommaTool
             return string.Format("Comma.{0}.{1}", TabName, ItemName);
         }
 
-        public void RemoveTab(string TabName)
+        // ====================================================================
+        // HỆ THỐNG ĐỔI TÊN / XÓA BẰNG CÁCH CAN THIỆP THẲNG VÀO FILE XML
+        // ====================================================================
+        public void RenameTabFiles(string oldTabName, string newTabName)
         {
-            base.DropDownItems.RemoveByKey(TabName);
-            List<string> tabs = new List<string>();
-            foreach (string st in settings.EntryNames())
+            string folder = Extension.Instance.ComaFolderSetting;
+            if (!Directory.Exists(folder)) return;
+            string[] files = Directory.GetFiles(folder, $"Comma.{oldTabName}.*.xml");
+            foreach (var file in files)
             {
-                string[] split = st.Split('.');
-                if (split[0] != "Comma") continue;
-                if (split[1] != TabName) continue;
-                settings.DeleteValue(st);
+                string newFile = file.Replace($"Comma.{oldTabName}.", $"Comma.{newTabName}.");
+                if (!File.Exists(newFile)) File.Move(file, newFile);
             }
         }
 
-        public void RemoveItem(string TabName, string ItemName)
+        public void RemoveTabFiles(string tabName)
         {
-            ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
-            tab.DropDownItems.RemoveByKey(ItemName);
-            foreach (string st in settings.EntryNames())
+            string folder = Extension.Instance.ComaFolderSetting;
+            if (!Directory.Exists(folder)) return;
+            string[] files = Directory.GetFiles(folder, $"Comma.{tabName}.*.xml");
+            foreach (var file in files) File.Delete(file);
+        }
+
+        public void RenameItemFile(string tabName, string oldItemName, string newItemName)
+        {
+            string folder = Extension.Instance.ComaFolderSetting;
+            string oldFile = Path.Combine(folder, $"Comma.{tabName}.{oldItemName}.xml");
+            string newFile = Path.Combine(folder, $"Comma.{tabName}.{newItemName}.xml");
+            if (File.Exists(oldFile) && !File.Exists(newFile))
             {
-                string[] split = st.Split('.');
-                if (split[0] != "Comma") continue;
-                if (split[1] != TabName) continue;
-                if (split[2] == ItemName)
-                {
-                    settings.DeleteValue(st);
-                    settings.DeleteValue(st + ".Image");
-                    break;
-                }
+                File.Move(oldFile, newFile);
             }
         }
 
-        public void ChangeTabName(string PreviousName, string NewName)
+        public void RemoveItemFile(string tabName, string itemName)
         {
-            ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(PreviousName, false)[0];
-            tab.Name = NewName;
-            tab.Text = NewName;
-            foreach (string st in settings.EntryNames())
-            {
-                string[] split = st.Split('.');
-                if (split[0] != "Comma") continue;
-                if (split[1] != PreviousName) continue;
-                string val = settings.GetValue(st, string.Empty);
-                settings.DeleteValue(st);
-                var bn = st.Replace(PreviousName, NewName);
-                settings.SetValue(bn, val);
-            }
-        }
-
-        public void ChangeItemName(string TabName, string PreviousName, string NewName)
-        {
-            ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
-            ToolStripMenuItem item = (ToolStripMenuItem)tab.DropDownItems.Find(PreviousName, false)[0];
-            item.Name = NewName;
-            item.Text = NewName;
-            foreach (string st in settings.EntryNames())
-            {
-                string[] split = st.Split('.');
-                if (split[0] != "Comma") continue;
-                if (split[1] != TabName) continue;
-                if (split[2] != PreviousName) continue;
-                string val = settings.GetValue(st, string.Empty);
-                string valImg = settings.GetValue(st + ".Image", string.Empty);
-                settings.DeleteValue(st);
-                settings.DeleteValue(st + ".Image");
-                var bn = st.Replace(PreviousName, NewName);
-                settings.SetValue(st, val);
-                settings.SetValue(bn + ".Image", valImg);
-                break;
-            }
-        }
-        public void CustomSetting()
-        {
-
+            string folder = Extension.Instance.ComaFolderSetting;
+            string targetFile = Path.Combine(folder, $"Comma.{tabName}.{itemName}.xml");
+            if (File.Exists(targetFile)) File.Delete(targetFile);
         }
         #endregion
 
@@ -402,20 +358,24 @@ namespace CommaTool
             SelectDefForm.ShowModal();
         }
 
-        // CHUỘT PHẢI LÊN TAB -> ĐỔI TÊN/XÓA TAB INLINE
+        // ====================================================================
+        // MENU CHUỘT PHẢI DÀNH RIÊNG CHO TAB
+        // ====================================================================
         private void ClickedTab(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Right)
             {
                 var tab = sender as ToolStripMenuItem;
 
-                // Mở Menu chuôt phải tiện lợi cho Tab
-                ContextMenuStrip ctx = new ContextMenuStrip();
-                ctx.Items.Add("Rename Tab", null, (s, ev) =>
-                {
-                    ToolStrip parentDropDown = tab.Owner;
-                    if (parentDropDown == null) return;
+                // SỬA LỖI TẠI ĐÂY: Ép kiểu ToolStripDropDown
+                ToolStripDropDown parentDropDown = tab.Owner as ToolStripDropDown;
+                if (parentDropDown == null) return;
 
+                parentDropDown.AutoClose = false;
+
+                ContextMenuStrip ctx = new ContextMenuStrip();
+                ctx.Items.Add("✏️ Rename Tab", null, (s, ev) =>
+                {
                     int index = parentDropDown.Items.IndexOf(tab);
                     ToolStripTextBox editBox = new ToolStripTextBox();
                     editBox.Text = tab.Text;
@@ -435,36 +395,46 @@ namespace CommaTool
                         string newName = editBox.Text.Trim();
                         if (!string.IsNullOrEmpty(newName) && newName != tab.Name)
                         {
-                            this.ChangeTabName(tab.Name, newName);
+                            RenameTabFiles(tab.Name, newName);
                         }
                         parentDropDown.Items.Remove(editBox);
                         tab.Visible = true;
+
+                        parentDropDown.AutoClose = true;
+                        parentDropDown.Close();
                     };
 
                     editBox.KeyDown += (snd, args) => {
-                        if (args.KeyCode == Keys.Enter) commitRename();
+                        if (args.KeyCode == Keys.Enter)
+                        {
+                            args.Handled = true; args.SuppressKeyPress = true;
+                            commitRename();
+                        }
                         else if (args.KeyCode == Keys.Escape)
                         {
                             isCommitted = true;
                             parentDropDown.Items.Remove(editBox);
                             tab.Visible = true;
+                            parentDropDown.AutoClose = true;
                         }
                     };
                     editBox.LostFocus += (snd, args) => commitRename();
                 });
 
-                ctx.Items.Add("Remove Tab", null, (s, ev) =>
+                ctx.Items.Add("🗑️ Remove Tab", null, (s, ev) =>
                 {
-                    this.RemoveTab(tab.Name); // Xóa ngay không cần hỏi
+                    RemoveTabFiles(tab.Name);
+                    parentDropDown.AutoClose = true;
+                    parentDropDown.Close();
                 });
 
+                ctx.Closed += (s, ev) => parentDropDown.AutoClose = true;
                 ctx.Show(Cursor.Position);
             }
         }
 
         private System.Windows.Forms.ToolStripMenuItem DroppingItem;
 
-        // CHUỘT PHẢI LÊN ITEM (Chỉ mở DropDown ra để chọn nút Rename/Remove cho nhanh)
         private void ClickedItem(object sender, MouseEventArgs e)
         {
             var item = sender as ToolStripMenuItem;
@@ -478,7 +448,6 @@ namespace CommaTool
             }
             else if (e.Button == MouseButtons.Right)
             {
-                // Thay vì mở form, chuột phải giờ sẽ xổ cái bảng Rename/Remove ra cho nhanh
                 item.ShowDropDown();
             }
         }
@@ -496,12 +465,12 @@ namespace CommaTool
 
         private void DropOpen(object sender, EventArgs e)
         {
-            Image = Resources.IconOpen;
+            Image = Properties.Resources.CommaBox; // Đã fix lỗi IconOpen
         }
 
         private void DropClosed(object sender, EventArgs e)
         {
-            Image = Resources.IconClosed;
+            Image = Properties.Resources.CommaBox; // Đã fix lỗi IconClosed
         }
 
         private void ClickElsewhere(object sender, EventArgs e)
@@ -605,7 +574,69 @@ namespace CommaTool
             Doc.UndoUtil.RecordAddObjectEvent("Paste", objects);
             Doc.ScheduleSolution(10);
         }
+        public void RemoveTab(string TabName)
+        {
+            base.DropDownItems.RemoveByKey(TabName);
+            foreach (string st in settings.EntryNames())
+            {
+                string[] split = st.Split('.');
+                if (split[0] != "Comma") continue;
+                if (split[1] != TabName) continue;
+                settings.DeleteValue(st);
+            }
+            RemoveTabFiles(TabName); // Gọi hàm xóa file vật lý
+        }
 
+        public void ChangeTabName(string PreviousName, string NewName)
+        {
+            if (base.DropDownItems.ContainsKey(PreviousName))
+            {
+                ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(PreviousName, false)[0];
+                tab.Name = NewName;
+                tab.Text = NewName;
+            }
+            foreach (string st in settings.EntryNames())
+            {
+                string[] split = st.Split('.');
+                if (split[0] != "Comma") continue;
+                if (split[1] != PreviousName) continue;
+                string val = settings.GetValue(st, string.Empty);
+                settings.DeleteValue(st);
+                var bn = st.Replace(PreviousName, NewName);
+                settings.SetValue(bn, val);
+            }
+            RenameTabFiles(PreviousName, NewName); // Gọi hàm đổi tên file
+        }
+
+        public void ChangeItemName(string TabName, string PreviousName, string NewName)
+        {
+            if (base.DropDownItems.ContainsKey(TabName))
+            {
+                ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
+                if (tab.DropDownItems.ContainsKey(PreviousName))
+                {
+                    ToolStripMenuItem item = (ToolStripMenuItem)tab.DropDownItems.Find(PreviousName, false)[0];
+                    item.Name = NewName;
+                    item.Text = NewName;
+                }
+            }
+            foreach (string st in settings.EntryNames())
+            {
+                string[] split = st.Split('.');
+                if (split[0] != "Comma") continue;
+                if (split[1] != TabName) continue;
+                if (split[2] != PreviousName) continue;
+                string val = settings.GetValue(st, string.Empty);
+                string valImg = settings.GetValue(st + ".Image", string.Empty);
+                settings.DeleteValue(st);
+                settings.DeleteValue(st + ".Image");
+                var bn = st.Replace(PreviousName, NewName);
+                settings.SetValue(st, val);
+                settings.SetValue(bn + ".Image", valImg);
+                break;
+            }
+            RenameItemFile(TabName, PreviousName, NewName); // Gọi hàm đổi tên file
+        }
         private string ConvertImageToString(System.Drawing.Image ItemImage)
         {
             using (MemoryStream memStream = new System.IO.MemoryStream())
@@ -644,14 +675,7 @@ namespace CommaTool
             set
             {
                 mSelectDefForm = value;
-                if (value == null)
-                {
-                    base.Image = Resources.IconOpen;
-                }
-                else
-                {
-                    base.Image = Resources.IconClosed;
-                }
+                base.Image = Properties.Resources.CommaBox; // Đã fix lỗi Icon Open/Closed
             }
         }
     }
