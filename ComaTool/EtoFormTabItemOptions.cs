@@ -81,17 +81,17 @@ namespace CommaTool
             layout.AddSeparateRow(null, buttonLayout); // Ép 2 nút dạt lề phải
 
             this.Content = layout;
-            this.Closed += Form_Closed;
+            //this.Closed += Form_Closed;
         }
 
-        private void Form_Closed(object sender, EventArgs e)
-        {
-            if (ComaOwner.OptionForm != null)
-            {
-                ComaOwner.OptionForm.Dispose();
-                ComaOwner.OptionForm = null;
-            }
-        }
+        //private void Form_Closed(object sender, EventArgs e)
+        //{
+        //    if (ComaOwner.OptionForm != null)
+        //    {
+        //        ComaOwner.OptionForm.Dispose();
+        //        ComaOwner.OptionForm = null;
+        //    }
+        //}
 
         private void Button_Done_Click(object sender, EventArgs e)
         {

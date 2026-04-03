@@ -1,5 +1,4 @@
-﻿using Eto.Drawing;
-using GH_IO.Serialization;
+﻿using GH_IO.Serialization;
 using GH_IO.Types;
 using Grasshopper;
 using Grasshopper.Kernel;
@@ -11,19 +10,15 @@ using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using System.Xml.Linq;
-using static System.Net.Mime.MediaTypeNames;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using Bitmap = System.Drawing.Bitmap;
-using PointF = System.Drawing.PointF;
-using Size = System.Drawing.Size;
 
 namespace CommaTool
 {
     public class ComaButton : ToolStripSplitButton
     {
         private EtoFormSelectDefinition mSelectDefForm;
-        public EtoFormTabItemOptions OptionForm;
-        //public FormItemImage ImageForm;
+
+        // ĐÃ XÓA: public EtoFormTabItemOptions OptionForm; (Không cần dùng tới form này nữa)
+
         private GH_SettingsServer _settings = new GH_SettingsServer("Comma", true);
         public GH_SettingsServer settings
         {
@@ -81,25 +76,23 @@ namespace CommaTool
             settings = Extension.Instance.ReadfileXml();
             Commafilenames = Extension.Instance.Getcommafilename();
 
-            // Xóa gọi Load() ở đây, vì ta đã chuyển sang Lazy Loading bằng DropDownOpening
-
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
         }
 
         private void CopyFileToTemp(string sourcePath, string destinationPath)
         {
-            string tempFile = Path.GetTempFileName(); // Tạo file tạm
+            string tempFile = Path.GetTempFileName();
 
             try
             {
-                File.Copy(sourcePath, tempFile, overwrite: true); // Sao chép tới file tạm
-                File.Move(tempFile, destinationPath); // Di chuyển file tạm tới đích
+                File.Copy(sourcePath, tempFile, overwrite: true);
+                File.Move(tempFile, destinationPath);
             }
             finally
             {
                 if (File.Exists(tempFile))
                 {
-                    File.Delete(tempFile); // Xóa file tạm nếu tồn tại
+                    File.Delete(tempFile);
                 }
             }
         }
@@ -115,13 +108,11 @@ namespace CommaTool
             base.DropDownOpened += DropOpen;
             base.DropDownClosed += DropClosed;
 
-            // ĐĂNG KÝ SỰ KIỆN LAZY LOADING TẠI ĐÂY
             base.DropDownOpening += ComaButton_DropDownOpening;
 
             Instances.DocumentEditor.Click += ClickElsewhere;
         }
 
-        // HÀM AUTOLOAD THÔNG MINH (Quét thư mục mỗi lần bấm mở Menu)
         private void ComaButton_DropDownOpening(object sender, EventArgs e)
         {
             base.DropDownItems.Clear();
@@ -145,7 +136,6 @@ namespace CommaTool
                         System.Drawing.Image ItemImage = null;
                         string description = "";
 
-                        // Bóc tách XML dựa trên định dạng
                         if (text.Trim().StartsWith("<Fragment"))
                         {
                             GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
@@ -163,14 +153,13 @@ namespace CommaTool
                             ItemData = text;
                         }
 
-                        // Nếu có dữ liệu hợp lệ thì AddItem
                         if (!string.IsNullOrEmpty(ItemData))
                         {
                             AddItem(tabname, itemname, ItemImage, ItemData, description, false);
                         }
                     }
                 }
-                catch { } // Lỗi file nào thì bỏ qua file đó
+                catch { }
             }
         }
         #endregion
@@ -191,6 +180,96 @@ namespace CommaTool
             Item.Tag = ItemData;
             Item.ToolTipText = description;
             Item.AutoToolTip = true;
+
+            // ====================================================================
+            // TẠO POPUP RENAME / REMOVE KHI TRỎ CHUỘT
+            // ====================================================================
+            System.Windows.Forms.FlowLayoutPanel actionPanel = new System.Windows.Forms.FlowLayoutPanel();
+            actionPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            actionPanel.Size = new System.Drawing.Size(90, 60);
+            actionPanel.Padding = new System.Windows.Forms.Padding(2);
+            actionPanel.BackColor = System.Drawing.Color.White;
+
+            // 1. NÚT RENAME (CẢI TIẾN INLINE EDIT)
+            System.Windows.Forms.Button btnRename = new System.Windows.Forms.Button();
+            btnRename.Text = "Rename";
+            btnRename.Size = new System.Drawing.Size(80, 24);
+            btnRename.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnRename.Click += (s, e) =>
+            {
+                Item.DropDown.Close(); // Chỉ đóng Menu con chứa 2 nút, giữ nguyên Menu chính đang mở
+
+                ToolStrip parentDropDown = Item.Owner;
+                if (parentDropDown == null) return;
+
+                int index = parentDropDown.Items.IndexOf(Item);
+
+                // Tạo một TextBox chèn thẳng vào Menu
+                ToolStripTextBox editBox = new ToolStripTextBox();
+                editBox.Text = Item.Text;
+                editBox.TextBox.BorderStyle = BorderStyle.FixedSingle;
+                editBox.BackColor = Color.LightYellow; // Đổi màu nền để dễ nhận diện đang nhập liệu
+                editBox.Size = Item.Size;
+
+                parentDropDown.Items.Insert(index, editBox);
+                Item.Visible = false; // Tạm giấu Item cũ đi
+
+                editBox.Focus();
+                editBox.SelectAll();
+
+                bool isCommitted = false;
+
+                // Hàm thực thi lưu tên
+                Action commitRename = () => {
+                    if (isCommitted) return;
+                    isCommitted = true;
+                    string newName = editBox.Text.Trim();
+
+                    if (!string.IsNullOrEmpty(newName) && newName != Item.Name)
+                    {
+                        this.ChangeItemName(TabName, Item.Name, newName);
+                    }
+                    parentDropDown.Items.Remove(editBox);
+                    Item.Visible = true; // Hiện lại Item (tên đã tự động update)
+                };
+
+                // Bắt sự kiện bàn phím
+                editBox.KeyDown += (snd, args) => {
+                    if (args.KeyCode == Keys.Enter) commitRename(); // Nhấn Enter thì lưu
+                    else if (args.KeyCode == Keys.Escape)
+                    {
+                        isCommitted = true; // Hủy lưu
+                        parentDropDown.Items.Remove(editBox);
+                        Item.Visible = true;
+                    }
+                };
+
+                // Click chuột ra ngoài cũng tự động lưu
+                editBox.LostFocus += (snd, args) => commitRename();
+            };
+
+            // 2. NÚT REMOVE (XÓA NGAY LẬP TỨC)
+            System.Windows.Forms.Button btnRemove = new System.Windows.Forms.Button();
+            btnRemove.Text = "Remove";
+            btnRemove.ForeColor = System.Drawing.Color.Red;
+            btnRemove.Size = new System.Drawing.Size(80, 24);
+            btnRemove.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnRemove.Click += (s, e) =>
+            {
+                // Đóng sạch menu và XÓA NGAY KHÔNG CẦN HỎI
+                if (Item.Owner is ToolStripDropDown dropDown) dropDown.Close();
+                Extension.Instance.Deletexml(Item.Name);
+                this.RemoveItem(TabName, ItemName);
+            };
+
+            actionPanel.Controls.Add(btnRename);
+            actionPanel.Controls.Add(btnRemove);
+
+            System.Windows.Forms.ToolStripControlHost host = new System.Windows.Forms.ToolStripControlHost(actionPanel);
+            host.Margin = new System.Windows.Forms.Padding(0);
+            Item.DropDownItems.Add(host);
+
+            // ====================================================================
 
             if (base.DropDownItems.ContainsKey(TabName))
             {
@@ -215,7 +294,7 @@ namespace CommaTool
             {
                 string KeyName = SetKeySettings(TabName, ItemName);
                 settings.SetValue(KeyName, ItemData);
-                settings.SetValue(KeyName + ".description", description); // Đã sửa lỗi lưu ItemData thành description
+                settings.SetValue(KeyName + ".description", description);
                 if (ItemImage != null)
                 {
                     settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
@@ -320,38 +399,87 @@ namespace CommaTool
             if (SelectDefForm == null)
                 SelectDefForm = new EtoFormSelectDefinition(this);
 
-            // THAY LỆNH CŨ: SelectDefForm.ShowDialog();
-            // BẰNG LỆNH MỚI CỦA ETO:
-            SelectDefForm.ShowModal(Grasshopper.Instances.DocumentEditor.ToEto());
+            SelectDefForm.ShowModal();
         }
 
+        // CHUỘT PHẢI LÊN TAB -> ĐỔI TÊN/XÓA TAB INLINE
         private void ClickedTab(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Right)
             {
-                var tab = sender as System.Windows.Forms.ToolStripMenuItem;
-                if (OptionForm == null)
-                    OptionForm = new EtoFormTabItemOptions(this, tab, false);
+                var tab = sender as ToolStripMenuItem;
+
+                // Mở Menu chuôt phải tiện lợi cho Tab
+                ContextMenuStrip ctx = new ContextMenuStrip();
+                ctx.Items.Add("Rename Tab", null, (s, ev) =>
+                {
+                    ToolStrip parentDropDown = tab.Owner;
+                    if (parentDropDown == null) return;
+
+                    int index = parentDropDown.Items.IndexOf(tab);
+                    ToolStripTextBox editBox = new ToolStripTextBox();
+                    editBox.Text = tab.Text;
+                    editBox.TextBox.BorderStyle = BorderStyle.FixedSingle;
+                    editBox.BackColor = Color.LightYellow;
+
+                    parentDropDown.Items.Insert(index, editBox);
+                    tab.Visible = false;
+
+                    editBox.Focus();
+                    editBox.SelectAll();
+
+                    bool isCommitted = false;
+                    Action commitRename = () => {
+                        if (isCommitted) return;
+                        isCommitted = true;
+                        string newName = editBox.Text.Trim();
+                        if (!string.IsNullOrEmpty(newName) && newName != tab.Name)
+                        {
+                            this.ChangeTabName(tab.Name, newName);
+                        }
+                        parentDropDown.Items.Remove(editBox);
+                        tab.Visible = true;
+                    };
+
+                    editBox.KeyDown += (snd, args) => {
+                        if (args.KeyCode == Keys.Enter) commitRename();
+                        else if (args.KeyCode == Keys.Escape)
+                        {
+                            isCommitted = true;
+                            parentDropDown.Items.Remove(editBox);
+                            tab.Visible = true;
+                        }
+                    };
+                    editBox.LostFocus += (snd, args) => commitRename();
+                });
+
+                ctx.Items.Add("Remove Tab", null, (s, ev) =>
+                {
+                    this.RemoveTab(tab.Name); // Xóa ngay không cần hỏi
+                });
+
+                ctx.Show(Cursor.Position);
             }
         }
 
         private System.Windows.Forms.ToolStripMenuItem DroppingItem;
 
+        // CHUỘT PHẢI LÊN ITEM (Chỉ mở DropDown ra để chọn nút Rename/Remove cho nhanh)
         private void ClickedItem(object sender, MouseEventArgs e)
         {
-            var item = sender as System.Windows.Forms.ToolStripMenuItem;
+            var item = sender as ToolStripMenuItem;
             if (e.Button == MouseButtons.Left)
             {
                 DropDown.Close();
-                var parent = item.OwnerItem as System.Windows.Forms.ToolStripMenuItem;
+                var parent = item.OwnerItem as ToolStripMenuItem;
                 parent.DropDown.Close();
                 Instances.ActiveCanvas.ActiveInteraction = new Grasshopper.GUI.Canvas.Interaction.GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
                 DroppingItem = item;
             }
             else if (e.Button == MouseButtons.Right)
             {
-                if (OptionForm == null)
-                    OptionForm = new EtoFormTabItemOptions(this, item, true);
+                // Thay vì mở form, chuột phải giờ sẽ xổ cái bảng Rename/Remove ra cho nhanh
+                item.ShowDropDown();
             }
         }
 
@@ -378,7 +506,7 @@ namespace CommaTool
 
         private void ClickElsewhere(object sender, EventArgs e)
         {
-            DropDown.Close(System.Windows.Forms.ToolStripDropDownCloseReason.AppClicked);
+            DropDown.Close(ToolStripDropDownCloseReason.AppClicked);
         }
         #endregion
 
@@ -388,8 +516,6 @@ namespace CommaTool
             GH_DocumentIO DocIO = new GH_DocumentIO(Document);
             DocIO.Copy(GH_ClipboardType.System, true);
 
-            // Tuyệt đối không convert ASCII hay Default Encoding ở đây. 
-            // GetText() mặc định đã lấy chuỗi Unicode cực chuẩn.
             return System.Windows.Forms.Clipboard.GetText();
         }
 
@@ -412,8 +538,8 @@ namespace CommaTool
             return image;
         }
 
-
         #endregion
+
         public void DropBrick(System.Windows.Forms.ToolStripMenuItem Item)
         {
             GH_Document Doc = null;
@@ -430,52 +556,40 @@ namespace CommaTool
 
             byte[] data = System.Text.Encoding.Default.GetBytes((string)Item.Tag);
             string xml = System.Text.ASCIIEncoding.ASCII.GetString(data);
-            //string de_xml = CommaSecurity.Decrypt(xml, "abc#d%^A&(!gW");
             System.Windows.Forms.Clipboard.SetText(xml);
 
-            // 1. SỬA TẠI ĐÂY: Tạo một Document ảo hoàn toàn độc lập (không truyền Doc vào)
-            // Điều này đảm bảo ta chỉ làm việc với đúng cái Component vừa dán ra.
             GH_DocumentIO DocIO = new GH_DocumentIO();
             DocIO.Paste(GH_ClipboardType.System);
             System.Windows.Forms.Clipboard.Clear();
 
             #region dịch chuyển document về vị trí con trỏ chuột
 
-            // Lấy vị trí con trỏ chuột trên canvas
             PointF cursorPosition = Instances.ActiveCanvas.CursorCanvasPosition;
 
-            // Tính trung tâm của tất cả các đối tượng
             float totalX = 0;
             float totalY = 0;
             int objectCount = 0;
 
             foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
             {
-                // 2. SỬA TẠI ĐÂY: Bỏ qua GH_Group để trị dứt điểm lỗi tính trùng tọa độ
-                // Các component thực sự bên trong group đã có mặt sẵn trong DocIO.Document.Objects rồi.
                 if (obj is GH_Group) continue;
 
-                // Tính trọng tâm của các đối tượng
                 PointF pivot = obj.Attributes.Pivot;
                 totalX += pivot.X;
                 totalY += pivot.Y;
                 objectCount++;
             }
 
-            // Kiểm tra nếu không có đối tượng nào được paste
             if (objectCount == 0) return;
 
-            // Tính trọng tâm
             float centroidX = totalX / objectCount;
             float centroidY = totalY / objectCount;
             PointF centroid = new PointF(centroidX, centroidY);
 
-            // Tính offset giữa con trỏ chuột và trọng tâm
             float offsetX = cursorPosition.X - centroid.X;
             float offsetY = cursorPosition.Y - centroid.Y;
             Size offset = new Size((int)Math.Round(offsetX), (int)Math.Round(offsetY));
 
-            // Dịch chuyển toàn bộ đối tượng trong Document ảo dựa trên offset
             DocIO.Document.TranslateObjects(offset, false);
 
             #endregion
@@ -484,13 +598,14 @@ namespace CommaTool
             DocIO.Document.ExpireSolution();
             DocIO.Document.MutateAllIds();
 
-            Doc.DeselectAll(); // Bỏ chọn các component cũ trước khi gộp
-            Doc.MergeDocument(DocIO.Document); // Trút dữ liệu từ Document ảo sang Document thật
+            Doc.DeselectAll();
+            Doc.MergeDocument(DocIO.Document);
 
             List<IGH_DocumentObject> objects = DocIO.Document.Objects.ToList();
             Doc.UndoUtil.RecordAddObjectEvent("Paste", objects);
             Doc.ScheduleSolution(10);
         }
+
         private string ConvertImageToString(System.Drawing.Image ItemImage)
         {
             using (MemoryStream memStream = new System.IO.MemoryStream())
@@ -520,25 +635,6 @@ namespace CommaTool
             }
         }
 
-        //public FormSelectDefinition SelectDefForm
-        //{
-        //    get
-        //    {
-        //        return mSelectDefForm;
-        //    }
-        //    set
-        //    {
-        //        mSelectDefForm = value;
-        //        if (value == null)
-        //        {
-        //            base.Image = Resources.IconOpen;
-        //        }
-        //        else
-        //        {
-        //            base.Image = Resources.IconClosed;
-        //        }
-        //    }
-        //}
         public EtoFormSelectDefinition SelectDefForm
         {
             get
