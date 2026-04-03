@@ -82,9 +82,7 @@
     <Compile Include="FormSelectDefinition.Designer.cs">
       <DependentUpon>FormSelectDefinition.cs</DependentUpon>
     </Compile>
-    <Compile Include="FormItemImage.cs">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="FormItemImage.cs" />
     <Compile Include="FormSelectDefinitionold.cs">
       <SubType>Form</SubType>
     </Compile>

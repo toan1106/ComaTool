@@ -1,65 +1,88 @@
-﻿using Eto.Drawing;
-using Eto.Forms;
-using Rhino.NodeInCode;
+﻿using Eto.Forms;
+using Eto.Drawing;
+using Grasshopper;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.IO;
+using SD = System.Drawing; // Alias cho hệ tọa độ và ảnh của WinForms
+using SWF = System.Windows.Forms; // Alias cho ToolStripMenuItem
 
 namespace CommaTool
 {
-    internal class EtoFormItemImage : Eto.Forms.Dialog
+    // Kế thừa từ Eto.Forms.Form (Dành cho cửa sổ chạy song song, không khóa màn hình)
+    public class EtoFormItemImage : Eto.Forms.Form
     {
-        private ImageView ImageView_Item;
+        private ImageView PictureBox_Item;
 
-        public EtoFormItemImage(ComaButton BBB, Command Item)
+        public EtoFormItemImage(ComaButton BBB, SWF.ToolStripMenuItem Item)
         {
             InitializeComponent();
 
-            var loc = BBB.DropDown.Bounds.Location;
-            var img = Item.Image;
+            SD.Point loc = BBB.DropDown.Bounds.Location;
+            SD.Image sdImg = Item.Image;
 
-            if (img != null)
+            if (sdImg != null)
             {
-                var etoImage = new Bitmap(img); // Chuyển đổi từ System.Drawing.Image sang Eto.Drawing.Bitmap
-                double ratio = (double)etoImage.Height / etoImage.Width;
-                int max = loc.X - Grasshopper.Instances.DocumentEditor.Location.X - 10;
-                int w = Math.Min(max, etoImage.Width);
+                // Tính toán kích thước và vị trí (giữ nguyên logic gốc của bạn)
+                double ratio = (double)sdImg.Height / sdImg.Width;
+                int max = loc.X - Instances.DocumentEditor.Location.X - 10;
+                int w = Math.Min(max, sdImg.Width);
                 int h = (int)(w * ratio);
                 loc.X -= w;
 
-                Location = new Point(loc.X, loc.Y);
-                ClientSize = new Size(w, h);
+                // Gán vị trí cho Eto Form (Convert từ SD.Point sang Eto.Drawing.Point)
+                this.Location = new Point(loc.X, loc.Y);
 
-                ImageView_Item.Image = etoImage;
+                // Dùng ClientSize thay vì Size để hình ảnh ôm khít mép cửa sổ
+                this.ClientSize = new Size(w, h);
+
+                // Chuyển đổi và nạp ảnh vào
+                PictureBox_Item.Image = ConvertToEtoImage(sdImg);
             }
 
-            ShowModal();
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
+            // Hiển thị Form (Non-modal)
+            this.Show();
         }
 
         private void InitializeComponent()
         {
-            this.ImageView_Item = new ImageView
+            // Thiết lập phong cách Form y hệt Fixed3D và ControlBox = False
+            this.WindowStyle = WindowStyle.None; // Ẩn hoàn toàn thanh Title (Viền trên)
+            this.ShowInTaskbar = false;
+            this.Topmost = true; // Giúp ảnh preview luôn đè lên canvas
+
+            // Mẹo giả lập viền mỏng (Fixed3D) trong Eto: Nền xám + Padding 1px
+            this.BackgroundColor = Colors.DarkGray;
+            this.Padding = 1;
+
+            PictureBox_Item = new ImageView();
+
+            // Trong Eto, chỉ cần gán thẳng Control vào Content là nó tự hiểu DockStyle.Fill
+            this.Content = PictureBox_Item;
+
+            this.Closed += Form_Closed;
+        }
+
+        private void Form_Closed(object sender, EventArgs e)
+        {
+            // Dọn dẹp bộ nhớ nếu cần thiết khi form tắt (Tương đương Dispose)
+        }
+
+        // ========================================================
+        // HÀM CHUYỂN ĐỔI: System.Drawing.Image -> Eto.Drawing.Bitmap
+        // ========================================================
+        private Bitmap ConvertToEtoImage(SD.Image sdImage)
+        {
+            if (sdImage == null) return null;
+
+            using (var ms = new MemoryStream())
             {
-                Size = new Size(284, 261),
-                Image = null // Hình ảnh sẽ được gán sau
-            };
+                // Lưu ảnh cũ vào Stream dưới dạng PNG để giữ nền trong suốt
+                sdImage.Save(ms, SD.Imaging.ImageFormat.Png);
+                ms.Position = 0;
 
-            Content = ImageView_Item;
-            Resizable = false;
-            Maximizable = false;
-            Minimizable = false;
-            ShowInTaskbar = false;
-            WindowStyle = WindowStyle.None;
-
-            // Đặt vị trí của cửa sổ
-            Location = new Point(100, 100); // Thay đổi thành tọa độ mong muốn
+                // Đọc ngược từ Stream ra ảnh mới của Eto
+                return new Bitmap(ms);
+            }
         }
     }
 }
