@@ -121,6 +121,30 @@ namespace CommaTool
 
             this.Content = layout;
             this.Closed += Form_Closed;
+
+            // ==========================================================
+            // SỬA LỖI ĐA MÀN HÌNH: ÉP FORM NẰM CHÍNH GIỮA GRASSHOPPER
+            // ==========================================================
+            var ghEditor = Grasshopper.Instances.DocumentEditor;
+            if (ghEditor != null)
+            {
+                // Lấy tọa độ của Grasshopper làm gốc, căn giữa dựa trên Width (280)
+                int posX = ghEditor.Location.X + (ghEditor.Width - 280) / 2;
+                int posY = ghEditor.Location.Y + (ghEditor.Height - 300) / 2; // Ước tính chiều cao form khoảng 300px
+                this.Location = new Eto.Drawing.Point(posX, posY);
+            }
+            else
+            {
+                // Phương án dự phòng: Lấy màn hình đang chứa con trỏ chuột
+                var currentScreen = Eto.Forms.Screen.FromPoint(Eto.Forms.Mouse.Position);
+                if (currentScreen != null)
+                {
+                    this.Location = new Eto.Drawing.Point(
+                        (int)currentScreen.WorkingArea.Center.X - 140,
+                        (int)currentScreen.WorkingArea.Center.Y - 150);
+                }
+            }
+            // ==========================================================
         }
 
         // =================================================================

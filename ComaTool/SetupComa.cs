@@ -37,10 +37,18 @@ namespace CommaTool
 
             // Gắn nút vào Toolbar
             toolstrip.Items.Add(new ToolStripSeparator());
+
             ComaButton comaButton = new ComaButton();
+            // Ép margin phải = 0 để loại bỏ khoảng cách
+            comaButton.Margin = new Padding(0, 1, 0, 2);
             toolstrip.Items.Add(comaButton);
 
-          
+            ComaSearchBox comaSearchBox = new ComaSearchBox(comaButton);
+            // Ép margin trái = 0 để dính chặt vào nút Coma
+            comaSearchBox.Margin = new Padding(0, 1, 1, 2);
+            toolstrip.Items.Add(comaSearchBox);
+
+
         }
 
 

@@ -167,98 +167,13 @@ namespace CommaTool
 
         public bool AddItem(string TabName, string ItemName, System.Drawing.Image ItemImage, string ItemData, string description, bool Save)
         {
+            // GIỜ ITEM CHỈ LÀ MỘT NÚT BẤM BÌNH THƯỜNG, KHÔNG CÒN DROP DOWN (MŨI TÊN) NỮA
             ToolStripMenuItem Item = new ToolStripMenuItem(ItemName, ItemImage);
             Item.MouseDown += ClickedItem;
             Item.Name = ItemName;
             Item.Tag = ItemData;
             Item.ToolTipText = description;
             Item.AutoToolTip = true;
-
-            // ====================================================================
-            // TẠO POPUP RENAME / REMOVE ITEM CỰC MƯỢT (FIX GHOST BUG 100%)
-            // ====================================================================
-            FlowLayoutPanel actionPanel = new FlowLayoutPanel();
-            actionPanel.FlowDirection = FlowDirection.TopDown;
-            actionPanel.Size = new Size(90, 60);
-            actionPanel.Padding = new Padding(2);
-            actionPanel.BackColor = Color.White;
-
-            Button btnRename = new Button { Text = "Rename", Size = new Size(80, 24), Cursor = Cursors.Hand };
-            btnRename.Click += (s, e) =>
-            {
-                ToolStripDropDown parentDropDown = Item.Owner as ToolStripDropDown;
-                if (parentDropDown == null) return;
-
-                // 1. CHÌA KHÓA DIỆT BÓNG MA: Đóng và PHÁ HỦY sạch menu con
-                Item.DropDown.Close();
-                Item.DropDownItems.Clear();
-
-                // 2. Chèn TextBox vào Menu
-                int index = parentDropDown.Items.IndexOf(Item);
-                ToolStripTextBox editBox = new ToolStripTextBox();
-                editBox.Text = Item.Text;
-                editBox.TextBox.BorderStyle = BorderStyle.FixedSingle;
-                editBox.BackColor = Color.LightYellow;
-                editBox.AutoSize = false;
-                editBox.Size = Item.Size;
-
-                parentDropDown.SuspendLayout();
-                Item.Visible = false;
-                parentDropDown.Items.Insert(index, editBox);
-                parentDropDown.ResumeLayout();
-
-                editBox.Focus();
-                editBox.SelectAll();
-
-                bool isCommitted = false;
-
-                Action commitRename = () => {
-                    if (isCommitted) return;
-                    isCommitted = true;
-                    string newName = editBox.Text.Trim();
-
-                    if (!string.IsNullOrEmpty(newName) && newName != Item.Name)
-                    {
-                        ChangeItemName(TabName, Item.Name, newName);
-                    }
-
-                    // Gõ xong đóng hẳn menu mẹ để tự Reset dữ liệu sạch sẽ
-                    parentDropDown.Close();
-                    this.DropDown.Close();
-                };
-
-                editBox.TextBox.KeyDown += (snd, args) => {
-                    if (args.KeyCode == Keys.Enter)
-                    {
-                        args.Handled = true; args.SuppressKeyPress = true;
-                        commitRename();
-                    }
-                    else if (args.KeyCode == Keys.Escape)
-                    {
-                        args.Handled = true; args.SuppressKeyPress = true;
-                        isCommitted = true;
-                        parentDropDown.Close();
-                        this.DropDown.Close();
-                    }
-                };
-                editBox.TextBox.LostFocus += (snd, args) => commitRename();
-            };
-
-            Button btnRemove = new Button { Text = "Remove", ForeColor = Color.Red, Size = new Size(80, 24), Cursor = Cursors.Hand };
-            btnRemove.Click += (s, e) =>
-            {
-                if (Item.Owner is ToolStripDropDown dropDown) dropDown.Close();
-                RemoveItem(TabName, Item.Name);
-            };
-
-            actionPanel.Controls.Add(btnRename);
-            actionPanel.Controls.Add(btnRemove);
-
-            ToolStripControlHost host = new ToolStripControlHost(actionPanel);
-            host.Margin = new Padding(0);
-            Item.DropDownItems.Add(host);
-
-            // ====================================================================
 
             if (base.DropDownItems.ContainsKey(TabName))
             {
@@ -435,10 +350,8 @@ namespace CommaTool
         #region Click
         private void ClickedButton(object sender, EventArgs e)
         {
-            // 1. THÊM DÒNG NÀY: Ép hệ thống nạp danh sách Tab trước khi mở Form
             ComaButton_DropDownOpening(this, EventArgs.Empty);
 
-            // 2. Hủy form cũ (nếu có) để Form luôn quét lại danh sách Tab mới nhất mỗi lần mở
             if (SelectDefForm != null)
             {
                 SelectDefForm.Dispose();
@@ -450,7 +363,7 @@ namespace CommaTool
         }
 
         // ====================================================================
-        // MENU CHUỘT PHẢI DÀNH RIÊNG CHO TAB (FIX LỖI BÓNG MA)
+        // MENU CHUỘT PHẢI DÀNH CHO TAB 
         // ====================================================================
         private void ClickedTab(object sender, MouseEventArgs e)
         {
@@ -465,11 +378,9 @@ namespace CommaTool
                 ContextMenuStrip ctx = new ContextMenuStrip();
                 ctx.Items.Add("✏️ Rename Tab", null, (s, ev) =>
                 {
-                    // 1. Phá hủy menu con để diệt bóng ma
                     tab.DropDown.Close();
                     tab.DropDownItems.Clear();
 
-                    // 2. Chèn TextBox
                     int index = parentDropDown.Items.IndexOf(tab);
                     ToolStripTextBox editBox = new ToolStripTextBox();
                     editBox.Text = tab.Text;
@@ -493,11 +404,20 @@ namespace CommaTool
                         string newName = editBox.Text.Trim();
                         if (!string.IsNullOrEmpty(newName) && newName != tab.Name)
                         {
-                            ChangeTabName(tab.Name, newName);
+                            string oldName = tab.Name;
+                            tab.Name = newName;
+                            tab.Text = newName;
+                            ChangeTabName(oldName, newName);
                         }
-                        parentDropDown.AutoClose = true;
-                        parentDropDown.Close();
-                        this.DropDown.Close();
+
+                        if (parentDropDown.IsHandleCreated)
+                        {
+                            parentDropDown.BeginInvoke((MethodInvoker)delegate {
+                                parentDropDown.Items.Remove(editBox);
+                                tab.Visible = true;
+                                parentDropDown.AutoClose = true;
+                            });
+                        }
                     };
 
                     editBox.TextBox.KeyDown += (snd, args) => {
@@ -509,9 +429,14 @@ namespace CommaTool
                         else if (args.KeyCode == Keys.Escape)
                         {
                             isCommitted = true;
-                            parentDropDown.AutoClose = true;
-                            parentDropDown.Close();
-                            this.DropDown.Close();
+                            if (parentDropDown.IsHandleCreated)
+                            {
+                                parentDropDown.BeginInvoke((MethodInvoker)delegate {
+                                    parentDropDown.Items.Remove(editBox);
+                                    tab.Visible = true;
+                                    parentDropDown.AutoClose = true;
+                                });
+                            }
                         }
                     };
                     editBox.TextBox.LostFocus += (snd, args) => commitRename();
@@ -521,19 +446,20 @@ namespace CommaTool
                 {
                     RemoveTab(tab.Name);
                     parentDropDown.AutoClose = true;
-                    parentDropDown.Close();
                 });
 
                 ctx.Closed += (s, ev) => {
-                    // Trả lại AutoClose nếu không chọn lệnh nào
                     parentDropDown.AutoClose = true;
                 };
                 ctx.Show(Cursor.Position);
             }
         }
 
-        private System.Windows.Forms.ToolStripMenuItem DroppingItem;
+        public System.Windows.Forms.ToolStripMenuItem DroppingItem;
 
+        // ====================================================================
+        // MENU CHUỘT PHẢI DÀNH CHO ITEM (ĐỔI TÊN / XÓA)
+        // ====================================================================
         private void ClickedItem(object sender, MouseEventArgs e)
         {
             var item = sender as ToolStripMenuItem;
@@ -541,13 +467,110 @@ namespace CommaTool
             {
                 DropDown.Close();
                 var parent = item.OwnerItem as ToolStripMenuItem;
-                parent.DropDown.Close();
+                if (parent != null && parent.DropDown != null) parent.DropDown.Close();
+
                 Instances.ActiveCanvas.ActiveInteraction = new Grasshopper.GUI.Canvas.Interaction.GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
                 DroppingItem = item;
             }
             else if (e.Button == MouseButtons.Right)
             {
-                item.ShowDropDown();
+                // Truy xuất Tên Tab mẹ để hỗ trợ thao tác File
+                var parentTab = item.OwnerItem as ToolStripMenuItem;
+                string tabName = parentTab != null ? parentTab.Name : "";
+
+                ToolStripDropDown parentDropDown = item.Owner as ToolStripDropDown;
+                ToolStripDropDown rootDropDown = this.DropDown as ToolStripDropDown;
+
+                // Khóa Menu không cho tự động đóng
+                if (parentDropDown != null) parentDropDown.AutoClose = false;
+                if (rootDropDown != null) rootDropDown.AutoClose = false;
+
+                // Tạo Menu Chuột Phải
+                ContextMenuStrip ctx = new ContextMenuStrip();
+                ctx.Items.Add("✏️ Rename", null, (s, ev) =>
+                {
+                    if (parentDropDown == null) return;
+
+                    int index = parentDropDown.Items.IndexOf(item);
+                    ToolStripTextBox editBox = new ToolStripTextBox();
+                    editBox.Text = item.Text;
+                    editBox.TextBox.BorderStyle = BorderStyle.FixedSingle;
+                    editBox.BackColor = Color.LightYellow;
+                    editBox.AutoSize = false;
+                    editBox.Size = item.Size;
+
+                    parentDropDown.SuspendLayout();
+                    item.Visible = false;
+                    parentDropDown.Items.Insert(index, editBox);
+                    parentDropDown.ResumeLayout();
+
+                    editBox.Focus();
+                    editBox.SelectAll();
+
+                    bool isCommitted = false;
+
+                    Action commitRename = () => {
+                        if (isCommitted) return;
+                        isCommitted = true;
+                        string newName = editBox.Text.Trim();
+
+                        if (!string.IsNullOrEmpty(newName) && newName != item.Name)
+                        {
+                            string oldName = item.Name;
+                            item.Name = newName;
+                            item.Text = newName;
+                            ChangeItemName(tabName, oldName, newName);
+                        }
+
+                        if (parentDropDown.IsHandleCreated)
+                        {
+                            parentDropDown.BeginInvoke((MethodInvoker)delegate {
+                                parentDropDown.Items.Remove(editBox);
+                                item.Visible = true;
+                                if (parentDropDown != null) parentDropDown.AutoClose = true;
+                                if (rootDropDown != null) rootDropDown.AutoClose = true;
+                            });
+                        }
+                    };
+
+                    editBox.TextBox.KeyDown += (snd, args) => {
+                        if (args.KeyCode == Keys.Enter)
+                        {
+                            args.Handled = true; args.SuppressKeyPress = true;
+                            commitRename();
+                        }
+                        else if (args.KeyCode == Keys.Escape)
+                        {
+                            args.Handled = true; args.SuppressKeyPress = true;
+                            isCommitted = true;
+                            if (parentDropDown.IsHandleCreated)
+                            {
+                                parentDropDown.BeginInvoke((MethodInvoker)delegate {
+                                    parentDropDown.Items.Remove(editBox);
+                                    item.Visible = true;
+                                    if (parentDropDown != null) parentDropDown.AutoClose = true;
+                                    if (rootDropDown != null) rootDropDown.AutoClose = true;
+                                });
+                            }
+                        }
+                    };
+                    editBox.TextBox.LostFocus += (snd, args) => commitRename();
+                });
+
+                ctx.Items.Add("🗑️ Remove", null, (s, ev) =>
+                {
+                    RemoveItem(tabName, item.Name);
+                    if (parentDropDown != null) parentDropDown.AutoClose = true;
+                    if (rootDropDown != null) rootDropDown.AutoClose = true;
+                });
+
+                ctx.Closed += (s, ev) => {
+                    // Trả lại khóa AutoClose nếu thao tác bị hủy
+                    if (parentDropDown != null && item.Visible) parentDropDown.AutoClose = true;
+                    if (rootDropDown != null && item.Visible) rootDropDown.AutoClose = true;
+                };
+
+                ctx.Show(Cursor.Position);
             }
         }
 
@@ -630,22 +653,15 @@ namespace CommaTool
             DocIO.Paste(GH_ClipboardType.System);
             System.Windows.Forms.Clipboard.Clear();
 
-            #region dịch chuyển document về vị trí con trỏ chuột
-
             PointF cursorPosition = Instances.ActiveCanvas.CursorCanvasPosition;
-
-            float totalX = 0;
-            float totalY = 0;
-            int objectCount = 0;
+            float totalX = 0; float totalY = 0; int objectCount = 0;
 
             foreach (IGH_DocumentObject obj in DocIO.Document.Objects)
             {
                 if (obj is GH_Group) continue;
 
                 PointF pivot = obj.Attributes.Pivot;
-                totalX += pivot.X;
-                totalY += pivot.Y;
-                objectCount++;
+                totalX += pivot.X; totalY += pivot.Y; objectCount++;
             }
 
             if (objectCount == 0) return;
@@ -660,8 +676,6 @@ namespace CommaTool
 
             DocIO.Document.TranslateObjects(offset, false);
 
-            #endregion
-
             DocIO.Document.SelectAll();
             DocIO.Document.ExpireSolution();
             DocIO.Document.MutateAllIds();
@@ -674,46 +688,34 @@ namespace CommaTool
             Doc.ScheduleSolution(10);
         }
 
+        public System.Drawing.Image ConvertStringToImage(string ImgStr)
+        {
+            using (MemoryStream memStream = new System.IO.MemoryStream(Convert.FromBase64String(ImgStr)))
+            {
+                System.Drawing.Image result = System.Drawing.Image.FromStream(memStream);
+                return result;
+            }
+        }
+
         private string ConvertImageToString(System.Drawing.Image ItemImage)
         {
             using (MemoryStream memStream = new System.IO.MemoryStream())
             {
                 ItemImage.Save(memStream, System.Drawing.Imaging.ImageFormat.Png);
                 string result = Convert.ToBase64String(memStream.ToArray());
-                memStream.Close();
-                return result;
-            }
-        }
-
-        public System.Drawing.Image ConvertStringToImage(string ImgStr)
-        {
-            using (MemoryStream memStream = new System.IO.MemoryStream(Convert.FromBase64String(ImgStr)))
-            {
-                System.Drawing.Image result = System.Drawing.Image.FromStream(memStream);
-                memStream.Close();
                 return result;
             }
         }
 
         public GH_Document Document
         {
-            get
-            {
-                return Grasshopper.Instances.ActiveCanvas.Document;
-            }
+            get { return Grasshopper.Instances.ActiveCanvas.Document; }
         }
 
         public EtoFormSelectDefinition SelectDefForm
         {
-            get
-            {
-                return mSelectDefForm;
-            }
-            set
-            {
-                mSelectDefForm = value;
-                base.Image = Properties.Resources.CommaBox;
-            }
+            get { return mSelectDefForm; }
+            set { mSelectDefForm = value; base.Image = Properties.Resources.CommaBox; }
         }
     }
 }
