@@ -7,8 +7,8 @@
     <ProjectGuid>{D461EDFC-072A-4200-958C-45E94859802B}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>CommaTool</RootNamespace>
-    <AssemblyName>CommaTool</AssemblyName>
+    <RootNamespace>Comma.GH.Container</RootNamespace>
+    <AssemblyName>Comma.GH.Container</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
