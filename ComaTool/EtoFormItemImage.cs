@@ -8,7 +8,6 @@ using SWF = System.Windows.Forms; // Alias cho ToolStripMenuItem
 
 namespace Comma.GH.Container
 {
-    // Kế thừa từ Eto.Forms.Form (Dành cho cửa sổ chạy song song, không khóa màn hình)
     public class EtoFormItemImage : Eto.Forms.Form
     {
         private ImageView PictureBox_Item;
@@ -22,7 +21,6 @@ namespace Comma.GH.Container
 
             if (sdImg != null)
             {
-                // Tính toán kích thước và vị trí (giữ nguyên logic gốc của bạn)
                 double ratio = (double)sdImg.Height / sdImg.Width;
                 int max = loc.X - Instances.DocumentEditor.Location.X - 10;
                 int w = Math.Min(max, sdImg.Width);
