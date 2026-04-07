@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     public static class CommaSecurity
     {

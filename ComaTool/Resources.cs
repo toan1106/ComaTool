@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Resources;
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     internal class Resources
     {
@@ -21,7 +21,7 @@ namespace CommaTool
             {
                 if (Resources.resourceMan == null)
                 {
-                    ResourceManager resourceManager = new ResourceManager("CommaTool.Properties.Resources", typeof(Resources).Assembly);
+                    ResourceManager resourceManager = new ResourceManager("Comma.GH.Container.Properties.Resources", typeof(Resources).Assembly);
                     Resources.resourceMan = resourceManager;
                 }
                 return Resources.resourceMan;

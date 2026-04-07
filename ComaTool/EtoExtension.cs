@@ -9,10 +9,10 @@ using System.Text;
 using System.Threading.Tasks;
 using Rhino.ApplicationSettings;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using CommaTool.Properties;
+using Comma.GH.Container.Properties;
 using System.Runtime;
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     public class EtoFileExtension:ConstructorSingleton<EtoFileExtension>
     {

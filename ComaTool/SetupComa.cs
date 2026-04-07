@@ -10,7 +10,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using Grasshopper.GUI.Ribbon;
 using Grasshopper.GUI;
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     public class SetupComa : GH_AssemblyPriority
     {

@@ -79,16 +79,7 @@
     <Compile Include="EtoFormTabItemOptions.cs" />
     <Compile Include="EtoExtension.cs" />
     <Compile Include="Extension.cs" />
-    <Compile Include="FormSelectDefinition.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormSelectDefinition.Designer.cs">
-      <DependentUpon>FormSelectDefinition.cs</DependentUpon>
-    </Compile>
     <Compile Include="FormItemImage.cs" />
-    <Compile Include="FormSelectDefinitionold.cs">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -105,15 +96,8 @@
     <Compile Include="Trial.cs" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="FormSelectDefinition.resx">
-      <DependentUpon>FormSelectDefinition.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="FormItemImage.resx">
       <DependentUpon>FormItemImage.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormSelectDefinitionold.resx">
-      <DependentUpon>FormSelectDefinitionold.cs</DependentUpon>
-      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -132,9 +116,7 @@
     <Content Include="Resources\CommaBox.ico" />
     <Content Include="Resources\CommaBox.png" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="EtoForm\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PreBuildEvent>

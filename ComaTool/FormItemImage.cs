@@ -6,7 +6,7 @@
 //using System.Threading.Tasks;
 //using System.Windows.Forms;
 
-//namespace CommaTool
+//namespace Comma.GH.Container
 //{
 //    public class FormItemImage : System.Windows.Forms.Form
 //    {

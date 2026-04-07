@@ -6,7 +6,7 @@ using Eto.Forms;
 using Eto.Drawing;
 using SWF = System.Windows.Forms; // Alias để xử lý ToolStripMenuItem của WinForms
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     // Kế thừa từ Eto.Forms.Dialog thay vì System.Windows.Forms.Form
     public class EtoFormTabItemOptions : Eto.Forms.Dialog

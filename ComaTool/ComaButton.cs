@@ -11,7 +11,7 @@ using System.Linq;
 using System.Windows.Forms;
 using System.Xml.Linq;
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     public class ComaButton : ToolStripSplitButton
     {
@@ -28,6 +28,34 @@ namespace CommaTool
         {
             get { return _commafilenames; }
             set { _commafilenames = value; }
+        }
+
+        private long _lastFolderState = 0;
+
+        private struct MenuItemData
+        {
+            public string TabName;
+            public string ItemName;
+            public Image ItemImage;
+            public string ItemData;
+            public string Description;
+        }
+
+        private long GetFolderState(string folder)
+        {
+            long state = 0;
+            try
+            {
+                var dirInfo = new DirectoryInfo(folder);
+                var files = dirInfo.GetFiles("*.xml");
+                state += files.Length;
+                foreach (var f in files)
+                {
+                    state ^= f.LastWriteTimeUtc.Ticks;
+                }
+            }
+            catch { }
+            return state;
         }
 
         #region New
@@ -73,6 +101,88 @@ namespace CommaTool
             Commafilenames = Extension.Instance.Getcommafilename();
 
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
+
+          
+            PreloadMenuAsync();
+        }
+
+        private void PreloadMenuAsync()
+        {
+            string folder = Extension.Instance.ComaFolderSetting;
+            if (!Directory.Exists(folder)) return;
+
+            System.Threading.Tasks.Task.Run(() => {
+                long currentState = GetFolderState(folder);
+                var parsedData = new List<MenuItemData>();
+                string[] files = Directory.GetFiles(folder, "*.xml");
+
+                foreach (string filePath in files)
+                {
+                    try
+                    {
+                        FileInfo fileInfo = new FileInfo(filePath);
+                        string[] split = fileInfo.Name.Split('.');
+
+                        if (split.Length >= 3)
+                        {
+                            string tabname = split[1];
+                            string itemname = split[2];
+                            string text = File.ReadAllText(filePath);
+                            string ItemData = "";
+                            System.Drawing.Image ItemImage = null;
+                            string description = "";
+
+                            if (text.Trim().StartsWith("<Fragment"))
+                            {
+                                GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
+                                gH_LooseChunk.Deserialize_Xml(text);
+                                if (gH_LooseChunk.Items.Count >= 3)
+                                {
+                                    ItemData = gH_LooseChunk.Items[0].ToString();
+                                    string imgStr = gH_LooseChunk.Items[1].ToString();
+                                    if (!string.IsNullOrEmpty(imgStr)) ItemImage = ConvertStringToImage(imgStr);
+                                    description = gH_LooseChunk.Items[2].ToString();
+                                }
+                            }
+                            else if (text.Contains("<Archive"))
+                            {
+                                ItemData = text;
+                            }
+
+                            if (!string.IsNullOrEmpty(ItemData))
+                            {
+                                parsedData.Add(new MenuItemData
+                                {
+                                    TabName = tabname,
+                                    ItemName = itemname,
+                                    ItemImage = ItemImage,
+                                    ItemData = ItemData,
+                                    Description = description
+                                });
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                if (Instances.ActiveCanvas != null)
+                {
+                    try
+                    {
+                        Instances.ActiveCanvas.BeginInvoke((MethodInvoker)delegate {
+                            if (_lastFolderState == currentState && base.DropDownItems.Count > 0) return;
+
+                            _lastFolderState = currentState;
+                            base.DropDownItems.Clear();
+                            foreach (var item in parsedData)
+                            {
+                                AddItem(item.TabName, item.ItemName, item.ItemImage, item.ItemData, item.Description, false);
+                            }
+                        });
+                    }
+                    catch { }
+                }
+            });
         }
 
         private void CopyFileToTemp(string sourcePath, string destinationPath)
@@ -108,9 +218,18 @@ namespace CommaTool
 
         private void ComaButton_DropDownOpening(object sender, EventArgs e)
         {
-            base.DropDownItems.Clear();
             string folder = Extension.Instance.ComaFolderSetting;
             if (!Directory.Exists(folder)) return;
+
+            long currentState = GetFolderState(folder);
+
+            if (currentState == _lastFolderState && base.DropDownItems.Count > 0)
+            {
+                return;
+            }
+
+            _lastFolderState = currentState;
+            base.DropDownItems.Clear();
 
             string[] files = Directory.GetFiles(folder, "*.xml");
             foreach (string filePath in files)
@@ -167,7 +286,6 @@ namespace CommaTool
 
         public bool AddItem(string TabName, string ItemName, System.Drawing.Image ItemImage, string ItemData, string description, bool Save)
         {
-            // GIỜ ITEM CHỈ LÀ MỘT NÚT BẤM BÌNH THƯỜNG, KHÔNG CÒN DROP DOWN (MŨI TÊN) NỮA
             ToolStripMenuItem Item = new ToolStripMenuItem(ItemName, ItemImage);
             Item.MouseDown += ClickedItem;
             Item.Name = ItemName;
@@ -215,9 +333,6 @@ namespace CommaTool
             return string.Format("Comma.{0}.{1}", TabName, ItemName);
         }
 
-        // ====================================================================
-        // HỆ THỐNG ĐỔI TÊN / XÓA BẰNG CÁCH CAN THIỆP THẲNG VÀO FILE XML
-        // ====================================================================
         public void RemoveTab(string TabName)
         {
             base.DropDownItems.RemoveByKey(TabName);
@@ -362,9 +477,6 @@ namespace CommaTool
             SelectDefForm.ShowModal();
         }
 
-        // ====================================================================
-        // MENU CHUỘT PHẢI DÀNH CHO TAB 
-        // ====================================================================
         private void ClickedTab(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Right)
@@ -457,9 +569,6 @@ namespace CommaTool
 
         public System.Windows.Forms.ToolStripMenuItem DroppingItem;
 
-        // ====================================================================
-        // MENU CHUỘT PHẢI DÀNH CHO ITEM (ĐỔI TÊN / XÓA)
-        // ====================================================================
         private void ClickedItem(object sender, MouseEventArgs e)
         {
             var item = sender as ToolStripMenuItem;
@@ -474,18 +583,15 @@ namespace CommaTool
             }
             else if (e.Button == MouseButtons.Right)
             {
-                // Truy xuất Tên Tab mẹ để hỗ trợ thao tác File
                 var parentTab = item.OwnerItem as ToolStripMenuItem;
                 string tabName = parentTab != null ? parentTab.Name : "";
 
                 ToolStripDropDown parentDropDown = item.Owner as ToolStripDropDown;
                 ToolStripDropDown rootDropDown = this.DropDown as ToolStripDropDown;
 
-                // Khóa Menu không cho tự động đóng
                 if (parentDropDown != null) parentDropDown.AutoClose = false;
                 if (rootDropDown != null) rootDropDown.AutoClose = false;
 
-                // Tạo Menu Chuột Phải
                 ContextMenuStrip ctx = new ContextMenuStrip();
                 ctx.Items.Add("✏️ Rename", null, (s, ev) =>
                 {
@@ -565,7 +671,6 @@ namespace CommaTool
                 });
 
                 ctx.Closed += (s, ev) => {
-                    // Trả lại khóa AutoClose nếu thao tác bị hủy
                     if (parentDropDown != null && item.Visible) parentDropDown.AutoClose = true;
                     if (rootDropDown != null && item.Visible) rootDropDown.AutoClose = true;
                 };

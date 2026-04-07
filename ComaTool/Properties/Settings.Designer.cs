@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace CommaTool.Properties {
+namespace Comma.GH.Container.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]

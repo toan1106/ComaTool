@@ -13,7 +13,7 @@ using System.Xml.Linq;
 using SD = System.Drawing;
 using SWF = System.Windows.Forms;
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     public class EtoFormSelectDefinition : Eto.Forms.Dialog
     {

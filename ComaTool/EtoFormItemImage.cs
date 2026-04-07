@@ -6,7 +6,7 @@ using System.IO;
 using SD = System.Drawing; // Alias cho hệ tọa độ và ảnh của WinForms
 using SWF = System.Windows.Forms; // Alias cho ToolStripMenuItem
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     // Kế thừa từ Eto.Forms.Form (Dành cho cửa sổ chạy song song, không khóa màn hình)
     public class EtoFormItemImage : Eto.Forms.Form

@@ -5,18 +5,18 @@ using System.IO;
 using System.Windows.Forms;
 using GH_IO.Serialization;
 using Grasshopper;
+using Grasshopper.GUI.Canvas.Interaction; // Thư viện cho chức năng Drop
 using Grasshopper.Kernel;
 
-namespace CommaTool
+namespace Comma.GH.Container
 {
     public class ComaSearchBox : ToolStripTextBox
     {
         private ComaButton _comaOwner;
-        private ToolStripDropDown _searchPopup;
-        private FlowLayoutPanel _listPanel;
+        private FlowLayoutPanel _popupPanel;
         private bool _isPlaceholder = true;
 
-        // BỘ NHỚ ĐỆM (CACHE) SIÊU TỐC TRÊN RAM
+        // BỘ NHỚ ĐỆM (CACHE) TRÊN RAM
         private struct CacheItem
         {
             public string TabName;
@@ -38,31 +38,18 @@ namespace CommaTool
             this.Text = "🔍 Search...";
             this.ForeColor = Color.Gray;
 
-            // =========================================================
-            // TẠO POPUP BẰNG CHUẨN TOOLSTRIP (KHÔNG LỖI CLICK 2 LẦN)
-            // =========================================================
-            _searchPopup = new ToolStripDropDown();
-            _searchPopup.Padding = Padding.Empty;
-            _searchPopup.Margin = Padding.Empty;
-            _searchPopup.AutoClose = true;
+            // KHỞI TẠO BẢNG PANEL TÀNG HÌNH GẮN TRỰC TIẾP LÊN CANVAS
+            _popupPanel = new FlowLayoutPanel();
+            _popupPanel.Visible = false;
+            _popupPanel.FlowDirection = FlowDirection.TopDown;
+            _popupPanel.WrapContents = false;
+            _popupPanel.AutoScroll = true;
+            _popupPanel.BackColor = Color.White;
+            _popupPanel.BorderStyle = BorderStyle.FixedSingle;
+            _popupPanel.Margin = Padding.Empty;
+            _popupPanel.MaximumSize = new Size(400, 300);
 
-            _listPanel = new FlowLayoutPanel();
-            _listPanel.FlowDirection = FlowDirection.TopDown;
-            _listPanel.WrapContents = false;
-            _listPanel.AutoScroll = true;
-            _listPanel.BackColor = Color.White;
-            _listPanel.Margin = Padding.Empty;
-            _listPanel.MaximumSize = new Size(250, 300);
-            _listPanel.AutoSize = true;
-
-            ToolStripControlHost host = new ToolStripControlHost(_listPanel);
-            host.Padding = Padding.Empty;
-            host.Margin = Padding.Empty;
-            _searchPopup.Items.Add(host);
-
-            // =========================================================
-            // SỰ KIỆN FOCUS VÀ GÕ CHỮ
-            // =========================================================
+            // XỬ LÝ FOCUS VÀ HIỂN THỊ
             this.GotFocus += (s, e) => {
                 if (_isPlaceholder || this.Text == "🔍 Search...")
                 {
@@ -71,11 +58,16 @@ namespace CommaTool
                     this.ForeColor = Color.Black;
                 }
                 this.BackColor = Color.White;
-                LoadCache();
+
+                // GỌI ĐỌC FILE DẠNG CHẠY NGẦM (ASYNC) ĐỂ KHÔNG BỊ KHỰNG CHUỘT
+                LoadCache(runAsync: true);
             };
 
             this.LostFocus += (s, e) => {
-                if (_searchPopup.Visible) return;
+                if (_popupPanel.ContainsFocus) return;
+
+                _popupPanel.Visible = false;
+
                 if (string.IsNullOrWhiteSpace(this.Text))
                 {
                     _isPlaceholder = true;
@@ -85,13 +77,29 @@ namespace CommaTool
                 this.BackColor = Color.WhiteSmoke;
             };
 
-            // Tìm kiếm LIVE ngay lập tức, không dùng Timer gây tịt ngòi
             this.TextChanged += OnSearching;
         }
 
-        private void LoadCache()
+        // =========================================================
+        // BỘ MÁY ĐỌC FILE ĐƯỢC NÂNG CẤP (HỖ TRỢ ĐA LUỒNG)
+        // =========================================================
+        private void LoadCache(bool runAsync)
         {
-            _cache.Clear();
+            if (runAsync)
+            {
+                // Task.Run giúp việc đọc ổ cứng chạy ngầm, không làm đơ giao diện Grasshopper
+                System.Threading.Tasks.Task.Run(() => DoLoadCache());
+            }
+            else
+            {
+                // Khi đổi tên/Xóa file thì phải đọc ngay để giao diện cập nhật kịp
+                DoLoadCache();
+            }
+        }
+
+        private void DoLoadCache()
+        {
+            var tempCache = new List<CacheItem>();
             try
             {
                 string folder = Extension.Instance.ComaFolderSetting;
@@ -127,13 +135,16 @@ namespace CommaTool
 
                             if (!string.IsNullOrEmpty(itemData))
                             {
-                                _cache.Add(new CacheItem { TabName = split[1], ItemName = split[2], FilePath = f, ItemData = itemData, ItemImage = itemImage, Description = description });
+                                tempCache.Add(new CacheItem { TabName = split[1], ItemName = split[2], FilePath = f, ItemData = itemData, ItemImage = itemImage, Description = description });
                             }
                         }
                     }
                 }
             }
             catch { }
+
+            // Tráo đổi dữ liệu với RAM chính ngay lập tức (Atomic)
+            _cache = tempCache;
         }
 
         private Image ResizeImage(Image img, int width, int height)
@@ -148,25 +159,42 @@ namespace CommaTool
             return b;
         }
 
+        private void ShowPopup()
+        {
+            if (Instances.ActiveCanvas == null) return;
+
+            if (_popupPanel.Parent != Instances.ActiveCanvas)
+            {
+                Instances.ActiveCanvas.Controls.Add(_popupPanel);
+            }
+
+            Point screenPt = this.Control.PointToScreen(new Point(0, this.Control.Height));
+            Point clientPt = Instances.ActiveCanvas.PointToClient(screenPt);
+            _popupPanel.Location = clientPt;
+
+            if (!_popupPanel.Visible) _popupPanel.Visible = true;
+            _popupPanel.BringToFront();
+        }
+
         private void OnSearching(object sender, EventArgs e)
         {
             if (_isPlaceholder) return;
 
             string keyword = this.Text.Trim().ToLower();
 
-            _listPanel.SuspendLayout();
-            foreach (Control ctrl in _listPanel.Controls) ctrl.Dispose();
-            _listPanel.Controls.Clear();
+            _popupPanel.SuspendLayout();
+            foreach (Control ctrl in _popupPanel.Controls) ctrl.Dispose();
+            _popupPanel.Controls.Clear();
 
-            // Nếu gõ rỗng -> Đóng menu ngay
+            // Gõ rỗng -> Đóng dứt khoát
             if (string.IsNullOrEmpty(keyword))
             {
-                _searchPopup.Close();
-                _listPanel.ResumeLayout();
+                _popupPanel.Visible = false;
+                _popupPanel.ResumeLayout();
                 return;
             }
 
-            if (_cache.Count == 0) LoadCache();
+            if (_cache.Count == 0) LoadCache(runAsync: false);
 
             int resultCount = 0;
 
@@ -174,131 +202,111 @@ namespace CommaTool
             {
                 if (item.ItemName.ToLower().Contains(keyword) || item.TabName.ToLower().Contains(keyword))
                 {
-                    // ==============================================================
-                    // BÍ QUYẾT TỐI THƯỢNG: DÙNG PANEL ĐỂ CHỐNG "NHẢY KẾT QUẢ LUNG TUNG"
-                    // WinForms sẽ không nhận diện đây là Menu, không cướp chữ của bạn
-                    // ==============================================================
-                    Panel row = new Panel();
-                    row.Size = new Size(230, 28);
-                    row.Margin = Padding.Empty;
-                    row.BackColor = Color.White;
-                    row.Cursor = Cursors.Hand;
-
-                    // Đặt Enabled = false cho các con bên trong để Panel nhận trọn vẹn Click
-                    PictureBox pic = new PictureBox();
-                    pic.Image = ResizeImage(item.ItemImage, 18, 18);
-                    pic.Size = new Size(18, 18);
-                    pic.Location = new Point(5, 5);
-                    pic.SizeMode = PictureBoxSizeMode.Zoom;
-                    pic.Enabled = false;
-
-                    Label lbl = new Label();
-                    lbl.Text = item.ItemName;
-                    lbl.Location = new Point(28, 6);
-                    lbl.AutoSize = true;
-                    lbl.Enabled = false;
-
-                    row.Controls.Add(pic);
-                    row.Controls.Add(lbl);
+                    Button itemBtn = new Button();
+                    itemBtn.Text = "  " + item.ItemName;
+                    itemBtn.Image = ResizeImage(item.ItemImage, 18, 18);
+                    itemBtn.TextImageRelation = TextImageRelation.ImageBeforeText;
+                    itemBtn.ImageAlign = ContentAlignment.MiddleLeft;
+                    itemBtn.TextAlign = ContentAlignment.MiddleLeft;
+                    itemBtn.FlatStyle = FlatStyle.Flat;
+                    itemBtn.FlatAppearance.BorderSize = 0;
+                    itemBtn.FlatAppearance.MouseOverBackColor = Color.LightSkyBlue;
+                    itemBtn.BackColor = Color.White;
+                    itemBtn.Width = 380; // Giữ nguyên độ rộng bự cho dễ nhìn
+                    itemBtn.Height = 28;
+                    itemBtn.Margin = new Padding(0);
+                    itemBtn.Cursor = Cursors.Hand;
 
                     ToolTip tt = new ToolTip();
-                    tt.SetToolTip(row, $"Tab: {item.TabName}\n{item.Description}");
+                    tt.SetToolTip(itemBtn, $"Tab: {item.TabName}\n{item.Description}");
 
-                    // Hiệu ứng Hover
-                    row.MouseEnter += (s, ev) => row.BackColor = Color.LightSkyBlue;
-                    row.MouseLeave += (s, ev) => row.BackColor = Color.White;
+                    // MENU CHUỘT PHẢI ĐỔI TÊN/XÓA
+                    ContextMenuStrip ctx = new ContextMenuStrip();
+                    ctx.Items.Add("✏️ Rename", null, (s, ev) =>
+                    {
+                        TextBox editBox = new TextBox();
+                        editBox.Text = item.ItemName;
+                        editBox.Width = itemBtn.Width;
+                        editBox.Height = itemBtn.Height;
+                        editBox.Margin = new Padding(0);
+                        editBox.BorderStyle = BorderStyle.FixedSingle;
+                        editBox.BackColor = Color.LightYellow;
 
-                    // Chuột Trái Thả Khối, Chuột Phải Mở Context Menu
-                    row.MouseDown += (s, ev) =>
+                        int index = _popupPanel.Controls.IndexOf(itemBtn);
+                        _popupPanel.Controls.Remove(itemBtn);
+                        _popupPanel.Controls.Add(editBox);
+                        _popupPanel.Controls.SetChildIndex(editBox, index);
+
+                        editBox.Focus();
+                        editBox.SelectAll();
+
+                        bool isCommitted = false;
+                        Action commitRename = () => {
+                            if (isCommitted) return;
+                            isCommitted = true;
+                            string newName = editBox.Text.Trim();
+                            if (!string.IsNullOrEmpty(newName) && newName != item.ItemName)
+                            {
+                                _comaOwner.ChangeItemName(item.TabName, item.ItemName, newName);
+                                LoadCache(runAsync: false); // Đọc file bằng luồng chính để giao diện cập nhật ngay
+                            }
+                            OnSearching(null, null);
+                            this.TextBox.Focus();
+                        };
+
+                        editBox.KeyDown += (snd, args) => {
+                            if (args.KeyCode == Keys.Enter) { args.SuppressKeyPress = true; commitRename(); }
+                            else if (args.KeyCode == Keys.Escape) { isCommitted = true; OnSearching(null, null); this.TextBox.Focus(); }
+                        };
+                        editBox.LostFocus += (snd, args) => commitRename();
+                    });
+
+                    ctx.Items.Add("🗑️ Remove", null, (s, ev) =>
+                    {
+                        _comaOwner.RemoveItem(item.TabName, item.ItemName);
+                        LoadCache(runAsync: false);
+                        OnSearching(null, null);
+                        this.TextBox.Focus();
+                    });
+
+                    itemBtn.ContextMenuStrip = ctx;
+
+                    // CLICK TRÁI -> THẢ KHỐI
+                    itemBtn.MouseDown += (s, ev) =>
                     {
                         if (ev.Button == MouseButtons.Left)
                         {
-                            _searchPopup.Close();
+                            _popupPanel.Visible = false;
                             this.Text = "";
 
                             ToolStripMenuItem dummyItem = new ToolStripMenuItem();
                             dummyItem.Tag = item.ItemData;
 
                             _comaOwner.DroppingItem = dummyItem;
-                            Instances.ActiveCanvas.ActiveInteraction = new Grasshopper.GUI.Canvas.Interaction.GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
-                        }
-                        else if (ev.Button == MouseButtons.Right)
-                        {
-                            _searchPopup.AutoClose = false;
-
-                            ContextMenuStrip ctx = new ContextMenuStrip();
-                            ctx.Items.Add("✏️ Rename", null, (s2, ev2) =>
-                            {
-                                TextBox editBox = new TextBox();
-                                editBox.Text = item.ItemName;
-                                editBox.Location = new Point(28, 4);
-                                editBox.Size = new Size(150, 20);
-                                editBox.BorderStyle = BorderStyle.FixedSingle;
-                                editBox.BackColor = Color.LightYellow;
-
-                                row.Controls.Add(editBox);
-                                editBox.BringToFront();
-                                editBox.Focus();
-                                editBox.SelectAll();
-
-                                bool isCommitted = false;
-                                Action commitRename = () => {
-                                    if (isCommitted) return;
-                                    isCommitted = true;
-                                    string newName = editBox.Text.Trim();
-                                    if (!string.IsNullOrEmpty(newName) && newName != item.ItemName)
-                                    {
-                                        _comaOwner.ChangeItemName(item.TabName, item.ItemName, newName);
-                                        LoadCache();
-                                    }
-                                    _searchPopup.AutoClose = true;
-                                    OnSearching(null, null); // Render lại list tìm kiếm
-                                };
-
-                                editBox.KeyDown += (snd, args) => {
-                                    if (args.KeyCode == Keys.Enter) { args.SuppressKeyPress = true; commitRename(); }
-                                    else if (args.KeyCode == Keys.Escape) { isCommitted = true; _searchPopup.AutoClose = true; OnSearching(null, null); }
-                                };
-                                editBox.LostFocus += (snd, args) => commitRename();
-                            });
-
-                            ctx.Items.Add("🗑️ Remove", null, (s2, ev2) =>
-                            {
-                                _comaOwner.RemoveItem(item.TabName, item.ItemName);
-                                LoadCache();
-                                _searchPopup.AutoClose = true;
-                                OnSearching(null, null);
-                            });
-
-                            ctx.Closed += (s2, ev2) => {
-                                _searchPopup.AutoClose = true;
-                            };
-                            ctx.Show(Cursor.Position);
+                            Instances.ActiveCanvas.ActiveInteraction = new GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
                         }
                     };
 
-                    _listPanel.Controls.Add(row);
+                    _popupPanel.Controls.Add(itemBtn);
                     resultCount++;
                     if (resultCount >= 15) break;
                 }
             }
 
-            _listPanel.ResumeLayout();
+            if (resultCount > 0)
+            {
+                _popupPanel.Height = Math.Min(resultCount * 28 + 2, 300);
+            }
+
+            _popupPanel.ResumeLayout();
 
             if (resultCount > 0)
             {
-                if (!_searchPopup.Visible)
-                {
-                    Point pt = this.Control.PointToScreen(new Point(0, this.Control.Height));
-                    _searchPopup.Show(pt);
-                }
-
-                // Trả lại Con Trỏ Chuột ngay lập tức cho ô nhập liệu
-                this.TextBox.Focus();
+                ShowPopup();
             }
             else
             {
-                _searchPopup.Close();
+                _popupPanel.Visible = false;
             }
         }
     }
