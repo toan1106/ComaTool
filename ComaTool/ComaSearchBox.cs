@@ -16,7 +16,6 @@ namespace Comma.GH.Container
         private FlowLayoutPanel _popupPanel;
         private bool _isPlaceholder = true;
 
-        // BỘ NHỚ ĐỆM (CACHE) TRÊN RAM
         private struct CacheItem
         {
             public string TabName;
@@ -38,7 +37,6 @@ namespace Comma.GH.Container
             this.Text = "🔍 Search...";
             this.ForeColor = Color.Gray;
 
-            // KHỞI TẠO BẢNG PANEL TÀNG HÌNH GẮN TRỰC TIẾP LÊN CANVAS
             _popupPanel = new FlowLayoutPanel();
             _popupPanel.Visible = false;
             _popupPanel.FlowDirection = FlowDirection.TopDown;
@@ -49,7 +47,6 @@ namespace Comma.GH.Container
             _popupPanel.Margin = Padding.Empty;
             _popupPanel.MaximumSize = new Size(400, 300);
 
-            // XỬ LÝ FOCUS VÀ HIỂN THỊ
             this.GotFocus += (s, e) => {
                 if (_isPlaceholder || this.Text == "🔍 Search...")
                 {
@@ -59,7 +56,6 @@ namespace Comma.GH.Container
                 }
                 this.BackColor = Color.White;
 
-                // GỌI ĐỌC FILE DẠNG CHẠY NGẦM (ASYNC) ĐỂ KHÔNG BỊ KHỰNG CHUỘT
                 LoadCache(runAsync: true);
             };
 
@@ -80,19 +76,15 @@ namespace Comma.GH.Container
             this.TextChanged += OnSearching;
         }
 
-        // =========================================================
-        // BỘ MÁY ĐỌC FILE ĐƯỢC NÂNG CẤP (HỖ TRỢ ĐA LUỒNG)
-        // =========================================================
+    
         private void LoadCache(bool runAsync)
         {
             if (runAsync)
             {
-                // Task.Run giúp việc đọc ổ cứng chạy ngầm, không làm đơ giao diện Grasshopper
                 System.Threading.Tasks.Task.Run(() => DoLoadCache());
             }
             else
             {
-                // Khi đổi tên/Xóa file thì phải đọc ngay để giao diện cập nhật kịp
                 DoLoadCache();
             }
         }
@@ -143,7 +135,6 @@ namespace Comma.GH.Container
             }
             catch { }
 
-            // Tráo đổi dữ liệu với RAM chính ngay lập tức (Atomic)
             _cache = tempCache;
         }
 
@@ -212,7 +203,7 @@ namespace Comma.GH.Container
                     itemBtn.FlatAppearance.BorderSize = 0;
                     itemBtn.FlatAppearance.MouseOverBackColor = Color.LightSkyBlue;
                     itemBtn.BackColor = Color.White;
-                    itemBtn.Width = 380; // Giữ nguyên độ rộng bự cho dễ nhìn
+                    itemBtn.Width = 380; 
                     itemBtn.Height = 28;
                     itemBtn.Margin = new Padding(0);
                     itemBtn.Cursor = Cursors.Hand;
@@ -220,7 +211,6 @@ namespace Comma.GH.Container
                     ToolTip tt = new ToolTip();
                     tt.SetToolTip(itemBtn, $"Tab: {item.TabName}\n{item.Description}");
 
-                    // MENU CHUỘT PHẢI ĐỔI TÊN/XÓA
                     ContextMenuStrip ctx = new ContextMenuStrip();
                     ctx.Items.Add("✏️ Rename", null, (s, ev) =>
                     {
@@ -248,7 +238,7 @@ namespace Comma.GH.Container
                             if (!string.IsNullOrEmpty(newName) && newName != item.ItemName)
                             {
                                 _comaOwner.ChangeItemName(item.TabName, item.ItemName, newName);
-                                LoadCache(runAsync: false); // Đọc file bằng luồng chính để giao diện cập nhật ngay
+                                LoadCache(runAsync: false); 
                             }
                             OnSearching(null, null);
                             this.TextBox.Focus();
@@ -271,7 +261,6 @@ namespace Comma.GH.Container
 
                     itemBtn.ContextMenuStrip = ctx;
 
-                    // CLICK TRÁI -> THẢ KHỐI
                     itemBtn.MouseDown += (s, ev) =>
                     {
                         if (ev.Button == MouseButtons.Left)
