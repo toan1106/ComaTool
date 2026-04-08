@@ -31,12 +31,16 @@ namespace Comma.GH.Container
             set { _commafilenames = value; }
         }
 
-        // BẢNG MÀU UI
+        private Color clrBack = ColorTranslator.FromHtml("#FFFFFF");
+        private Color clrWeak = ColorTranslator.FromHtml("#F5F5F5");
+        private Color clrFore = ColorTranslator.FromHtml("#7F7F7F");
+        private Color clrStark = ColorTranslator.FromHtml("#000000");
+        private Color clrFirm = ColorTranslator.FromHtml("#333333");
+        private Color clrTeal = ColorTranslator.FromHtml("#008C99");
         private Color clrSuccess = ColorTranslator.FromHtml("#20A39E");
         private Color clrError = ColorTranslator.FromHtml("#E30022");
-        private Color clrBack = ColorTranslator.FromHtml("#FFFFFF");
 
-        private long _lastFolderState = 0;
+        private string _lastFolderState = "";
 
         private struct MenuItemData
         {
@@ -47,21 +51,26 @@ namespace Comma.GH.Container
             public string Description;
         }
 
-        private long GetFolderState(string folder)
+        private string GetFolderState(string folder)
         {
-            long state = 0;
             try
             {
                 var dirInfo = new DirectoryInfo(folder);
                 var files = dirInfo.GetFiles("*.xml");
-                state += files.Length;
+
+                Array.Sort(files, (a, b) => a.Name.CompareTo(b.Name));
+
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
                 foreach (var f in files)
                 {
-                    state ^= f.LastWriteTimeUtc.Ticks;
+                    sb.Append(f.Name).Append("|").Append(f.Length).Append("|").Append(f.LastWriteTimeUtc.Ticks).Append(";");
                 }
+                return sb.ToString();
             }
-            catch { }
-            return state;
+            catch
+            {
+                return "";
+            }
         }
 
         #region New
@@ -117,7 +126,7 @@ namespace Comma.GH.Container
             if (!Directory.Exists(folder)) return;
 
             System.Threading.Tasks.Task.Run(() => {
-                long currentState = GetFolderState(folder);
+                string currentState = GetFolderState(folder);
                 var parsedData = new List<MenuItemData>();
                 string[] files = Directory.GetFiles(folder, "*.xml");
 
@@ -225,7 +234,7 @@ namespace Comma.GH.Container
             string folder = Extension.Instance.ComaFolderSetting;
             if (!Directory.Exists(folder)) return;
 
-            long currentState = GetFolderState(folder);
+            string currentState = GetFolderState(folder);
             if (currentState == _lastFolderState && base.DropDownItems.Count > 0)
             {
                 return;
@@ -513,9 +522,6 @@ namespace Comma.GH.Container
                     parentDropDown.Items.Insert(index, editBox);
                     parentDropDown.ResumeLayout();
 
-                    editBox.Focus();
-                    editBox.SelectAll();
-
                     bool isCommitted = false;
                     Action commitRename = () => {
                         if (isCommitted) return;
@@ -558,7 +564,12 @@ namespace Comma.GH.Container
                             }
                         }
                     };
-                    editBox.TextBox.LostFocus += (snd, args) => commitRename();
+
+                    parentDropDown.BeginInvoke((MethodInvoker)delegate {
+                        editBox.Focus();
+                        editBox.SelectAll();
+                        editBox.TextBox.LostFocus += (snd, args) => commitRename();
+                    });
                 };
 
                 ToolStripMenuItem menuRemoveTab = new ToolStripMenuItem("🗑️ Remove Tab");
@@ -573,7 +584,7 @@ namespace Comma.GH.Container
                 ctx.Items.Add(menuRemoveTab);
 
                 ctx.Closed += (s, ev) => {
-                    parentDropDown.AutoClose = true;
+                    if (tab.Visible) parentDropDown.AutoClose = true;
                 };
                 ctx.Show(Cursor.Position);
             }
@@ -626,9 +637,6 @@ namespace Comma.GH.Container
                     parentDropDown.Items.Insert(index, editBox);
                     parentDropDown.ResumeLayout();
 
-                    editBox.Focus();
-                    editBox.SelectAll();
-
                     bool isCommitted = false;
 
                     Action commitRename = () => {
@@ -676,7 +684,12 @@ namespace Comma.GH.Container
                             }
                         }
                     };
-                    editBox.TextBox.LostFocus += (snd, args) => commitRename();
+
+                    parentDropDown.BeginInvoke((MethodInvoker)delegate {
+                        editBox.Focus();
+                        editBox.SelectAll();
+                        editBox.TextBox.LostFocus += (snd, args) => commitRename();
+                    });
                 };
 
                 ToolStripMenuItem menuRemove = new ToolStripMenuItem("🗑️ Remove");

@@ -17,7 +17,6 @@ namespace Comma.GH.Container
         private FlowLayoutPanel _popupPanel;
         private bool _isPlaceholder = true;
 
-        // ĐỊNH NGHĨA BẢNG MÀU UI CỦA BẠN
         private Color clrBack = ColorTranslator.FromHtml("#FFFFFF");
         private Color clrWeak = ColorTranslator.FromHtml("#F5F5F5");
         private Color clrFore = ColorTranslator.FromHtml("#7F7F7F");
@@ -44,8 +43,6 @@ namespace Comma.GH.Container
 
             this.Size = new Size(130, 24);
             this.BorderStyle = BorderStyle.FixedSingle;
-
-            // Trạng thái nghỉ (Weak)
             this.BackColor = clrWeak;
             this.Text = "🔍 Search...";
             this.ForeColor = clrFore;
@@ -55,10 +52,12 @@ namespace Comma.GH.Container
             _popupPanel.FlowDirection = FlowDirection.TopDown;
             _popupPanel.WrapContents = false;
             _popupPanel.AutoScroll = true;
-            _popupPanel.BackColor = clrBack; // Nền menu màu trắng
+            _popupPanel.BackColor = clrBack;
             _popupPanel.BorderStyle = BorderStyle.FixedSingle;
-            _popupPanel.Margin = Padding.Empty;
-            _popupPanel.MaximumSize = new Size(400, 300);
+            _popupPanel.Margin = new Padding(0);
+            _popupPanel.Padding = new Padding(0); 
+
+            _popupPanel.MaximumSize = new Size(800, 450); 
 
             this.GotFocus += (s, e) => {
                 if (_isPlaceholder || this.Text == "🔍 Search...")
@@ -67,7 +66,7 @@ namespace Comma.GH.Container
                     this.Text = "";
                 }
                 this.BackColor = clrBack;
-                this.ForeColor = clrStark; // Chữ đậm khi gõ
+                this.ForeColor = clrStark;
                 LoadCache(runAsync: true);
             };
 
@@ -186,6 +185,21 @@ namespace Comma.GH.Container
 
             if (_cache.Count == 0) LoadCache(runAsync: false);
 
+            int maxBtnWidth = 370;
+            int tempCount = 0;
+
+            foreach (var item in _cache)
+            {
+                if (item.ItemName.ToLower().Contains(keyword) || item.TabName.ToLower().Contains(keyword))
+                {
+                    int w = TextRenderer.MeasureText("  " + item.ItemName, this.Font).Width + 50;
+                    if (w > maxBtnWidth) maxBtnWidth = w;
+
+                    tempCount++;
+                    if (tempCount >= 50) break; 
+                }
+            }
+
             int resultCount = 0;
 
             foreach (var item in _cache)
@@ -201,10 +215,9 @@ namespace Comma.GH.Container
                     itemBtn.FlatStyle = FlatStyle.Flat;
                     itemBtn.FlatAppearance.BorderSize = 0;
 
-                    // Màu mặc định
                     itemBtn.BackColor = clrBack;
                     itemBtn.ForeColor = clrFirm;
-                    itemBtn.Width = 380;
+                    itemBtn.Width = maxBtnWidth;
                     itemBtn.Height = 28;
                     itemBtn.Margin = new Padding(0);
                     itemBtn.Cursor = Cursors.Hand;
@@ -212,22 +225,20 @@ namespace Comma.GH.Container
                     ToolTip tt = new ToolTip();
                     tt.SetToolTip(itemBtn, $"Tab: {item.TabName}\n{item.Description}");
 
-                    // Hiệu ứng Hover màu TEAL
                     itemBtn.MouseEnter += (s, ev) => {
                         itemBtn.BackColor = clrTeal;
-                        itemBtn.ForeColor = clrBack; // Đổi chữ thành trắng cho dễ đọc
+                        itemBtn.ForeColor = clrBack;
                     };
                     itemBtn.MouseLeave += (s, ev) => {
                         itemBtn.BackColor = clrBack;
                         itemBtn.ForeColor = clrFirm;
                     };
 
-                    // MENU CHUỘT PHẢI
                     ContextMenuStrip ctx = new ContextMenuStrip();
                     ctx.BackColor = clrBack;
 
                     ToolStripMenuItem menuRename = new ToolStripMenuItem("✏️ Rename");
-                    menuRename.ForeColor = clrSuccess; // Chữ màu Xanh Ngọc
+                    menuRename.ForeColor = clrSuccess;
                     menuRename.Click += (s, ev) =>
                     {
                         TextBox editBox = new TextBox();
@@ -237,51 +248,76 @@ namespace Comma.GH.Container
                         editBox.Margin = new Padding(0);
                         editBox.BorderStyle = BorderStyle.FixedSingle;
                         editBox.BackColor = Color.LightYellow;
+                        editBox.Font = itemBtn.Font;
 
                         int index = _popupPanel.Controls.IndexOf(itemBtn);
-                        _popupPanel.Controls.Remove(itemBtn);
+
+                        itemBtn.Visible = false;
                         _popupPanel.Controls.Add(editBox);
                         _popupPanel.Controls.SetChildIndex(editBox, index);
-
-                        editBox.Focus();
-                        editBox.SelectAll();
 
                         bool isCommitted = false;
                         Action commitRename = () => {
                             if (isCommitted) return;
                             isCommitted = true;
                             string newName = editBox.Text.Trim();
+
                             if (!string.IsNullOrEmpty(newName) && newName != item.ItemName)
                             {
                                 _comaOwner.ChangeItemName(item.TabName, item.ItemName, newName);
                                 LoadCache(runAsync: false);
                             }
+
+                            _popupPanel.Controls.Remove(editBox);
                             OnSearching(null, null);
-                            this.TextBox.Focus();
+
+                            this.Control.BeginInvoke((MethodInvoker)delegate {
+                                this.TextBox.Focus();
+                            });
                         };
 
                         editBox.KeyDown += (snd, args) => {
-                            if (args.KeyCode == Keys.Enter) { args.SuppressKeyPress = true; commitRename(); }
-                            else if (args.KeyCode == Keys.Escape) { isCommitted = true; OnSearching(null, null); this.TextBox.Focus(); }
+                            if (args.KeyCode == Keys.Enter)
+                            {
+                                args.Handled = true;
+                                args.SuppressKeyPress = true;
+                                commitRename();
+                            }
+                            else if (args.KeyCode == Keys.Escape)
+                            {
+                                isCommitted = true;
+                                _popupPanel.Controls.Remove(editBox);
+                                itemBtn.Visible = true;
+                                this.Control.BeginInvoke((MethodInvoker)delegate {
+                                    this.TextBox.Focus();
+                                });
+                            }
                         };
-                        editBox.LostFocus += (snd, args) => commitRename();
+
+                        _popupPanel.BeginInvoke((MethodInvoker)delegate {
+                            editBox.Focus();
+                            editBox.SelectAll();
+                            editBox.LostFocus += (snd, args) => commitRename();
+                        });
                     };
 
                     ToolStripMenuItem menuRemove = new ToolStripMenuItem("🗑️ Remove");
-                    menuRemove.ForeColor = clrError; // Chữ màu Đỏ Error
+                    menuRemove.ForeColor = clrError;
                     menuRemove.Click += (s, ev) =>
                     {
                         _comaOwner.RemoveItem(item.TabName, item.ItemName);
                         LoadCache(runAsync: false);
                         OnSearching(null, null);
-                        this.TextBox.Focus();
+
+                        this.Control.BeginInvoke((MethodInvoker)delegate {
+                            this.TextBox.Focus();
+                        });
                     };
 
                     ctx.Items.Add(menuRename);
                     ctx.Items.Add(menuRemove);
                     itemBtn.ContextMenuStrip = ctx;
 
-                    // CLICK TRÁI -> THẢ KHỐI
                     itemBtn.MouseDown += (s, ev) =>
                     {
                         if (ev.Button == MouseButtons.Left)
@@ -299,11 +335,25 @@ namespace Comma.GH.Container
 
                     _popupPanel.Controls.Add(itemBtn);
                     resultCount++;
-                    if (resultCount >= 15) break;
+                    if (resultCount >= 50) break; 
                 }
             }
 
-            if (resultCount > 0) _popupPanel.Height = Math.Min(resultCount * 28 + 2, 300);
+            if (resultCount > 0)
+            {
+                int exactHeight = resultCount * 28 + 4; 
+                int panelWidth = maxBtnWidth + 4; 
+
+                if (exactHeight > 450)
+                {
+                    exactHeight = 450; 
+                    panelWidth += SystemInformation.VerticalScrollBarWidth + 5;
+                }
+
+                if (panelWidth > 800) panelWidth = 800; 
+
+                _popupPanel.Size = new Size(panelWidth, exactHeight);
+            }
 
             _popupPanel.ResumeLayout();
 
