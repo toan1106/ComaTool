@@ -17,6 +17,7 @@ namespace Comma.GH.Container
         private FlowLayoutPanel _popupPanel;
         private bool _isPlaceholder = true;
 
+        // BẢNG MÀU UI
         private Color clrBack = ColorTranslator.FromHtml("#FFFFFF");
         private Color clrWeak = ColorTranslator.FromHtml("#F5F5F5");
         private Color clrFore = ColorTranslator.FromHtml("#7F7F7F");
@@ -35,7 +36,11 @@ namespace Comma.GH.Container
             public string Description;
             public Image ItemImage;
         }
+
         private List<CacheItem> _cache = new List<CacheItem>();
+        private List<Button> _buttonPool = new List<Button>();
+        private ToolTip _sharedToolTip = new ToolTip();
+        private string _lastFolderState = "";
 
         public ComaSearchBox(ComaButton owner)
         {
@@ -55,9 +60,8 @@ namespace Comma.GH.Container
             _popupPanel.BackColor = clrBack;
             _popupPanel.BorderStyle = BorderStyle.FixedSingle;
             _popupPanel.Margin = new Padding(0);
-            _popupPanel.Padding = new Padding(0); 
-
-            _popupPanel.MaximumSize = new Size(800, 450); 
+            _popupPanel.Padding = new Padding(0);
+            _popupPanel.MaximumSize = new Size(800, 450);
 
             this.GotFocus += (s, e) => {
                 if (_isPlaceholder || this.Text == "🔍 Search...")
@@ -67,14 +71,14 @@ namespace Comma.GH.Container
                 }
                 this.BackColor = clrBack;
                 this.ForeColor = clrStark;
-                LoadCache(runAsync: true);
+
+                // Khi trỏ chuột vào, quét xem có ai dán thêm file mới không (chạy ngầm)
+                PreloadCacheAsync();
             };
 
             this.LostFocus += (s, e) => {
                 if (_popupPanel.ContainsFocus) return;
-
                 _popupPanel.Visible = false;
-
                 if (string.IsNullOrWhiteSpace(this.Text))
                 {
                     _isPlaceholder = true;
@@ -85,54 +89,101 @@ namespace Comma.GH.Container
             };
 
             this.TextChanged += OnSearching;
+
+            // =========================================================
+            // 2 TUYỆT CHIÊU TRỊ DỨT ĐIỂM LAG LẦN ĐẦU TIÊN
+            // =========================================================
+            PreloadCacheAsync();  // 1. Chạy ngầm đọc file từ lúc GH mới mở
+            PreWarmObjectPool();  // 2. Ép WinForms "đúc" sẵn 30 nút bấm giấu đi
         }
 
-        private void LoadCache(bool runAsync)
+        // Tạo sẵn 30 Nút bấm và Menu để chống lag cho cú gõ đầu tiên
+        private void PreWarmObjectPool()
         {
-            if (runAsync) System.Threading.Tasks.Task.Run(() => DoLoadCache());
-            else DoLoadCache();
+            _popupPanel.SuspendLayout();
+            for (int i = 0; i < 30; i++)
+            {
+                Button btn = GetOrCreateButton(i);
+                btn.Visible = false;
+            }
+            _popupPanel.ResumeLayout();
         }
 
-        private void DoLoadCache()
+        private string GetFolderState(string folder)
+        {
+            try
+            {
+                var dirInfo = new DirectoryInfo(folder);
+                var files = dirInfo.GetFiles("*.xml");
+                Array.Sort(files, (a, b) => a.Name.CompareTo(b.Name));
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                foreach (var f in files)
+                {
+                    sb.Append(f.Name).Append("|").Append(f.Length).Append("|").Append(f.LastWriteTimeUtc.Ticks).Append(";");
+                }
+                return sb.ToString();
+            }
+            catch { return ""; }
+        }
+
+        private void PreloadCacheAsync()
+        {
+            string folder = Extension.Instance.ComaFolderSetting;
+            if (!Directory.Exists(folder)) return;
+
+            System.Threading.Tasks.Task.Run(() => {
+                string currentState = GetFolderState(folder);
+
+                // Tránh load lại nếu thư mục không có gì thay đổi
+                if (currentState == _lastFolderState && _cache.Count > 0) return;
+
+                DoLoadCache(folder);
+                _lastFolderState = currentState;
+            });
+        }
+
+        private void DoLoadCache(string folder)
         {
             var tempCache = new List<CacheItem>();
             try
             {
-                string folder = Extension.Instance.ComaFolderSetting;
-                if (Directory.Exists(folder))
+                string[] files = Directory.GetFiles(folder, "*.xml");
+                foreach (var f in files)
                 {
-                    string[] files = Directory.GetFiles(folder, "*.xml");
-                    foreach (var f in files)
+                    string[] split = Path.GetFileName(f).Split('.');
+                    if (split.Length >= 3 && split[0] == "Comma")
                     {
-                        string[] split = Path.GetFileName(f).Split('.');
-                        if (split.Length >= 3 && split[0] == "Comma")
+                        string text = File.ReadAllText(f);
+                        string itemData = "";
+                        Image itemImage = null;
+                        string description = "";
+
+                        if (text.Trim().StartsWith("<Fragment"))
                         {
-                            string text = File.ReadAllText(f);
-                            string itemData = "";
-                            Image itemImage = null;
-                            string description = "";
-
-                            if (text.Trim().StartsWith("<Fragment"))
+                            GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
+                            try { gH_LooseChunk.Deserialize_Xml(text); } catch { continue; }
+                            if (gH_LooseChunk.Items.Count >= 3)
                             {
-                                GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
-                                try { gH_LooseChunk.Deserialize_Xml(text); } catch { continue; }
-                                if (gH_LooseChunk.Items.Count >= 3)
+                                itemData = gH_LooseChunk.Items[0].ToString();
+                                string imgStr = gH_LooseChunk.Items[1].ToString();
+
+                                // Nén sẵn hình để không chiếm dụng CPU khi gõ chữ
+                                if (!string.IsNullOrEmpty(imgStr))
                                 {
-                                    itemData = gH_LooseChunk.Items[0].ToString();
-                                    string imgStr = gH_LooseChunk.Items[1].ToString();
-                                    if (!string.IsNullOrEmpty(imgStr)) itemImage = _comaOwner.ConvertStringToImage(imgStr);
-                                    description = gH_LooseChunk.Items[2].ToString();
+                                    Image rawImg = _comaOwner.ConvertStringToImage(imgStr);
+                                    itemImage = ResizeImage(rawImg, 18, 18);
                                 }
+                                description = gH_LooseChunk.Items[2].ToString();
                             }
-                            else if (text.Contains("<Archive"))
-                            {
-                                itemData = text;
-                            }
+                        }
+                        else if (text.Contains("<Archive"))
+                        {
+                            itemData = text;
+                        }
 
-                            if (!string.IsNullOrEmpty(itemData))
-                            {
-                                tempCache.Add(new CacheItem { TabName = split[1], ItemName = split[2], FilePath = f, ItemData = itemData, ItemImage = itemImage, Description = description });
-                            }
+                        if (!string.IsNullOrEmpty(itemData))
+                        {
+                            tempCache.Add(new CacheItem { TabName = split[1], ItemName = split[2], FilePath = f, ItemData = itemData, ItemImage = itemImage, Description = description });
                         }
                     }
                 }
@@ -166,199 +217,195 @@ namespace Comma.GH.Container
             _popupPanel.BringToFront();
         }
 
+        private Button GetOrCreateButton(int index)
+        {
+            if (index < _buttonPool.Count) return _buttonPool[index];
+
+            Button itemBtn = new Button();
+            itemBtn.TextImageRelation = TextImageRelation.ImageBeforeText;
+            itemBtn.ImageAlign = ContentAlignment.MiddleLeft;
+            itemBtn.TextAlign = ContentAlignment.MiddleLeft;
+            itemBtn.FlatStyle = FlatStyle.Flat;
+            itemBtn.FlatAppearance.BorderSize = 0;
+            itemBtn.BackColor = clrBack;
+            itemBtn.ForeColor = clrFirm;
+            itemBtn.Height = 28;
+            itemBtn.Margin = new Padding(0);
+            itemBtn.Cursor = Cursors.Hand;
+
+            itemBtn.MouseEnter += (s, ev) => {
+                itemBtn.BackColor = clrTeal;
+                itemBtn.ForeColor = clrBack;
+            };
+            itemBtn.MouseLeave += (s, ev) => {
+                itemBtn.BackColor = clrBack;
+                itemBtn.ForeColor = clrFirm;
+            };
+
+            ContextMenuStrip ctx = new ContextMenuStrip();
+            ctx.BackColor = clrBack;
+
+            ToolStripMenuItem menuRename = new ToolStripMenuItem("✏️ Rename");
+            menuRename.ForeColor = clrSuccess;
+            menuRename.Click += (s, ev) =>
+            {
+                CacheItem item = (CacheItem)itemBtn.Tag;
+
+                TextBox editBox = new TextBox();
+                editBox.Text = item.ItemName;
+                editBox.Width = itemBtn.Width;
+                editBox.Height = itemBtn.Height;
+                editBox.Margin = new Padding(0);
+                editBox.BorderStyle = BorderStyle.FixedSingle;
+                editBox.BackColor = Color.LightYellow;
+                editBox.Font = itemBtn.Font;
+
+                int panelIndex = _popupPanel.Controls.IndexOf(itemBtn);
+                itemBtn.Visible = false;
+                _popupPanel.Controls.Add(editBox);
+                _popupPanel.Controls.SetChildIndex(editBox, panelIndex);
+
+                bool isCommitted = false;
+                Action commitRename = () => {
+                    if (isCommitted) return;
+                    isCommitted = true;
+                    string newName = editBox.Text.Trim();
+
+                    if (!string.IsNullOrEmpty(newName) && newName != item.ItemName)
+                    {
+                        _comaOwner.ChangeItemName(item.TabName, item.ItemName, newName);
+                        PreloadCacheAsync(); // Yêu cầu tải lại ngầm
+                    }
+
+                    _popupPanel.Controls.Remove(editBox);
+                    OnSearching(null, null);
+                    this.Control.BeginInvoke((MethodInvoker)delegate { this.TextBox.Focus(); });
+                };
+
+                editBox.KeyDown += (snd, args) => {
+                    if (args.KeyCode == Keys.Enter) { args.Handled = true; args.SuppressKeyPress = true; commitRename(); }
+                    else if (args.KeyCode == Keys.Escape)
+                    {
+                        isCommitted = true;
+                        _popupPanel.Controls.Remove(editBox);
+                        itemBtn.Visible = true;
+                        this.Control.BeginInvoke((MethodInvoker)delegate { this.TextBox.Focus(); });
+                    }
+                };
+
+                _popupPanel.BeginInvoke((MethodInvoker)delegate {
+                    editBox.Focus();
+                    editBox.SelectAll();
+                    editBox.LostFocus += (snd, args) => commitRename();
+                });
+            };
+
+            ToolStripMenuItem menuRemove = new ToolStripMenuItem("🗑️ Remove");
+            menuRemove.ForeColor = clrError;
+            menuRemove.Click += (s, ev) =>
+            {
+                CacheItem item = (CacheItem)itemBtn.Tag;
+                _comaOwner.RemoveItem(item.TabName, item.ItemName);
+                PreloadCacheAsync();
+                OnSearching(null, null);
+                this.Control.BeginInvoke((MethodInvoker)delegate { this.TextBox.Focus(); });
+            };
+
+            ctx.Items.Add(menuRename);
+            ctx.Items.Add(menuRemove);
+            itemBtn.ContextMenuStrip = ctx;
+
+            itemBtn.MouseDown += (s, ev) =>
+            {
+                if (ev.Button == MouseButtons.Left)
+                {
+                    CacheItem item = (CacheItem)itemBtn.Tag;
+                    _popupPanel.Visible = false;
+                    this.Text = "";
+                    ToolStripMenuItem dummyItem = new ToolStripMenuItem();
+                    dummyItem.Tag = item.ItemData;
+                    _comaOwner.DroppingItem = dummyItem;
+                    Instances.ActiveCanvas.ActiveInteraction = new GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
+                }
+            };
+
+            _buttonPool.Add(itemBtn);
+            _popupPanel.Controls.Add(itemBtn);
+            return itemBtn;
+        }
+
         private void OnSearching(object sender, EventArgs e)
         {
             if (_isPlaceholder) return;
 
             string keyword = this.Text.Trim().ToLower();
 
-            _popupPanel.SuspendLayout();
-            foreach (Control ctrl in _popupPanel.Controls) ctrl.Dispose();
-            _popupPanel.Controls.Clear();
-
             if (string.IsNullOrEmpty(keyword))
             {
                 _popupPanel.Visible = false;
-                _popupPanel.ResumeLayout();
                 return;
             }
 
-            if (_cache.Count == 0) LoadCache(runAsync: false);
+            // Phòng hờ nếu người dùng mở lên gõ nhanh đến mức background chưa kịp load (rất hiếm)
+            if (_cache.Count == 0) DoLoadCache(Extension.Instance.ComaFolderSetting);
 
+            _popupPanel.SuspendLayout();
+
+            var matches = new List<CacheItem>();
             int maxBtnWidth = 370;
-            int tempCount = 0;
 
             foreach (var item in _cache)
             {
                 if (item.ItemName.ToLower().Contains(keyword) || item.TabName.ToLower().Contains(keyword))
                 {
+                    matches.Add(item);
                     int w = TextRenderer.MeasureText("  " + item.ItemName, this.Font).Width + 50;
                     if (w > maxBtnWidth) maxBtnWidth = w;
-
-                    tempCount++;
-                    if (tempCount >= 50) break; 
+                    if (matches.Count >= 50) break;
                 }
             }
 
-            int resultCount = 0;
-
-            foreach (var item in _cache)
+            for (int i = 0; i < matches.Count; i++)
             {
-                if (item.ItemName.ToLower().Contains(keyword) || item.TabName.ToLower().Contains(keyword))
-                {
-                    Button itemBtn = new Button();
-                    itemBtn.Text = "  " + item.ItemName;
-                    itemBtn.Image = ResizeImage(item.ItemImage, 18, 18);
-                    itemBtn.TextImageRelation = TextImageRelation.ImageBeforeText;
-                    itemBtn.ImageAlign = ContentAlignment.MiddleLeft;
-                    itemBtn.TextAlign = ContentAlignment.MiddleLeft;
-                    itemBtn.FlatStyle = FlatStyle.Flat;
-                    itemBtn.FlatAppearance.BorderSize = 0;
+                var item = matches[i];
+                Button btn = GetOrCreateButton(i);
 
-                    itemBtn.BackColor = clrBack;
-                    itemBtn.ForeColor = clrFirm;
-                    itemBtn.Width = maxBtnWidth;
-                    itemBtn.Height = 28;
-                    itemBtn.Margin = new Padding(0);
-                    itemBtn.Cursor = Cursors.Hand;
+                btn.Text = "  " + item.ItemName;
+                btn.Image = item.ItemImage;
+                btn.Tag = item;
+                btn.Width = maxBtnWidth;
 
-                    ToolTip tt = new ToolTip();
-                    tt.SetToolTip(itemBtn, $"Tab: {item.TabName}\n{item.Description}");
+                _sharedToolTip.SetToolTip(btn, $"Tab: {item.TabName}\n{item.Description}");
 
-                    itemBtn.MouseEnter += (s, ev) => {
-                        itemBtn.BackColor = clrTeal;
-                        itemBtn.ForeColor = clrBack;
-                    };
-                    itemBtn.MouseLeave += (s, ev) => {
-                        itemBtn.BackColor = clrBack;
-                        itemBtn.ForeColor = clrFirm;
-                    };
-
-                    ContextMenuStrip ctx = new ContextMenuStrip();
-                    ctx.BackColor = clrBack;
-
-                    ToolStripMenuItem menuRename = new ToolStripMenuItem("✏️ Rename");
-                    menuRename.ForeColor = clrSuccess;
-                    menuRename.Click += (s, ev) =>
-                    {
-                        TextBox editBox = new TextBox();
-                        editBox.Text = item.ItemName;
-                        editBox.Width = itemBtn.Width;
-                        editBox.Height = itemBtn.Height;
-                        editBox.Margin = new Padding(0);
-                        editBox.BorderStyle = BorderStyle.FixedSingle;
-                        editBox.BackColor = Color.LightYellow;
-                        editBox.Font = itemBtn.Font;
-
-                        int index = _popupPanel.Controls.IndexOf(itemBtn);
-
-                        itemBtn.Visible = false;
-                        _popupPanel.Controls.Add(editBox);
-                        _popupPanel.Controls.SetChildIndex(editBox, index);
-
-                        bool isCommitted = false;
-                        Action commitRename = () => {
-                            if (isCommitted) return;
-                            isCommitted = true;
-                            string newName = editBox.Text.Trim();
-
-                            if (!string.IsNullOrEmpty(newName) && newName != item.ItemName)
-                            {
-                                _comaOwner.ChangeItemName(item.TabName, item.ItemName, newName);
-                                LoadCache(runAsync: false);
-                            }
-
-                            _popupPanel.Controls.Remove(editBox);
-                            OnSearching(null, null);
-
-                            this.Control.BeginInvoke((MethodInvoker)delegate {
-                                this.TextBox.Focus();
-                            });
-                        };
-
-                        editBox.KeyDown += (snd, args) => {
-                            if (args.KeyCode == Keys.Enter)
-                            {
-                                args.Handled = true;
-                                args.SuppressKeyPress = true;
-                                commitRename();
-                            }
-                            else if (args.KeyCode == Keys.Escape)
-                            {
-                                isCommitted = true;
-                                _popupPanel.Controls.Remove(editBox);
-                                itemBtn.Visible = true;
-                                this.Control.BeginInvoke((MethodInvoker)delegate {
-                                    this.TextBox.Focus();
-                                });
-                            }
-                        };
-
-                        _popupPanel.BeginInvoke((MethodInvoker)delegate {
-                            editBox.Focus();
-                            editBox.SelectAll();
-                            editBox.LostFocus += (snd, args) => commitRename();
-                        });
-                    };
-
-                    ToolStripMenuItem menuRemove = new ToolStripMenuItem("🗑️ Remove");
-                    menuRemove.ForeColor = clrError;
-                    menuRemove.Click += (s, ev) =>
-                    {
-                        _comaOwner.RemoveItem(item.TabName, item.ItemName);
-                        LoadCache(runAsync: false);
-                        OnSearching(null, null);
-
-                        this.Control.BeginInvoke((MethodInvoker)delegate {
-                            this.TextBox.Focus();
-                        });
-                    };
-
-                    ctx.Items.Add(menuRename);
-                    ctx.Items.Add(menuRemove);
-                    itemBtn.ContextMenuStrip = ctx;
-
-                    itemBtn.MouseDown += (s, ev) =>
-                    {
-                        if (ev.Button == MouseButtons.Left)
-                        {
-                            _popupPanel.Visible = false;
-                            this.Text = "";
-
-                            ToolStripMenuItem dummyItem = new ToolStripMenuItem();
-                            dummyItem.Tag = item.ItemData;
-
-                            _comaOwner.DroppingItem = dummyItem;
-                            Instances.ActiveCanvas.ActiveInteraction = new GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
-                        }
-                    };
-
-                    _popupPanel.Controls.Add(itemBtn);
-                    resultCount++;
-                    if (resultCount >= 50) break; 
-                }
+                if (!btn.Visible) btn.Visible = true;
             }
 
-            if (resultCount > 0)
+            for (int i = matches.Count; i < _buttonPool.Count; i++)
             {
-                int exactHeight = resultCount * 28 + 4; 
-                int panelWidth = maxBtnWidth + 4; 
+                if (_buttonPool[i].Visible) _buttonPool[i].Visible = false;
+            }
+
+            if (matches.Count > 0)
+            {
+                int exactHeight = matches.Count * 28 + 4;
+                int panelWidth = maxBtnWidth + 4;
 
                 if (exactHeight > 450)
                 {
-                    exactHeight = 450; 
+                    exactHeight = 450;
                     panelWidth += SystemInformation.VerticalScrollBarWidth + 5;
                 }
-
-                if (panelWidth > 800) panelWidth = 800; 
+                if (panelWidth > 800) panelWidth = 800;
 
                 _popupPanel.Size = new Size(panelWidth, exactHeight);
+                ShowPopup();
+            }
+            else
+            {
+                _popupPanel.Visible = false;
             }
 
             _popupPanel.ResumeLayout();
-
-            if (resultCount > 0) ShowPopup();
-            else _popupPanel.Visible = false;
         }
     }
 }
