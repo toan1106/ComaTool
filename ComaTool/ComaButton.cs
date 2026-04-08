@@ -1,4 +1,5 @@
-﻿using GH_IO.Serialization;
+﻿using Comma.GH.Container;
+using GH_IO.Serialization;
 using GH_IO.Types;
 using Grasshopper;
 using Grasshopper.Kernel;
@@ -29,6 +30,11 @@ namespace Comma.GH.Container
             get { return _commafilenames; }
             set { _commafilenames = value; }
         }
+
+        // BẢNG MÀU UI
+        private Color clrSuccess = ColorTranslator.FromHtml("#20A39E");
+        private Color clrError = ColorTranslator.FromHtml("#E30022");
+        private Color clrBack = ColorTranslator.FromHtml("#FFFFFF");
 
         private long _lastFolderState = 0;
 
@@ -102,7 +108,6 @@ namespace Comma.GH.Container
 
             Instances.ActiveCanvas.MouseDown += DropBrickClick;
 
-          
             PreloadMenuAsync();
         }
 
@@ -188,7 +193,6 @@ namespace Comma.GH.Container
         private void CopyFileToTemp(string sourcePath, string destinationPath)
         {
             string tempFile = Path.GetTempFileName();
-
             try
             {
                 File.Copy(sourcePath, tempFile, overwrite: true);
@@ -222,7 +226,6 @@ namespace Comma.GH.Container
             if (!Directory.Exists(folder)) return;
 
             long currentState = GetFolderState(folder);
-
             if (currentState == _lastFolderState && base.DropDownItems.Count > 0)
             {
                 return;
@@ -488,7 +491,11 @@ namespace Comma.GH.Container
                 parentDropDown.AutoClose = false;
 
                 ContextMenuStrip ctx = new ContextMenuStrip();
-                ctx.Items.Add("✏️ Rename Tab", null, (s, ev) =>
+                ctx.BackColor = clrBack;
+
+                ToolStripMenuItem menuRenameTab = new ToolStripMenuItem("✏️ Rename Tab");
+                menuRenameTab.ForeColor = clrSuccess;
+                menuRenameTab.Click += (s, ev) =>
                 {
                     tab.DropDown.Close();
                     tab.DropDownItems.Clear();
@@ -552,13 +559,18 @@ namespace Comma.GH.Container
                         }
                     };
                     editBox.TextBox.LostFocus += (snd, args) => commitRename();
-                });
+                };
 
-                ctx.Items.Add("🗑️ Remove Tab", null, (s, ev) =>
+                ToolStripMenuItem menuRemoveTab = new ToolStripMenuItem("🗑️ Remove Tab");
+                menuRemoveTab.ForeColor = clrError;
+                menuRemoveTab.Click += (s, ev) =>
                 {
                     RemoveTab(tab.Name);
                     parentDropDown.AutoClose = true;
-                });
+                };
+
+                ctx.Items.Add(menuRenameTab);
+                ctx.Items.Add(menuRemoveTab);
 
                 ctx.Closed += (s, ev) => {
                     parentDropDown.AutoClose = true;
@@ -593,7 +605,11 @@ namespace Comma.GH.Container
                 if (rootDropDown != null) rootDropDown.AutoClose = false;
 
                 ContextMenuStrip ctx = new ContextMenuStrip();
-                ctx.Items.Add("✏️ Rename", null, (s, ev) =>
+                ctx.BackColor = clrBack;
+
+                ToolStripMenuItem menuRename = new ToolStripMenuItem("✏️ Rename");
+                menuRename.ForeColor = clrSuccess;
+                menuRename.Click += (s, ev) =>
                 {
                     if (parentDropDown == null) return;
 
@@ -661,14 +677,19 @@ namespace Comma.GH.Container
                         }
                     };
                     editBox.TextBox.LostFocus += (snd, args) => commitRename();
-                });
+                };
 
-                ctx.Items.Add("🗑️ Remove", null, (s, ev) =>
+                ToolStripMenuItem menuRemove = new ToolStripMenuItem("🗑️ Remove");
+                menuRemove.ForeColor = clrError;
+                menuRemove.Click += (s, ev) =>
                 {
                     RemoveItem(tabName, item.Name);
                     if (parentDropDown != null) parentDropDown.AutoClose = true;
                     if (rootDropDown != null) rootDropDown.AutoClose = true;
-                });
+                };
+
+                ctx.Items.Add(menuRename);
+                ctx.Items.Add(menuRemove);
 
                 ctx.Closed += (s, ev) => {
                     if (parentDropDown != null && item.Visible) parentDropDown.AutoClose = true;
