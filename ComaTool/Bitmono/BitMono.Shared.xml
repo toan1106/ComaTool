@@ -1,0 +1,442 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>BitMono.Shared</name>
+    </assembly>
+    <members>
+        <member name="T:BitMono.Shared.Configuration.SettingsLoader">
+            <summary>
+            Simple JSON-based settings loader.
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.Configuration.SettingsLoader.Load``1(System.String)">
+            <summary>
+            Loads settings from a JSON file.
+            </summary>
+            <typeparam name="T">Settings type</typeparam>
+            <param name="jsonPath">Path to the JSON file</param>
+            <returns>Deserialized settings object, or new instance if file doesn't exist</returns>
+        </member>
+        <member name="M:BitMono.Shared.Configuration.SettingsLoader.LoadWithVariables``1(System.String,System.Collections.Generic.Dictionary{System.String,System.String})">
+            <summary>
+            Loads settings from a JSON file with variable substitution.
+            Variables in format {{variableName}} will be replaced.
+            </summary>
+            <typeparam name="T">Settings type</typeparam>
+            <param name="jsonPath">Path to the JSON file</param>
+            <param name="variables">Dictionary of variable names and values to substitute</param>
+            <returns>Deserialized settings object, or new instance if file doesn't exist</returns>
+        </member>
+        <member name="M:BitMono.Shared.Configuration.SettingsLoader.Save``1(``0,System.String,System.Boolean)">
+            <summary>
+            Saves settings to a JSON file.
+            </summary>
+            <typeparam name="T">Settings type</typeparam>
+            <param name="settings">Settings object to save</param>
+            <param name="jsonPath">Path to save the JSON file</param>
+            <param name="indented">Whether to format with indentation</param>
+        </member>
+        <member name="T:BitMono.Shared.DependencyInjection.Container">
+            <summary>
+            Lightweight inversion of control container for dependency injection.
+            Ported from Microsoft MinIoC with enhancements.
+            </summary>
+        </member>
+        <member name="T:BitMono.Shared.DependencyInjection.Container.IScope">
+            <summary>
+            Represents a scope in which per-scope objects are instantiated a single time
+            </summary>
+        </member>
+        <member name="T:BitMono.Shared.DependencyInjection.Container.IRegisteredType">
+            <summary>
+            IRegisteredType is returned by Container.Register and allows further configuration for the registration
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.IRegisteredType.AsSingleton">
+            <summary>
+            Make registered type a singleton
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.IRegisteredType.PerScope">
+            <summary>
+            Make registered type a per-scope type (single instance within a Scope)
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.#ctor">
+            <summary>
+            Creates a new instance of IoC Container
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.Register(System.Type,System.Func{System.Object})">
+            <summary>
+            Registers a factory function which will be called to resolve the specified interface
+            </summary>
+            <param name="interface">Interface to register</param>
+            <param name="factory">Factory function</param>
+            <returns></returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.Register(System.Type,System.Type)">
+            <summary>
+            Registers an implementation type for the specified interface
+            </summary>
+            <param name="interface">Interface to register</param>
+            <param name="implementation">Implementing type</param>
+            <returns></returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.Register``2">
+            <summary>
+            Registers an implementation type for the specified interface
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.Register(System.Type)">
+            <summary>
+            Registers an implementation type for itself and all of its implemented interfaces.
+            </summary>
+            <param name="implementation">Implementing type</param>
+            <returns></returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.Register``1">
+            <summary>
+            Registers an implementation type for the specified type
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.Register``1(System.Func{System.Object})">
+            <summary>
+            Registers a factory function which will be called to resolve the specified interface
+            </summary>
+            <param name="factory">Factory function</param>
+            <returns></returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.Register``1(``0)">
+            <summary>
+            Registers the given instance as the service for T.
+            You can still call .AsSingleton() or .PerScope() on the returned IRegisteredType,
+            but since it's a concrete instance, you will almost always want AsSingleton().
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.IsRegistered(System.Type)">
+            <summary>
+            Checks if a type is registered in the container
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.IsRegistered``1">
+            <summary>
+            Checks if a type is registered in the container
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.GetService(System.Type)">
+            <summary>
+            Returns the object registered for the given type, if registered
+            </summary>
+            <param name="type">Type as registered with the container</param>
+            <returns>Instance of the registered type, if registered; otherwise null</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.CreateScope">
+            <summary>
+            Creates a new scope
+            </summary>
+            <returns>Scope object</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.Container.Dispose">
+            <summary>
+            Disposes any IDisposable objects owned by this container.
+            </summary>
+        </member>
+        <member name="T:BitMono.Shared.DependencyInjection.ContainerExtensions">
+            <summary>
+            Extension methods for Container
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.Resolve``1(BitMono.Shared.DependencyInjection.IBitMonoServiceProvider)">
+            <summary>
+            Returns an implementation of the specified interface
+            </summary>
+            <typeparam name="T">Interface type</typeparam>
+            <param name="provider">Service provider instance</param>
+            <returns>Object implementing the interface</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.GetRequiredService``1(BitMono.Shared.DependencyInjection.IBitMonoServiceProvider)">
+            <summary>
+            Returns an implementation of the specified interface, or throws if not found
+            </summary>
+            <typeparam name="T">Interface type</typeparam>
+            <param name="provider">Service provider instance</param>
+            <returns>Object implementing the interface</returns>
+            <exception cref="T:System.InvalidOperationException">Thrown when service is not registered</exception>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.GetService``1(BitMono.Shared.DependencyInjection.IBitMonoServiceProvider)">
+            <summary>
+            Returns an implementation of the specified interface, or default if not found
+            </summary>
+            <typeparam name="T">Interface type</typeparam>
+            <param name="provider">Service provider instance</param>
+            <returns>Object implementing the interface, or default</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.Register``1(BitMono.Shared.DependencyInjection.Container,System.Type)">
+            <summary>
+            Registers an implementation type for the specified interface
+            </summary>
+            <typeparam name="T">Interface to register</typeparam>
+            <param name="container">This container instance</param>
+            <param name="type">Implementing type</param>
+            <returns>IRegisteredType object</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.Register``2(BitMono.Shared.DependencyInjection.Container)">
+            <summary>
+            Registers an implementation type for the specified interface
+            </summary>
+            <typeparam name="TInterface">Interface to register</typeparam>
+            <typeparam name="TImplementation">Implementing type</typeparam>
+            <param name="container">This container instance</param>
+            <returns>IRegisteredType object</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.Register``1(BitMono.Shared.DependencyInjection.Container,System.Func{``0})">
+            <summary>
+            Registers a factory function which will be called to resolve the specified interface
+            </summary>
+            <typeparam name="T">Interface to register</typeparam>
+            <param name="container">This container instance</param>
+            <param name="factory">Factory method</param>
+            <returns>IRegisteredType object</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.RegisterAssemblyTypes(BitMono.Shared.DependencyInjection.Container,System.Reflection.Assembly[],System.Type,System.Func{System.Type,System.Boolean})">
+            <summary>
+            Registers all public types in assemblies implementing the specified interface.
+            </summary>
+            <param name="container">Container instance</param>
+            <param name="assemblies">Assemblies to scan</param>
+            <param name="interfaceType">Interface type to look for</param>
+            <param name="filter">Optional filter function</param>
+            <returns>Container for chaining</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.RegisterClosedTypesOf(BitMono.Shared.DependencyInjection.Container,System.Reflection.Assembly[],System.Type,System.Func{System.Type,System.Boolean})">
+            <summary>
+            Registers all closed types of an open generic interface.
+            For example, registers all implementations of ICriticalAnalyzer&lt;T&gt;.
+            </summary>
+            <param name="container">Container instance</param>
+            <param name="assemblies">Assemblies to scan</param>
+            <param name="openGenericType">Open generic type (e.g. typeof(ICriticalAnalyzer&lt;&gt;))</param>
+            <param name="filter">Optional filter function</param>
+            <returns>Container for chaining</returns>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.ContainerExtensions.RegisterCollection``1(BitMono.Shared.DependencyInjection.Container,System.Reflection.Assembly[],System.Func{System.Type,System.Boolean})">
+            <summary>
+            Registers all types implementing an interface and allows resolving them as a collection.
+            </summary>
+            <typeparam name="T">Interface type</typeparam>
+            <param name="container">Container instance</param>
+            <param name="assemblies">Assemblies to scan</param>
+            <param name="filter">Optional filter function</param>
+            <returns>Container for chaining</returns>
+        </member>
+        <member name="T:BitMono.Shared.DependencyInjection.IBitMonoServiceProvider">
+            <summary>
+            Custom service provider interface to resolve services from the container.
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.DependencyInjection.IBitMonoServiceProvider.GetService(System.Type)">
+            <summary>
+            Returns the object registered for the given type, if registered.
+            </summary>
+            <param name="serviceType">Type as registered with the container</param>
+            <returns>Instance of the registered type, if registered; otherwise null</returns>
+        </member>
+        <member name="T:BitMono.Shared.KnownConfigNames">
+            <summary>
+            Contains the known configuration file names used throughout BitMono.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.KnownConfigNames.Criticals">
+            <summary>
+            The default criticals configuration file name.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.KnownConfigNames.Logging">
+            <summary>
+            The default logging configuration file name.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.KnownConfigNames.Obfuscation">
+            <summary>
+            The default obfuscation configuration file name.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.KnownConfigNames.Protections">
+            <summary>
+            The default protections configuration file name.
+            </summary>
+        </member>
+        <member name="T:BitMono.Shared.Logging.ILogger">
+            <summary>
+            Lightweight logging interface compatible with Serilog's common patterns.
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.Debug(System.String,System.Object[])">
+            <summary>
+            Logs a debug message.
+            </summary>
+            <param name="messageTemplate">Message template with optional placeholders</param>
+            <param name="args">Arguments to substitute into placeholders</param>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.Information(System.String,System.Object[])">
+            <summary>
+            Logs an informational message.
+            </summary>
+            <param name="messageTemplate">Message template with optional placeholders</param>
+            <param name="args">Arguments to substitute into placeholders</param>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.Warning(System.String,System.Object[])">
+            <summary>
+            Logs a warning message.
+            </summary>
+            <param name="messageTemplate">Message template with optional placeholders</param>
+            <param name="args">Arguments to substitute into placeholders</param>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.Error(System.String,System.Object[])">
+            <summary>
+            Logs an error message.
+            </summary>
+            <param name="messageTemplate">Message template with optional placeholders</param>
+            <param name="args">Arguments to substitute into placeholders</param>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.Error(System.Exception,System.String,System.Object[])">
+            <summary>
+            Logs an error message with an exception.
+            </summary>
+            <param name="exception">The exception to log</param>
+            <param name="messageTemplate">Message template with optional placeholders</param>
+            <param name="args">Arguments to substitute into placeholders</param>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.Fatal(System.String,System.Object[])">
+            <summary>
+            Logs a fatal error message.
+            </summary>
+            <param name="messageTemplate">Message template with optional placeholders</param>
+            <param name="args">Arguments to substitute into placeholders</param>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.Fatal(System.Exception,System.String,System.Object[])">
+            <summary>
+            Logs a fatal error message with an exception.
+            </summary>
+            <param name="exception">The exception to log</param>
+            <param name="messageTemplate">Message template with optional placeholders</param>
+            <param name="args">Arguments to substitute into placeholders</param>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.ForContext``1">
+            <summary>
+            Creates a new logger with the specified source context.
+            </summary>
+            <typeparam name="T">Type to use as context</typeparam>
+            <returns>Logger with source context</returns>
+        </member>
+        <member name="M:BitMono.Shared.Logging.ILogger.ForContext(System.Type)">
+            <summary>
+            Creates a new logger with the specified source context.
+            </summary>
+            <param name="type">Type to use as context</param>
+            <returns>Logger with source context</returns>
+        </member>
+        <member name="T:BitMono.Shared.Logging.Logger">
+            <summary>
+            Lightweight logger implementation with console and file output.
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.#ctor(BitMono.Shared.Logging.LoggerConfiguration,System.String)">
+            <summary>
+            Creates a new logger with the specified configuration.
+            </summary>
+            <param name="configuration">Logger configuration</param>
+            <param name="context">Optional source context name</param>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.#ctor">
+            <summary>
+            Creates a new logger with default configuration (console output only).
+            </summary>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.ForContext``1">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.ForContext(System.Type)">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.Debug(System.String,System.Object[])">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.Information(System.String,System.Object[])">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.Warning(System.String,System.Object[])">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.Error(System.String,System.Object[])">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.Error(System.Exception,System.String,System.Object[])">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.Fatal(System.String,System.Object[])">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Shared.Logging.Logger.Fatal(System.Exception,System.String,System.Object[])">
+            <inheritdoc/>
+        </member>
+        <member name="T:BitMono.Shared.Logging.LoggerConfiguration">
+            <summary>
+            Configuration options for the logger.
+            </summary>
+        </member>
+        <member name="P:BitMono.Shared.Logging.LoggerConfiguration.MinimumLevel">
+            <summary>
+            Minimum log level to output. Messages below this level are ignored.
+            </summary>
+        </member>
+        <member name="P:BitMono.Shared.Logging.LoggerConfiguration.WriteToConsole">
+            <summary>
+            Whether to write log messages to the console.
+            </summary>
+        </member>
+        <member name="P:BitMono.Shared.Logging.LoggerConfiguration.WriteToFile">
+            <summary>
+            Whether to write log messages to a file.
+            </summary>
+        </member>
+        <member name="P:BitMono.Shared.Logging.LoggerConfiguration.LogFilePath">
+            <summary>
+            Path to the log file. Required if WriteToFile is true.
+            </summary>
+        </member>
+        <member name="T:BitMono.Shared.Logging.LogLevel">
+            <summary>
+            Specifies the severity level of a log message.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.Logging.LogLevel.Debug">
+            <summary>
+            Debug-level messages for development troubleshooting.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.Logging.LogLevel.Information">
+            <summary>
+            Informational messages that track the general flow of the application.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.Logging.LogLevel.Warning">
+            <summary>
+            Warning messages for abnormal or unexpected events.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.Logging.LogLevel.Error">
+            <summary>
+            Error messages for failures within the current operation.
+            </summary>
+        </member>
+        <member name="F:BitMono.Shared.Logging.LogLevel.Fatal">
+            <summary>
+            Fatal messages for unrecoverable application errors.
+            </summary>
+        </member>
+    </members>
+</doc>

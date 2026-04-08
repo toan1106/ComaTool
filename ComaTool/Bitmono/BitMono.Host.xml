@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>BitMono.Host</name>
+    </assembly>
+    <members>
+        <member name="T:BitMono.Host.BitMonoApplication">
+            <summary>
+            Main application class for building the BitMono DI container.
+            </summary>
+        </member>
+        <member name="M:BitMono.Host.BitMonoApplication.RegisterModule(BitMono.Host.Ioc.IModule)">
+            <inheritdoc/>
+        </member>
+        <member name="M:BitMono.Host.BitMonoApplication.BuildAsync(System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:BitMono.Host.Extensions.BitMonoContainerExtensions">
+            <summary>
+            Extension methods for configuring the BitMono container.
+            </summary>
+        </member>
+        <member name="M:BitMono.Host.Extensions.BitMonoContainerExtensions.AddProtections(BitMono.Shared.DependencyInjection.Container,System.String)">
+            <summary>
+            Loads and registers protection assemblies.
+            </summary>
+            <param name="container">Container to register protections in</param>
+            <param name="file">Optional path to protections DLL</param>
+            <returns>Container for chaining</returns>
+        </member>
+        <member name="T:BitMono.Host.Ioc.IApplication">
+            <summary>
+            Interface for the application builder.
+            </summary>
+        </member>
+        <member name="M:BitMono.Host.Ioc.IApplication.RegisterModule(BitMono.Host.Ioc.IModule)">
+            <summary>
+            Registers a module with the application.
+            </summary>
+            <param name="module">Module to register</param>
+            <returns>This application for chaining</returns>
+        </member>
+        <member name="M:BitMono.Host.Ioc.IApplication.BuildAsync(System.Threading.CancellationToken)">
+            <summary>
+            Builds the container and returns the service provider.
+            </summary>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Service provider</returns>
+        </member>
+        <member name="T:BitMono.Host.Ioc.IModule">
+            <summary>
+            Interface for modules that configure the DI container.
+            </summary>
+        </member>
+        <member name="M:BitMono.Host.Ioc.IModule.Load(BitMono.Shared.DependencyInjection.Container)">
+            <summary>
+            Configures service registrations in the container.
+            </summary>
+            <param name="container">The container to configure</param>
+        </member>
+    </members>
+</doc>

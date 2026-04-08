@@ -106,6 +106,13 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Bitmono\BitMono-v0.39.0+60b2389f-CLI-net8.0-win-x64.zip" />
+    <None Include="Bitmono\BitMono.CLI.deps.json" />
+    <None Include="Bitmono\BitMono.CLI.runtimeconfig.json" />
+    <None Include="Bitmono\criticals.json" />
+    <None Include="Bitmono\logging.json" />
+    <None Include="Bitmono\obfuscation.json" />
+    <None Include="Bitmono\protections.json" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -113,6 +120,38 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Bitmono\BitMono.API.dll" />
+    <Content Include="Bitmono\BitMono.API.pdb" />
+    <Content Include="Bitmono\BitMono.API.xml" />
+    <Content Include="Bitmono\BitMono.CLI.dll" />
+    <Content Include="Bitmono\BitMono.CLI.exe" />
+    <Content Include="Bitmono\BitMono.CLI.pdb" />
+    <Content Include="Bitmono\BitMono.CLI.xml" />
+    <Content Include="Bitmono\BitMono.Core.dll" />
+    <Content Include="Bitmono\BitMono.Core.pdb" />
+    <Content Include="Bitmono\BitMono.Core.xml" />
+    <Content Include="Bitmono\BitMono.Host.dll" />
+    <Content Include="Bitmono\BitMono.Host.pdb" />
+    <Content Include="Bitmono\BitMono.Host.xml" />
+    <Content Include="Bitmono\BitMono.Obfuscation.dll" />
+    <Content Include="Bitmono\BitMono.Obfuscation.pdb" />
+    <Content Include="Bitmono\BitMono.Obfuscation.xml" />
+    <Content Include="Bitmono\BitMono.Protections.dll" />
+    <Content Include="Bitmono\BitMono.Protections.pdb" />
+    <Content Include="Bitmono\BitMono.Protections.xml" />
+    <Content Include="Bitmono\BitMono.Runtime.dll" />
+    <Content Include="Bitmono\BitMono.Runtime.pdb" />
+    <Content Include="Bitmono\BitMono.Runtime.xml" />
+    <Content Include="Bitmono\BitMono.Shared.dll" />
+    <Content Include="Bitmono\BitMono.Shared.pdb" />
+    <Content Include="Bitmono\BitMono.Shared.xml" />
+    <Content Include="Bitmono\BitMono.Utilities.dll" />
+    <Content Include="Bitmono\BitMono.Utilities.pdb" />
+    <Content Include="Bitmono\BitMono.Utilities.xml" />
+    <Content Include="Bitmono\Echo.ControlFlow.xml" />
+    <Content Include="Bitmono\Echo.DataFlow.xml" />
+    <Content Include="Bitmono\Echo.Platforms.AsmResolver.xml" />
+    <Content Include="Bitmono\Echo.xml" />
     <Content Include="Resources\CommaBox.ico" />
     <Content Include="Resources\CommaBox.png" />
   </ItemGroup>
