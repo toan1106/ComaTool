@@ -1,4 +1,4 @@
-﻿using Comma.GH.Container;
+using Comma.GH.Container;
 using GH_IO.Serialization;
 using Grasshopper;
 using Grasshopper.GUI.Canvas.Interaction;
@@ -27,13 +27,14 @@ namespace Comma.GH.Container
         private Color clrSuccess = ColorTranslator.FromHtml("#20A39E");
         private Color clrError = ColorTranslator.FromHtml("#E30022");
 
-        private struct CacheItem
+        private class CacheItem
         {
             public string TabName;
             public string ItemName;
             public string FilePath;
             public string ItemData;
             public string Description;
+            public string ImgStr;
             public Image ItemImage;
         }
 
@@ -41,6 +42,7 @@ namespace Comma.GH.Container
         private List<Button> _buttonPool = new List<Button>();
         private ToolTip _sharedToolTip = new ToolTip();
         private string _lastFolderState = "";
+        private Timer _searchTimer;
 
         public ComaSearchBox(ComaButton owner)
         {
@@ -88,20 +90,36 @@ namespace Comma.GH.Container
                 }
             };
 
-            this.TextChanged += OnSearching;
+            this.TextChanged += ComaSearchBox_TextChanged;
+
+            _searchTimer = new Timer();
+            _searchTimer.Interval = 250;
+            _searchTimer.Tick += SearchTimer_Tick;
 
             // =========================================================
             // 2 TUYỆT CHIÊU TRỊ DỨT ĐIỂM LAG LẦN ĐẦU TIÊN
             // =========================================================
             PreloadCacheAsync();  // 1. Chạy ngầm đọc file từ lúc GH mới mở
-            PreWarmObjectPool();  // 2. Ép WinForms "đúc" sẵn 30 nút bấm giấu đi
+            PreWarmObjectPool();  // 2. Ép WinForms "đúc" sẵn 50 nút bấm giấu đi
         }
 
-        // Tạo sẵn 30 Nút bấm và Menu để chống lag cho cú gõ đầu tiên
+        private void ComaSearchBox_TextChanged(object sender, EventArgs e)
+        {
+            _searchTimer.Stop();
+            _searchTimer.Start();
+        }
+
+        private void SearchTimer_Tick(object sender, EventArgs e)
+        {
+            _searchTimer.Stop();
+            OnSearching(this, EventArgs.Empty);
+        }
+
+        // Tạo sẵn 50 Nút bấm và Menu để chống lag cho cú gõ đầu tiên
         private void PreWarmObjectPool()
         {
             _popupPanel.SuspendLayout();
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < 50; i++)
             {
                 Button btn = GetOrCreateButton(i);
                 btn.Visible = false;
@@ -155,8 +173,8 @@ namespace Comma.GH.Container
                     {
                         string text = File.ReadAllText(f);
                         string itemData = "";
-                        Image itemImage = null;
                         string description = "";
+                        string imgStr = "";
 
                         if (text.Trim().StartsWith("<Fragment"))
                         {
@@ -164,15 +182,9 @@ namespace Comma.GH.Container
                             try { gH_LooseChunk.Deserialize_Xml(text); } catch { continue; }
                             if (gH_LooseChunk.Items.Count >= 3)
                             {
-                                itemData = gH_LooseChunk.Items[0].ToString();
-                                string imgStr = gH_LooseChunk.Items[1].ToString();
-
-                                // Nén sẵn hình để không chiếm dụng CPU khi gõ chữ
-                                if (!string.IsNullOrEmpty(imgStr))
-                                {
-                                    Image rawImg = _comaOwner.ConvertStringToImage(imgStr);
-                                    itemImage = ResizeImage(rawImg, 18, 18);
-                                }
+                                // Bỏ gán itemData để tiết kiệm RAM khi load ngầm
+                                // itemData = gH_LooseChunk.Items[0].ToString();
+                                imgStr = gH_LooseChunk.Items[1].ToString();
                                 description = gH_LooseChunk.Items[2].ToString();
                             }
                         }
@@ -181,10 +193,14 @@ namespace Comma.GH.Container
                             itemData = text;
                         }
 
-                        if (!string.IsNullOrEmpty(itemData))
-                        {
-                            tempCache.Add(new CacheItem { TabName = split[1], ItemName = split[2], FilePath = f, ItemData = itemData, ItemImage = itemImage, Description = description });
-                        }
+                        tempCache.Add(new CacheItem { 
+                            TabName = split[1], 
+                            ItemName = split[2], 
+                            FilePath = f, 
+                            ItemData = itemData, 
+                            ImgStr = imgStr,
+                            Description = description 
+                        });
                     }
                 }
             }
@@ -321,9 +337,34 @@ namespace Comma.GH.Container
                 {
                     CacheItem item = (CacheItem)itemBtn.Tag;
                     _popupPanel.Visible = false;
-                    this.Text = "";
+                    
+                    _isPlaceholder = true;
+                    this.Text = "🔍 Search...";
+                    this.ForeColor = clrFore;
+                    this.BackColor = clrWeak;
+
+                    string dropData = item.ItemData;
+                    if (string.IsNullOrEmpty(dropData) && File.Exists(item.FilePath))
+                    {
+                        try
+                        {
+                            string text = File.ReadAllText(item.FilePath);
+                            if (text.Trim().StartsWith("<Fragment"))
+                            {
+                                GH_LooseChunk chunk = new GH_LooseChunk("Settings");
+                                chunk.Deserialize_Xml(text);
+                                if (chunk.Items.Count > 0) dropData = chunk.Items[0].ToString();
+                            }
+                            else
+                            {
+                                dropData = text;
+                            }
+                        }
+                        catch { }
+                    }
+
                     ToolStripMenuItem dummyItem = new ToolStripMenuItem();
-                    dummyItem.Tag = item.ItemData;
+                    dummyItem.Tag = dropData;
                     _comaOwner.DroppingItem = dummyItem;
                     Instances.ActiveCanvas.ActiveInteraction = new GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
                 }
@@ -369,6 +410,16 @@ namespace Comma.GH.Container
             {
                 var item = matches[i];
                 Button btn = GetOrCreateButton(i);
+
+                if (item.ItemImage == null && !string.IsNullOrEmpty(item.ImgStr))
+                {
+                    try
+                    {
+                        Image rawImg = _comaOwner.ConvertStringToImage(item.ImgStr);
+                        item.ItemImage = ResizeImage(rawImg, 18, 18);
+                    }
+                    catch { }
+                }
 
                 btn.Text = "  " + item.ItemName;
                 btn.Image = item.ItemImage;

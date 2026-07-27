@@ -1,4 +1,4 @@
-﻿using Comma.GH.Container;
+using Comma.GH.Container;
 using GH_IO.Serialization;
 using GH_IO.Types;
 using Grasshopper;
@@ -44,13 +44,14 @@ namespace Comma.GH.Container
 
         private string _lastFolderState = "";
 
-        private struct MenuItemData
+        private class MenuItemData
         {
             public string TabName;
             public string ItemName;
             public Image ItemImage;
             public string ItemData;
             public string Description;
+            public string FilePath;
         }
 
         private string GetFolderState(string folder)
@@ -145,10 +146,11 @@ namespace Comma.GH.Container
                             if (text.Trim().StartsWith("<Fragment"))
                             {
                                 GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
-                                gH_LooseChunk.Deserialize_Xml(text);
+                                try { gH_LooseChunk.Deserialize_Xml(text); } catch { continue; }
                                 if (gH_LooseChunk.Items.Count >= 3)
                                 {
-                                    ItemData = gH_LooseChunk.Items[0].ToString();
+                                    // Bỏ gán ItemData để tiết kiệm RAM khi duyệt load file
+                                    // ItemData = gH_LooseChunk.Items[0].ToString();
                                     string imgStr = gH_LooseChunk.Items[1].ToString();
                                     if (!string.IsNullOrEmpty(imgStr)) ItemImage = ConvertStringToImage(imgStr);
                                     description = gH_LooseChunk.Items[2].ToString();
@@ -159,17 +161,15 @@ namespace Comma.GH.Container
                                 ItemData = text;
                             }
 
-                            if (!string.IsNullOrEmpty(ItemData))
+                            parsedData.Add(new MenuItemData
                             {
-                                parsedData.Add(new MenuItemData
-                                {
-                                    TabName = tabname,
-                                    ItemName = itemname,
-                                    ItemImage = ResizeImage(ItemImage, 18, 18),
-                                    ItemData = ItemData,
-                                    Description = description
-                                });
-                            }
+                                TabName = tabname,
+                                ItemName = itemname,
+                                ItemImage = ResizeImage(ItemImage, 18, 18),
+                                ItemData = ItemData,
+                                Description = description,
+                                FilePath = filePath
+                            });
                         }
                     }
                     catch { }
@@ -186,7 +186,7 @@ namespace Comma.GH.Container
                             base.DropDownItems.Clear();
                             foreach (var item in parsedData)
                             {
-                                AddItem(item.TabName, item.ItemName, item.ItemImage, item.ItemData, item.Description, false);
+                                AddItem(item.TabName, item.ItemName, item.ItemImage, item.ItemData, item.Description, false, item.FilePath);
                             }
                         });
                     }
@@ -367,7 +367,7 @@ namespace Comma.GH.Container
             return true;
         }
 
-        public bool AddItem(string TabName, string ItemName, System.Drawing.Image ItemImage, string ItemData, string description, bool Save)
+        public bool AddItem(string TabName, string ItemName, System.Drawing.Image ItemImage, string ItemData, string description, bool Save, string filePath = "")
         {
             ToolStripMenuItem tab;
             if (base.DropDownItems.ContainsKey(TabName))
@@ -495,8 +495,28 @@ namespace Comma.GH.Container
                     tab.DropDown.Close();
                     if (this.DropDown != null) this.DropDown.Close();
 
+                    string dropData = ItemData;
+                    if (string.IsNullOrEmpty(dropData) && !string.IsNullOrEmpty(filePath) && File.Exists(filePath))
+                    {
+                        try
+                        {
+                            string text = File.ReadAllText(filePath);
+                            if (text.Trim().StartsWith("<Fragment"))
+                            {
+                                GH_LooseChunk chunk = new GH_LooseChunk("Settings");
+                                chunk.Deserialize_Xml(text);
+                                if (chunk.Items.Count > 0) dropData = chunk.Items[0].ToString();
+                            }
+                            else
+                            {
+                                dropData = text;
+                            }
+                        }
+                        catch { }
+                    }
+
                     ToolStripMenuItem dummyItem = new ToolStripMenuItem();
-                    dummyItem.Tag = ItemData;
+                    dummyItem.Tag = dropData;
                     DroppingItem = dummyItem;
                     Instances.ActiveCanvas.ActiveInteraction = new GH_DumpInteraction(Instances.ActiveCanvas, Guid.NewGuid());
                 }

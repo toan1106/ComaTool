@@ -1,4 +1,4 @@
-﻿using Grasshopper.GUI.Canvas;
+using Grasshopper.GUI.Canvas;
 using Grasshopper.Kernel;
 using Grasshopper;
 using System;
@@ -45,10 +45,41 @@ namespace Comma.GH.Container
 
             ComaSearchBox comaSearchBox = new ComaSearchBox(comaButton);
             // Ép margin trái = 0 để dính chặt vào nút Coma
-            comaSearchBox.Margin = new Padding(0, 1, 1, 2);
+            comaSearchBox.Margin = new Padding(0, 1, 0, 2);
             toolstrip.Items.Add(comaSearchBox);
 
+            ToolStripButton btnClean = new ToolStripButton("🧹");
+            btnClean.Font = new System.Drawing.Font("Segoe UI Emoji", 9f, System.Drawing.FontStyle.Regular);
+            btnClean.ForeColor = System.Drawing.ColorTranslator.FromHtml("#E30022");
+            btnClean.ToolTipText = "Remove Unrecognized Components";
+            btnClean.Margin = new Padding(0, 1, 1, 2);
+            btnClean.Click += BtnClean_Click;
+            toolstrip.Items.Add(btnClean);
+        }
 
+        private void BtnClean_Click(object sender, EventArgs e)
+        {
+            GH_Document doc = Instances.ActiveCanvas?.Document;
+            if (doc == null) return;
+            
+            var toRemove = new List<IGH_DocumentObject>();
+            foreach (var obj in doc.Objects)
+            {
+                // Nhận dạng các component trắng (Dummy / Placeholder / Unrecognized)
+                if (obj.Name == "Unrecognized Object" || 
+                    obj.GetType().Name.Contains("Placeholder") || 
+                    obj.GetType().Name.Contains("Dummy"))
+                {
+                    toRemove.Add(obj);
+                }
+            }
+            
+            if (toRemove.Count > 0)
+            {
+                doc.UndoUtil.RecordRemoveObjectEvent("Remove Unrecognized Objects", toRemove);
+                doc.RemoveObjects(toRemove, false);
+                Instances.ActiveCanvas.Refresh();
+            }
         }
 
 
