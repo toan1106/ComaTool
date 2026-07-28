@@ -21,9 +21,10 @@ namespace Comma.GH.Container
         private Button Button_OK;
         private Button Button_Cancel;
         private ComboBox ComboBox_TabNames;
+        private ListBox ListBox_Suggestions_Tab;
 
         // CÁC CONTROL CHO CHỨC NĂNG SEARCH THÔNG MINH
-        private TextBox TextBox_DefName;
+        private ComboBox TextBox_DefName;
         private ListBox ListBox_Suggestions;
         private bool _isUpdatingText = false; // Cờ chặn vòng lặp sự kiện
 
@@ -57,6 +58,34 @@ namespace Comma.GH.Container
             ComboBox_TabNames.DataStore = tabNames;
         }
 
+        private void ApplyPlaceholder(ComboBox cb, string placeholderText)
+        {
+            cb.Text = placeholderText;
+            cb.TextColor = Eto.Drawing.Colors.Gray;
+            
+            cb.GotFocus += (s, e) =>
+            {
+                if (cb.TextColor == Eto.Drawing.Colors.Gray && cb.Text == placeholderText)
+                {
+                    _isUpdatingText = true;
+                    cb.Text = "";
+                    cb.TextColor = Eto.Drawing.Colors.Black;
+                    _isUpdatingText = false;
+                }
+            };
+            
+            cb.LostFocus += (s, e) =>
+            {
+                if (string.IsNullOrEmpty(cb.Text))
+                {
+                    _isUpdatingText = true;
+                    cb.Text = placeholderText;
+                    cb.TextColor = Eto.Drawing.Colors.Gray;
+                    _isUpdatingText = false;
+                }
+            };
+        }
+
         private void InitializeComponent()
         {
             this.Title = "Add new group";
@@ -68,40 +97,58 @@ namespace Comma.GH.Container
 
             // 1. TAB NAME
             ComboBox_TabNames = new ComboBox();
-            ComboBox_TabNames.Text = "Tab name";
+            ApplyPlaceholder(ComboBox_TabNames, "Tab name");
+            ComboBox_TabNames.TextChanged += ComboBox_TabNames_TextChanged;
 
-            // 2. TEXTBOX TÌM KIẾM
-            TextBox_DefName = new TextBox();
-            TextBox_DefName.PlaceholderText = "Group Name";
+            // LISTBOX GỢI Ý CHO TAB NAME
+            ListBox_Suggestions_Tab = new ListBox();
+            ListBox_Suggestions_Tab.Size = new Eto.Drawing.Size(-1, 80);
+            ListBox_Suggestions_Tab.Visible = false;
+            ListBox_Suggestions_Tab.SelectedIndexChanged += ListBox_Suggestions_Tab_SelectedIndexChanged;
+
+            // Ẩn ListBox khi mất tiêu điểm
+            ComboBox_TabNames.LostFocus += (s, e) =>
+            {
+                Eto.Forms.Application.Instance.AsyncInvoke(() =>
+                {
+                    if (!ListBox_Suggestions_Tab.HasFocus)
+                        ListBox_Suggestions_Tab.Visible = false;
+                });
+            };
+
+            var tabGroup = new DynamicLayout();
+            tabGroup.Spacing = new Eto.Drawing.Size(0, 0);
+            tabGroup.AddRow(ComboBox_TabNames);
+            tabGroup.AddRow(ListBox_Suggestions_Tab);
+
+            // 2. TEXTBOX TÌM KIẾM (Sử dụng ComboBox native để có mũi tên chuẩn)
+            TextBox_DefName = new ComboBox();
+            // Đặt DataStore toàn bộ group vào combobox để mũi tên native tự sổ xuống tất cả
+            if (ComaOwner.Commafilenames != null)
+                TextBox_DefName.DataStore = ComaOwner.Commafilenames;
+            
+            ApplyPlaceholder(TextBox_DefName, "Group Name");
             TextBox_DefName.TextChanged += TextBox_DefName_TextChanged;
 
-            // 3. LISTBOX GỢI Ý
+            // 3. LISTBOX GỢI Ý (Giữ nguyên tính năng search)
             ListBox_Suggestions = new ListBox();
             ListBox_Suggestions.Size = new Eto.Drawing.Size(-1, 80);
             ListBox_Suggestions.Visible = false;
             ListBox_Suggestions.SelectedIndexChanged += ListBox_Suggestions_SelectedIndexChanged;
 
-            // TẠO LAYOUT CON DÍNH LIỀN (ÉP SPACING = 0) CHO SEARCH BOX
-            var dropDownButton = new Button { Text = "˅", Width = 22 };
-            dropDownButton.Click += (s, e) =>
+            // Ẩn ListBox khi mất tiêu điểm
+            TextBox_DefName.LostFocus += (s, e) =>
             {
-                if (ListBox_Suggestions.Visible)
+                Eto.Forms.Application.Instance.AsyncInvoke(() =>
                 {
-                    ListBox_Suggestions.Visible = false;
-                }
-                else
-                {
-                    if (ComaOwner.Commafilenames != null && ComaOwner.Commafilenames.Count > 0)
-                    {
-                        ListBox_Suggestions.DataStore = ComaOwner.Commafilenames;
-                        ListBox_Suggestions.Visible = true;
-                    }
-                }
+                    if (!ListBox_Suggestions.HasFocus)
+                        ListBox_Suggestions.Visible = false;
+                });
             };
 
             var searchGroup = new DynamicLayout();
-            searchGroup.Spacing = new Eto.Drawing.Size(0, 0); // Bí quyết nằm ở đây: Không có khoảng trống
-            searchGroup.AddRow(TextBox_DefName, dropDownButton);
+            searchGroup.Spacing = new Eto.Drawing.Size(0, 0);
+            searchGroup.AddRow(TextBox_DefName);
             searchGroup.AddRow(ListBox_Suggestions);
 
             // 4. MÔ TẢ
@@ -128,7 +175,7 @@ namespace Comma.GH.Container
             layout.Padding = new Eto.Drawing.Padding(12);
             layout.Spacing = new Eto.Drawing.Size(0, 10); // Khoảng cách giữa các khối lớn vẫn là 10
 
-            layout.AddRow(ComboBox_TabNames);
+            layout.AddRow(tabGroup);
 
             // Ném nguyên khối searchGroup dính liền vào đây thay vì từng cái rời rạc
             layout.AddRow(searchGroup);
@@ -165,11 +212,92 @@ namespace Comma.GH.Container
         }
 
         // =================================================================
-        // HÀM SỰ KIỆN: KHI NGƯỜI DÙNG GÕ CHỮ VÀO TEXTBOX
+        // HÀM SỰ KIỆN: SEARCH CHO TAB NAME
+        // =================================================================
+        private void ComboBox_TabNames_TextChanged(object sender, EventArgs e)
+        {
+            if (_isUpdatingText) return; 
+            
+            if (ComboBox_TabNames.TextColor == Eto.Drawing.Colors.Gray)
+            {
+                _isUpdatingText = true;
+                ComboBox_TabNames.TextColor = Eto.Drawing.Colors.Black;
+                string currentText = ComboBox_TabNames.Text;
+                string ph = "Tab name";
+                if (currentText.StartsWith(ph) && currentText.Length > ph.Length)
+                    ComboBox_TabNames.Text = currentText.Substring(ph.Length);
+                else if (currentText.EndsWith(ph) && currentText.Length > ph.Length)
+                    ComboBox_TabNames.Text = currentText.Substring(0, currentText.Length - ph.Length);
+                else if (currentText == ph)
+                    ComboBox_TabNames.Text = "";
+                _isUpdatingText = false;
+            }
+
+            string query = ComboBox_TabNames.Text;
+
+            if (string.IsNullOrEmpty(query))
+            {
+                ListBox_Suggestions_Tab.Visible = false;
+                return;
+            }
+
+            if (ComboBox_TabNames.DataStore != null)
+            {
+                var tabs = ComboBox_TabNames.DataStore as IEnumerable<string>;
+                if (tabs != null)
+                {
+                    var matches = tabs.Where(x => x.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                    if (matches.Count > 0)
+                    {
+                        if (matches.Count == 1 && matches[0].Equals(query, StringComparison.OrdinalIgnoreCase))
+                        {
+                            ListBox_Suggestions_Tab.Visible = false;
+                            return;
+                        }
+                        ListBox_Suggestions_Tab.DataStore = matches;
+                        ListBox_Suggestions_Tab.Visible = true;
+                    }
+                    else
+                    {
+                        ListBox_Suggestions_Tab.Visible = false;
+                    }
+                }
+            }
+        }
+
+        private void ListBox_Suggestions_Tab_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (ListBox_Suggestions_Tab.SelectedValue != null)
+            {
+                _isUpdatingText = true; 
+                ComboBox_TabNames.Text = ListBox_Suggestions_Tab.SelectedValue.ToString();
+                ComboBox_TabNames.TextColor = Eto.Drawing.Colors.Black;
+                ListBox_Suggestions_Tab.Visible = false;
+                _isUpdatingText = false;
+            }
+        }
+
+        // =================================================================
+        // HÀM SỰ KIỆN: KHI NGƯỜI DÙNG GÕ CHỮ VÀO GROUP NAME
         // =================================================================
         private void TextBox_DefName_TextChanged(object sender, EventArgs e)
         {
             if (_isUpdatingText) return; // Bỏ qua nếu code đang tự điền chữ
+            
+            if (TextBox_DefName.TextColor == Eto.Drawing.Colors.Gray)
+            {
+                _isUpdatingText = true;
+                TextBox_DefName.TextColor = Eto.Drawing.Colors.Black;
+                string currentText = TextBox_DefName.Text;
+                string ph = "Group Name";
+                if (currentText.StartsWith(ph) && currentText.Length > ph.Length)
+                    TextBox_DefName.Text = currentText.Substring(ph.Length);
+                else if (currentText.EndsWith(ph) && currentText.Length > ph.Length)
+                    TextBox_DefName.Text = currentText.Substring(0, currentText.Length - ph.Length);
+                else if (currentText == ph)
+                    TextBox_DefName.Text = "";
+                _isUpdatingText = false;
+            }
 
             string query = TextBox_DefName.Text;
 
@@ -218,6 +346,7 @@ namespace Comma.GH.Container
 
                 // Điền text được chọn lên TextBox và ẩn ListBox đi
                 TextBox_DefName.Text = ListBox_Suggestions.SelectedValue.ToString();
+                TextBox_DefName.TextColor = Eto.Drawing.Colors.Black;
                 ListBox_Suggestions.Visible = false;
 
                 _isUpdatingText = false;
@@ -241,10 +370,10 @@ namespace Comma.GH.Container
             }
 
             string TabName = ComboBox_TabNames.Text;
-            if (string.IsNullOrEmpty(TabName)) return;
+            if (string.IsNullOrEmpty(TabName) || ComboBox_TabNames.TextColor == Eto.Drawing.Colors.Gray) return;
 
             string ItemName = TextBox_DefName.Text;
-            if (string.IsNullOrEmpty(ItemName)) return;
+            if (string.IsNullOrEmpty(ItemName) || TextBox_DefName.TextColor == Eto.Drawing.Colors.Gray) return;
 
             string ItemData = ComaOwner.CaptureObjects();
             if (string.IsNullOrEmpty(ItemData)) return;
@@ -265,9 +394,9 @@ namespace Comma.GH.Container
                 if (!ComaOwner.Commafilenames.Contains(ItemName))
                 {
                     ComaOwner.Commafilenames.Add(ItemName);
-                    // Gán lại DataStore để Eto vẽ lại danh sách gợi ý ngay lập tức
-                    TextBox_DefName.DataContext = null;
-                    TextBox_DefName.DataContext = ComaOwner.Commafilenames;
+                    // Cập nhật lại danh sách của ComboBox để lần sau nó hiện group mới
+                    TextBox_DefName.DataStore = null;
+                    TextBox_DefName.DataStore = ComaOwner.Commafilenames;
                 }
             }
             // 2. Cập nhật danh sách Tab Name

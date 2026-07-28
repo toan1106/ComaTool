@@ -1,4 +1,4 @@
-﻿using Eto.Forms;
+using Eto.Forms;
 using Eto.Drawing;
 using Grasshopper.Kernel;
 using Grasshopper;
@@ -10,8 +10,7 @@ using System.Linq;
 
 public class EtoCommaButton : ButtonToolItem
 {
-    private EtoFormSelectDefinition mSelectDefForm;
-    private EtoFormTabItemOptions OptionForm;
+
     private GH_SettingsServer _settings = new GH_SettingsServer("Comma", true);
 
     public GH_SettingsServer settings

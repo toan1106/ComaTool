@@ -387,8 +387,16 @@ namespace Comma.GH.Container
                 return;
             }
 
-            // Phòng hờ nếu người dùng mở lên gõ nhanh đến mức background chưa kịp load (rất hiếm)
-            if (_cache.Count == 0) DoLoadCache(Extension.Instance.ComaFolderSetting);
+            // Cập nhật lại cache nếu có sự thay đổi file (ví dụ vừa rename/remove ở button)
+            string folder = Extension.Instance.ComaFolderSetting;
+            string currentState = GetFolderState(folder);
+            if (currentState != _lastFolderState)
+            {
+                DoLoadCache(folder);
+                _lastFolderState = currentState;
+            }
+
+            if (_cache.Count == 0) DoLoadCache(folder);
 
             _popupPanel.SuspendLayout();
 

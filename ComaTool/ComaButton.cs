@@ -134,10 +134,11 @@ namespace Comma.GH.Container
                         FileInfo fileInfo = new FileInfo(filePath);
                         string[] split = fileInfo.Name.Split('.');
 
-                        if (split.Length >= 3)
+                        if (split.Length >= 3 && fileInfo.Name.StartsWith("Comma.") && fileInfo.Name.EndsWith(".xml"))
                         {
                             string tabname = split[1];
-                            string itemname = split[2];
+                            string prefix = $"Comma.{tabname}.";
+                            string itemname = fileInfo.Name.Substring(prefix.Length, fileInfo.Name.Length - prefix.Length - 4);
                             string text = File.ReadAllText(filePath);
                             string ItemData = "";
                             System.Drawing.Image ItemImage = null;
@@ -448,6 +449,8 @@ namespace Comma.GH.Container
                     if (!string.IsNullOrEmpty(newName) && newName != itemBtn.Name)
                     {
                         ChangeItemName(TabName, itemBtn.Name, newName);
+                        itemBtn.Name = newName;
+                        itemBtn.Text = "  " + newName;
                         _lastFolderState = "";
                     }
                     panel.Controls.Remove(editBox);
@@ -473,23 +476,39 @@ namespace Comma.GH.Container
                 });
             };
 
-            ToolStripMenuItem menuRemove = new ToolStripMenuItem("🗑️ Remove");
+            ToolStripMenuItem menuRemove = new ToolStripMenuItem("🗑 Remove");
             menuRemove.ForeColor = clrError;
             menuRemove.Click += (s, ev) => {
                 RemoveItem(TabName, itemBtn.Name);
-                tab.DropDown.Close();
-
-                // Sửa lỗi ép kiểu cho Remove
-                ToolStripDropDown rootDrop = tab.Owner as ToolStripDropDown;
-                if (rootDrop != null) rootDrop.Close();
+                panel.Controls.Remove(itemBtn);
+                
+                // Cập nhật lại state nhưng KHÔNG ĐÓNG MENU
+                // Để menu vẫn giữ nguyên cho phép xoá tiếp các mục khác
                 _lastFolderState = "";
             };
 
             ctx.Items.Add(menuRename);
             ctx.Items.Add(menuRemove);
-            itemBtn.ContextMenuStrip = ctx;
+            
+            ctx.Closed += (s, ev) => {
+                if (itemBtn.Visible)
+                {
+                    tab.DropDown.AutoClose = true;
+                    ToolStripDropDown rootDrop = tab.Owner as ToolStripDropDown;
+                    if (rootDrop != null) rootDrop.AutoClose = true;
+                }
+            };
 
             itemBtn.MouseDown += (s, ev) => {
+                if (ev.Button == MouseButtons.Right)
+                {
+                    ToolStripDropDown rootDrop = tab.Owner as ToolStripDropDown;
+                    tab.DropDown.AutoClose = false;
+                    if (rootDrop != null) rootDrop.AutoClose = false;
+                    ctx.Show(Cursor.Position);
+                    return;
+                }
+
                 if (ev.Button == MouseButtons.Left)
                 {
                     tab.DropDown.Close();
@@ -543,28 +562,11 @@ namespace Comma.GH.Container
         public void RemoveTab(string TabName)
         {
             base.DropDownItems.RemoveByKey(TabName);
-            foreach (string st in settings.EntryNames())
-            {
-                string[] split = st.Split('.');
-                if (split[0] != "Comma") continue;
-                if (split[1] != TabName) continue;
-                settings.DeleteValue(st);
-            }
             RemoveTabFiles(TabName);
         }
 
         public void ChangeTabName(string PreviousName, string NewName)
         {
-            foreach (string st in settings.EntryNames())
-            {
-                string[] split = st.Split('.');
-                if (split[0] != "Comma") continue;
-                if (split[1] != PreviousName) continue;
-                string val = settings.GetValue(st, string.Empty);
-                settings.DeleteValue(st);
-                var bn = st.Replace(PreviousName, NewName);
-                settings.SetValue(bn, val);
-            }
             RenameTabFiles(PreviousName, NewName);
         }
 
@@ -580,36 +582,11 @@ namespace Comma.GH.Container
                     if (btn != null) panel.Controls.Remove(btn);
                 }
             }
-            foreach (string st in settings.EntryNames())
-            {
-                string[] split = st.Split('.');
-                if (split[0] != "Comma") continue;
-                if (split[1] != TabName) continue;
-                if (split[2] != ItemName) continue;
-                settings.DeleteValue(st);
-                settings.DeleteValue(st + ".Image");
-                break;
-            }
             RemoveItemFile(TabName, ItemName);
         }
 
         public void ChangeItemName(string TabName, string PreviousName, string NewName)
         {
-            foreach (string st in settings.EntryNames())
-            {
-                string[] split = st.Split('.');
-                if (split[0] != "Comma") continue;
-                if (split[1] != TabName) continue;
-                if (split[2] != PreviousName) continue;
-                string val = settings.GetValue(st, string.Empty);
-                string valImg = settings.GetValue(st + ".Image", string.Empty);
-                settings.DeleteValue(st);
-                settings.DeleteValue(st + ".Image");
-                var bn = st.Replace(PreviousName, NewName);
-                settings.SetValue(bn, val);
-                settings.SetValue(bn + ".Image", valImg);
-                break;
-            }
             RenameItemFile(TabName, PreviousName, NewName);
         }
 
@@ -730,6 +707,8 @@ namespace Comma.GH.Container
                         if (!string.IsNullOrEmpty(newName) && newName != tab.Name)
                         {
                             ChangeTabName(tab.Name, newName);
+                            tab.Name = newName;
+                            tab.Text = newName;
                             _lastFolderState = "";
                         }
 
@@ -771,11 +750,12 @@ namespace Comma.GH.Container
                     });
                 };
 
-                ToolStripMenuItem menuRemoveTab = new ToolStripMenuItem("🗑️ Remove Tab");
+                ToolStripMenuItem menuRemoveTab = new ToolStripMenuItem("🗑 Remove Tab");
                 menuRemoveTab.ForeColor = clrError;
                 menuRemoveTab.Click += (s, ev) =>
                 {
                     RemoveTab(tab.Name);
+                    parentDropDown.Items.Remove(tab);
                     parentDropDown.AutoClose = true;
                     parentDropDown.Close();
                     _lastFolderState = "";
