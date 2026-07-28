@@ -99,16 +99,9 @@ namespace Comma.GH.Container
                 }
             };
 
-            var inputBox = new DynamicLayout();
-            inputBox.Spacing = new Eto.Drawing.Size(0, 0);
-            inputBox.BeginHorizontal();
-            inputBox.Add(TextBox_DefName, true);
-            inputBox.Add(dropDownButton, false);
-            inputBox.EndHorizontal();
-
             var searchGroup = new DynamicLayout();
             searchGroup.Spacing = new Eto.Drawing.Size(0, 0); // Bí quyết nằm ở đây: Không có khoảng trống
-            searchGroup.AddRow(inputBox);
+            searchGroup.AddRow(TextBox_DefName, dropDownButton);
             searchGroup.AddRow(ListBox_Suggestions);
 
             // 4. MÔ TẢ
