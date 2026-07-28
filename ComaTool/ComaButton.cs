@@ -54,6 +54,11 @@ namespace Comma.GH.Container
             public string FilePath;
         }
 
+        public void UpdateFolderState()
+        {
+            _lastFolderState = GetFolderState(Extension.Instance.ComaFolderSetting);
+        }
+
         private string GetFolderState(string folder)
         {
             try
@@ -65,7 +70,7 @@ namespace Comma.GH.Container
                 System.Text.StringBuilder sb = new System.Text.StringBuilder();
                 foreach (var f in files)
                 {
-                    sb.Append(f.Name).Append("|").Append(f.Length).Append("|").Append(f.LastWriteTimeUtc.Ticks).Append(";");
+                    sb.Append(f.Name).Append(";");
                 }
                 return sb.ToString();
             }
@@ -139,27 +144,38 @@ namespace Comma.GH.Container
                             string tabname = split[1];
                             string prefix = $"Comma.{tabname}.";
                             string itemname = fileInfo.Name.Substring(prefix.Length, fileInfo.Name.Length - prefix.Length - 4);
-                            string text = File.ReadAllText(filePath);
                             string ItemData = "";
                             System.Drawing.Image ItemImage = null;
                             string description = "";
-
-                            if (text.Trim().StartsWith("<Fragment"))
+                            
+                            bool isFragment = false;
+                            using (System.Xml.XmlReader reader = System.Xml.XmlReader.Create(filePath))
                             {
-                                GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
-                                try { gH_LooseChunk.Deserialize_Xml(text); } catch { continue; }
-                                if (gH_LooseChunk.Items.Count >= 3)
+                                while (reader.Read())
                                 {
-                                    // Bỏ gán ItemData để tiết kiệm RAM khi duyệt load file
-                                    // ItemData = gH_LooseChunk.Items[0].ToString();
-                                    string imgStr = gH_LooseChunk.Items[1].ToString();
-                                    if (!string.IsNullOrEmpty(imgStr)) ItemImage = ConvertStringToImage(imgStr);
-                                    description = gH_LooseChunk.Items[2].ToString();
+                                    if (reader.NodeType == System.Xml.XmlNodeType.Element)
+                                    {
+                                        if (reader.Name == "Fragment") isFragment = true;
+                                        else if (reader.Name == "Archive") break;
+                                        else if (isFragment && reader.Name == "item")
+                                        {
+                                            string nameAttr = reader.GetAttribute("name");
+                                            if (nameAttr != null && nameAttr.EndsWith(".Image"))
+                                            {
+                                                string imgStr = reader.ReadElementContentAsString();
+                                                if (!string.IsNullOrEmpty(imgStr)) ItemImage = ConvertStringToImage(imgStr);
+                                            }
+                                            else if (nameAttr != null && nameAttr.EndsWith(".description"))
+                                            {
+                                                description = reader.ReadElementContentAsString();
+                                            }
+                                            else if (nameAttr != null)
+                                            {
+                                                reader.Skip();
+                                            }
+                                        }
+                                    }
                                 }
-                            }
-                            else if (text.Contains("<Archive"))
-                            {
-                                ItemData = text;
                             }
 
                             parsedData.Add(new MenuItemData
@@ -196,7 +212,7 @@ namespace Comma.GH.Container
             });
         }
 
-        private Image ResizeImage(Image img, int width, int height)
+        public Image ResizeImage(Image img, int width, int height)
         {
             if (img == null) return null;
             Bitmap b = new Bitmap(width, height);
@@ -267,32 +283,41 @@ namespace Comma.GH.Container
                     {
                         string tabname = split[1];
                         string itemname = split[2];
-                        string text = File.ReadAllText(filePath);
                         string ItemData = "";
                         System.Drawing.Image ItemImage = null;
                         string description = "";
-
-                        if (text.Trim().StartsWith("<Fragment"))
+                        
+                        bool isFragment = false;
+                        using (System.Xml.XmlReader reader = System.Xml.XmlReader.Create(filePath))
                         {
-                            GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
-                            gH_LooseChunk.Deserialize_Xml(text);
-                            if (gH_LooseChunk.Items.Count >= 3)
+                            while (reader.Read())
                             {
-                                ItemData = gH_LooseChunk.Items[0].ToString();
-                                string imgStr = gH_LooseChunk.Items[1].ToString();
-                                if (!string.IsNullOrEmpty(imgStr)) ItemImage = ConvertStringToImage(imgStr);
-                                description = gH_LooseChunk.Items[2].ToString();
+                                if (reader.NodeType == System.Xml.XmlNodeType.Element)
+                                {
+                                    if (reader.Name == "Fragment") isFragment = true;
+                                    else if (reader.Name == "Archive") break;
+                                    else if (isFragment && reader.Name == "item")
+                                    {
+                                        string nameAttr = reader.GetAttribute("name");
+                                        if (nameAttr != null && nameAttr.EndsWith(".Image"))
+                                        {
+                                            string imgStr = reader.ReadElementContentAsString();
+                                            if (!string.IsNullOrEmpty(imgStr)) ItemImage = ConvertStringToImage(imgStr);
+                                        }
+                                        else if (nameAttr != null && nameAttr.EndsWith(".description"))
+                                        {
+                                            description = reader.ReadElementContentAsString();
+                                        }
+                                        else if (nameAttr != null)
+                                        {
+                                            reader.Skip();
+                                        }
+                                    }
+                                }
                             }
                         }
-                        else if (text.Contains("<Archive"))
-                        {
-                            ItemData = text;
-                        }
 
-                        if (!string.IsNullOrEmpty(ItemData))
-                        {
-                            AddItem(tabname, itemname, ResizeImage(ItemImage, 18, 18), ItemData, description, false);
-                        }
+                        AddItem(tabname, itemname, ResizeImage(ItemImage, 18, 18), ItemData, description, false);
                     }
                 }
                 catch { }
@@ -451,7 +476,7 @@ namespace Comma.GH.Container
                         ChangeItemName(TabName, itemBtn.Name, newName);
                         itemBtn.Name = newName;
                         itemBtn.Text = "  " + newName;
-                        _lastFolderState = "";
+                        _lastFolderState = GetFolderState(Extension.Instance.ComaFolderSetting);
                     }
                     panel.Controls.Remove(editBox);
                     itemBtn.Visible = true;
@@ -484,7 +509,7 @@ namespace Comma.GH.Container
                 
                 // Cập nhật lại state nhưng KHÔNG ĐÓNG MENU
                 // Để menu vẫn giữ nguyên cho phép xoá tiếp các mục khác
-                _lastFolderState = "";
+                _lastFolderState = GetFolderState(Extension.Instance.ComaFolderSetting);
             };
 
             ctx.Items.Add(menuRename);
@@ -551,6 +576,8 @@ namespace Comma.GH.Container
                 if (ItemImage != null) settings.SetValue(KeyName + ".Image", ConvertImageToString(ItemImage));
                 settings.WritePersistentSettings();
             }
+            
+            SortTabItems(TabName);
             return true;
         }
 
@@ -583,11 +610,36 @@ namespace Comma.GH.Container
                 }
             }
             RemoveItemFile(TabName, ItemName);
+            if (Commafilenames != null && Commafilenames.Contains(ItemName)) Commafilenames.Remove(ItemName);
         }
 
         public void ChangeItemName(string TabName, string PreviousName, string NewName)
         {
             RenameItemFile(TabName, PreviousName, NewName);
+            if (Commafilenames != null)
+            {
+                if (Commafilenames.Contains(PreviousName)) Commafilenames.Remove(PreviousName);
+                if (!Commafilenames.Contains(NewName)) Commafilenames.Add(NewName);
+                Commafilenames.Sort();
+            }
+            SortTabItems(TabName);
+        }
+
+        public void SortTabItems(string TabName)
+        {
+            if (base.DropDownItems.ContainsKey(TabName))
+            {
+                ToolStripMenuItem tab = (ToolStripMenuItem)base.DropDownItems.Find(TabName, false)[0];
+                if (tab.DropDown.Items.Count > 0 && tab.DropDown.Items[0] is ToolStripControlHost host)
+                {
+                    FlowLayoutPanel panel = host.Control as FlowLayoutPanel;
+                    var buttons = panel.Controls.OfType<Button>().OrderBy(b => b.Name).ToList();
+                    for (int i = 0; i < buttons.Count; i++)
+                    {
+                        panel.Controls.SetChildIndex(buttons[i], i);
+                    }
+                }
+            }
         }
 
         public void RenameTabFiles(string oldTabName, string newTabName)
@@ -709,7 +761,7 @@ namespace Comma.GH.Container
                             ChangeTabName(tab.Name, newName);
                             tab.Name = newName;
                             tab.Text = newName;
-                            _lastFolderState = "";
+                            _lastFolderState = GetFolderState(Extension.Instance.ComaFolderSetting);
                         }
 
                         if (parentDropDown.IsHandleCreated)
@@ -758,7 +810,7 @@ namespace Comma.GH.Container
                     parentDropDown.Items.Remove(tab);
                     parentDropDown.AutoClose = true;
                     parentDropDown.Close();
-                    _lastFolderState = "";
+                    _lastFolderState = GetFolderState(Extension.Instance.ComaFolderSetting);
                 };
 
                 ctx.Items.Add(menuRenameTab);

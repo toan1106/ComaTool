@@ -43,16 +43,11 @@ namespace Comma.GH.Container
 
             // Tự động tìm và nạp danh sách tên Tab đã có
             List<string> tabNames = new List<string>();
-            foreach (string key in BBB.settings.EntryNames())
+            foreach (System.Windows.Forms.ToolStripMenuItem tab in BBB.DropDownItems)
             {
-                string[] split = key.Split('.');
-                if (split.Length >= 3 && split[0] == "Comma")
+                if (!tabNames.Contains(tab.Name))
                 {
-                    string tab = split[1];
-                    if (!tabNames.Contains(tab))
-                    {
-                        tabNames.Add(tab);
-                    }
+                    tabNames.Add(tab.Name);
                 }
             }
             ComboBox_TabNames.DataStore = tabNames;
@@ -383,6 +378,10 @@ namespace Comma.GH.Container
 
             SD.Image ItemImage = CaptureImage(SWF.CheckState.Unchecked);
             AddItem(TabName, ItemName, ItemImage, ItemData, description);
+            
+            // Add to UI directly to prevent DropDown rebuild on next click
+            ComaOwner.AddItem(TabName, ItemName, ComaOwner.ResizeImage(ItemImage, 18, 18), "", description, false);
+            ComaOwner.UpdateFolderState();
 
             // ========================================================
             // BẢN VÁ CẬP NHẬT REALTIME: 
@@ -394,6 +393,7 @@ namespace Comma.GH.Container
                 if (!ComaOwner.Commafilenames.Contains(ItemName))
                 {
                     ComaOwner.Commafilenames.Add(ItemName);
+                    ComaOwner.Commafilenames.Sort();
                     // Cập nhật lại danh sách của ComboBox để lần sau nó hiện group mới
                     TextBox_DefName.DataStore = null;
                     TextBox_DefName.DataStore = ComaOwner.Commafilenames;

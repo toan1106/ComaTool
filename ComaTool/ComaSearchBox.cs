@@ -137,7 +137,7 @@ namespace Comma.GH.Container
                 System.Text.StringBuilder sb = new System.Text.StringBuilder();
                 foreach (var f in files)
                 {
-                    sb.Append(f.Name).Append("|").Append(f.Length).Append("|").Append(f.LastWriteTimeUtc.Ticks).Append(";");
+                    sb.Append(f.Name).Append(";");
                 }
                 return sb.ToString();
             }
@@ -171,26 +171,36 @@ namespace Comma.GH.Container
                     string[] split = Path.GetFileName(f).Split('.');
                     if (split.Length >= 3 && split[0] == "Comma")
                     {
-                        string text = File.ReadAllText(f);
                         string itemData = "";
                         string description = "";
                         string imgStr = "";
-
-                        if (text.Trim().StartsWith("<Fragment"))
+                        bool isFragment = false;
+                        using (System.Xml.XmlReader reader = System.Xml.XmlReader.Create(f))
                         {
-                            GH_LooseChunk gH_LooseChunk = new GH_LooseChunk("Settings");
-                            try { gH_LooseChunk.Deserialize_Xml(text); } catch { continue; }
-                            if (gH_LooseChunk.Items.Count >= 3)
+                            while (reader.Read())
                             {
-                                // Bỏ gán itemData để tiết kiệm RAM khi load ngầm
-                                // itemData = gH_LooseChunk.Items[0].ToString();
-                                imgStr = gH_LooseChunk.Items[1].ToString();
-                                description = gH_LooseChunk.Items[2].ToString();
+                                if (reader.NodeType == System.Xml.XmlNodeType.Element)
+                                {
+                                    if (reader.Name == "Fragment") isFragment = true;
+                                    else if (reader.Name == "Archive") break;
+                                    else if (isFragment && reader.Name == "item")
+                                    {
+                                        string nameAttr = reader.GetAttribute("name");
+                                        if (nameAttr != null && nameAttr.EndsWith(".Image"))
+                                        {
+                                            imgStr = reader.ReadElementContentAsString();
+                                        }
+                                        else if (nameAttr != null && nameAttr.EndsWith(".description"))
+                                        {
+                                            description = reader.ReadElementContentAsString();
+                                        }
+                                        else if (nameAttr != null)
+                                        {
+                                            reader.Skip();
+                                        }
+                                    }
+                                }
                             }
-                        }
-                        else if (text.Contains("<Archive"))
-                        {
-                            itemData = text;
                         }
 
                         tempCache.Add(new CacheItem { 
