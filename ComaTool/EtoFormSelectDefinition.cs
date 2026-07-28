@@ -1,4 +1,4 @@
-﻿using Eto.Forms;
+using Eto.Forms;
 using Eto.Drawing;
 using GH_IO.Serialization;
 using GH_IO.Types;
@@ -82,9 +82,33 @@ namespace Comma.GH.Container
             ListBox_Suggestions.SelectedIndexChanged += ListBox_Suggestions_SelectedIndexChanged;
 
             // TẠO LAYOUT CON DÍNH LIỀN (ÉP SPACING = 0) CHO SEARCH BOX
+            var dropDownButton = new Button { Text = "▼", Width = 25 };
+            dropDownButton.Click += (s, e) =>
+            {
+                if (ListBox_Suggestions.Visible)
+                {
+                    ListBox_Suggestions.Visible = false;
+                }
+                else
+                {
+                    if (ComaOwner.Commafilenames != null && ComaOwner.Commafilenames.Count > 0)
+                    {
+                        ListBox_Suggestions.DataStore = ComaOwner.Commafilenames;
+                        ListBox_Suggestions.Visible = true;
+                    }
+                }
+            };
+
+            var inputBox = new DynamicLayout();
+            inputBox.Spacing = new Eto.Drawing.Size(0, 0);
+            inputBox.BeginHorizontal();
+            inputBox.Add(TextBox_DefName, true);
+            inputBox.Add(dropDownButton, false);
+            inputBox.EndHorizontal();
+
             var searchGroup = new DynamicLayout();
             searchGroup.Spacing = new Eto.Drawing.Size(0, 0); // Bí quyết nằm ở đây: Không có khoảng trống
-            searchGroup.AddRow(TextBox_DefName);
+            searchGroup.AddRow(inputBox);
             searchGroup.AddRow(ListBox_Suggestions);
 
             // 4. MÔ TẢ
