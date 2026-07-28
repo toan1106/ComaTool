@@ -82,7 +82,7 @@ namespace Comma.GH.Container
             ListBox_Suggestions.SelectedIndexChanged += ListBox_Suggestions_SelectedIndexChanged;
 
             // TẠO LAYOUT CON DÍNH LIỀN (ÉP SPACING = 0) CHO SEARCH BOX
-            var dropDownButton = new Button { Text = "▼", Width = 25 };
+            var dropDownButton = new Button { Text = "˅", Width = 22 };
             dropDownButton.Click += (s, e) =>
             {
                 if (ListBox_Suggestions.Visible)
