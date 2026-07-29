@@ -35,8 +35,23 @@ namespace Comma.GH.Container
             ToolStrip toolstrip = fieldInstance as ToolStrip;
             if (toolstrip == null) return;
 
+            toolstrip.ShowItemToolTips = true;
+
             // Gắn nút vào Toolbar
             toolstrip.Items.Add(new ToolStripSeparator());
+
+            ToolStripButton btnOpenFolder = new ToolStripButton("📂");
+            btnOpenFolder.AutoToolTip = false;
+            btnOpenFolder.Font = new System.Drawing.Font("Segoe UI Emoji", 12f, System.Drawing.FontStyle.Regular);
+            btnOpenFolder.ForeColor = System.Drawing.Color.Black;
+            btnOpenFolder.ToolTipText = "Open Coma Folder";
+            btnOpenFolder.Margin = new Padding(0, 1, 1, 2);
+            btnOpenFolder.Click += (s, e) => {
+                string path = Extension.Instance.ComaFolderSetting;
+                if (System.IO.Directory.Exists(path))
+                    System.Diagnostics.Process.Start("explorer.exe", path);
+            };
+            toolstrip.Items.Add(btnOpenFolder);
 
             ComaButton comaButton = new ComaButton();
             // Ép margin phải = 0 để loại bỏ khoảng cách
@@ -49,6 +64,7 @@ namespace Comma.GH.Container
             toolstrip.Items.Add(comaSearchBox);
 
             ToolStripButton btnClean = new ToolStripButton("🧹");
+            btnClean.AutoToolTip = false;
             btnClean.Font = new System.Drawing.Font("Segoe UI Emoji", 9f, System.Drawing.FontStyle.Regular);
             btnClean.ForeColor = System.Drawing.ColorTranslator.FromHtml("#E30022");
             btnClean.ToolTipText = "Remove Unrecognized Components";

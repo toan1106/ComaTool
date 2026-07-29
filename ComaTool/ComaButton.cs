@@ -481,8 +481,7 @@ namespace Comma.GH.Container
                     panel.Controls.Remove(editBox);
                     itemBtn.Visible = true;
                     tab.DropDown.AutoClose = true;
-                    tab.DropDown.Close();
-                    if (rootDrop != null) { rootDrop.AutoClose = true; rootDrop.Close(); }
+                    if (rootDrop != null) { rootDrop.AutoClose = true; }
                 };
 
                 editBox.KeyDown += (snd, args) => {
@@ -740,7 +739,7 @@ namespace Comma.GH.Container
 
                     int index = parentDropDown.Items.IndexOf(tab);
                     ToolStripTextBox editBox = new ToolStripTextBox();
-                    editBox.Text = tab.Text;
+                    editBox.Text = tab.Name;
                     editBox.TextBox.BorderStyle = BorderStyle.FixedSingle;
                     editBox.BackColor = Color.LightYellow;
                     editBox.AutoSize = false;
@@ -760,7 +759,7 @@ namespace Comma.GH.Container
                         {
                             ChangeTabName(tab.Name, newName);
                             tab.Name = newName;
-                            tab.Text = newName;
+                            tab.Text = "  " + newName;
                             _lastFolderState = GetFolderState(Extension.Instance.ComaFolderSetting);
                         }
 
@@ -770,7 +769,6 @@ namespace Comma.GH.Container
                                 parentDropDown.Items.Remove(editBox);
                                 tab.Visible = true;
                                 parentDropDown.AutoClose = true;
-                                parentDropDown.Close();
                             });
                         }
                     };
