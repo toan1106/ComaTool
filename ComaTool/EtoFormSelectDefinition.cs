@@ -57,7 +57,7 @@ namespace Comma.GH.Container
         {
             cb.Text = placeholderText;
             cb.TextColor = Eto.Drawing.Colors.Gray;
-            
+
             cb.GotFocus += (s, e) =>
             {
                 if (cb.TextColor == Eto.Drawing.Colors.Gray && cb.Text == placeholderText)
@@ -68,7 +68,7 @@ namespace Comma.GH.Container
                     _isUpdatingText = false;
                 }
             };
-            
+
             cb.LostFocus += (s, e) =>
             {
                 if (string.IsNullOrEmpty(cb.Text))
@@ -121,7 +121,7 @@ namespace Comma.GH.Container
             // Đặt DataStore toàn bộ group vào combobox để mũi tên native tự sổ xuống tất cả
             if (ComaOwner.Commafilenames != null)
                 TextBox_DefName.DataStore = ComaOwner.Commafilenames;
-            
+
             ApplyPlaceholder(TextBox_DefName, "Group Name");
             TextBox_DefName.TextChanged += TextBox_DefName_TextChanged;
 
@@ -211,8 +211,8 @@ namespace Comma.GH.Container
         // =================================================================
         private void ComboBox_TabNames_TextChanged(object sender, EventArgs e)
         {
-            if (_isUpdatingText) return; 
-            
+            if (_isUpdatingText) return;
+
             if (ComboBox_TabNames.TextColor == Eto.Drawing.Colors.Gray)
             {
                 _isUpdatingText = true;
@@ -264,7 +264,7 @@ namespace Comma.GH.Container
         {
             if (ListBox_Suggestions_Tab.SelectedValue != null)
             {
-                _isUpdatingText = true; 
+                _isUpdatingText = true;
                 ComboBox_TabNames.Text = ListBox_Suggestions_Tab.SelectedValue.ToString();
                 ComboBox_TabNames.TextColor = Eto.Drawing.Colors.Black;
                 ListBox_Suggestions_Tab.Visible = false;
@@ -278,7 +278,7 @@ namespace Comma.GH.Container
         private void TextBox_DefName_TextChanged(object sender, EventArgs e)
         {
             if (_isUpdatingText) return; // Bỏ qua nếu code đang tự điền chữ
-            
+
             if (TextBox_DefName.TextColor == Eto.Drawing.Colors.Gray)
             {
                 _isUpdatingText = true;
@@ -378,9 +378,9 @@ namespace Comma.GH.Container
 
             SD.Image ItemImage = CaptureImage(SWF.CheckState.Unchecked);
             AddItem(TabName, ItemName, ItemImage, ItemData, description);
-            
+
             // Add to UI directly to prevent DropDown rebuild on next click
-            ComaOwner.AddItem(TabName, ItemName, ComaOwner.ResizeImage(ItemImage, 18, 18), "", description, false);
+            ComaOwner.AddItem(TabName, ItemName, ComaOwner.ResizeImage(ItemImage, 18, 18), ItemData, description, false);
             ComaOwner.UpdateFolderState();
 
             // ========================================================
